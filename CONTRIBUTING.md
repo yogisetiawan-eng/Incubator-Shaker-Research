@@ -28,6 +28,12 @@ Good issues are short: one idea per issue, what problem it solves, and any numbe
 ## 5. How updates reach the site
 The site is served by GitHub Pages from the `main` branch. About one minute after a change is merged, the live pages update. Refresh the page (Ctrl+F5) if you still see the old version.
 
+## 6. Using an AI assistant
+You can use Claude, ChatGPT or another assistant to help.
+- Give it the context file first: [AGENTS.md](AGENTS.md) (the same text is in `CLAUDE.md`). AI coding tools that open this repository read it automatically.
+- Ready-made prompts are on the [Team ideas page](https://yogisetiawan-eng.github.io/Incubator-Shaker-Research/team/#ask-ai).
+- Check what it gives you: real catalog parts with links, numbers with sources, and nothing confidential. Then post the result as an issue.
+
 ## Rules
 - Do not post confidential information: internal part numbers, names of client companies, file paths, drawings or data that are not cleared for publication. This repository and its site are **public**.
 - Keep it factual: say where a number comes from (catalog, measurement, estimate).
