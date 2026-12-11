@@ -66,384 +66,290 @@ html{scroll-padding-top:16px}
 <aside>
 <b>Contents</b>
 <a href="#summary">1. Summary</a>
-<a href="#requirements">2. Requirements</a>
-<a class="l2" href="#req-table">2.1 Requirement table</a>
-<a class="l2" href="#req-fixed">2.2 Fixed by you</a>
-<a href="#start">3. Starting point: V6 storage</a>
-<a href="#concepts">4. Concepts compared</a>
-<a class="l2" href="#long-list">4.1 Long list</a>
-<a class="l2" href="#shortlist">4.2 Shortlist: pros and cons</a>
-<a class="l2" href="#animations">4.3 Animations</a>
-<a class="l2" href="#scores">4.4 Scores</a>
-<a href="#gaps">5. Gaps and risks</a>
-<a href="#questions">6. Questions for you</a>
-<a href="#architecture">7. Architecture (baseline A1)</a>
-<a class="l2" href="#arch-overview">7.1 System overview</a>
-<a class="l2" href="#arch-drive">7.2 Row drive and crank stage</a>
-<a class="l2" href="#arch-clutch">7.3 Per-hotel clutch and park</a>
-<a class="l2" href="#arch-clamp">7.4 Plate clamping</a>
-<a class="l2" href="#arch-robot">7.5 Robot rule and shaking duty</a>
-<a class="l2" href="#arch-loads">7.6 Loads, torque, life</a>
-<a class="l2" href="#arch-control">7.7 Control and interlocks</a>
-<a class="l2" href="#arch-variants">7.8 If A2 or B2 is chosen</a>
+<a href="#requirements">2. Requirements and status</a>
+<a href="#questions">3. Questions and answers</a>
+<a class="l2" href="#q-answered">3.1 Answered</a>
+<a class="l2" href="#q-open">3.2 Still open</a>
+<a href="#v6">4. V6 constraints</a>
+<a href="#architecture">5. Architecture (A1)</a>
+<a class="l2" href="#arch-overview">5.1 System overview</a>
+<a class="l2" href="#arch-drive">5.2 Row drive and crank stage</a>
+<a class="l2" href="#arch-clutch">5.3 Clutch and park unit</a>
+<a class="l2" href="#arch-robot">5.4 Robot rule and shaking duty</a>
+<a class="l2" href="#arch-control">5.5 Park / unpark control</a>
+<a class="l2" href="#arch-faults">5.6 Faults and power loss</a>
+<a class="l2" href="#arch-clamp">5.7 Plate clamping</a>
+<a class="l2" href="#arch-loads">5.8 Loads, torque, life</a>
+<a href="#why">6. Why A1</a>
+<a href="#risks">7. Risks and verification</a>
 <a href="#plan">8. Build plan</a>
-<a href="#history">9. Design history</a>
-<a href="#open">10. Open items</a>
-<a href="#sources">11. Sources and files</a>
+<a href="#models">9. Models and sources</a>
 </aside>
 <main>
 
 <h1 id="top">Shaking incubator for 3D organoid culture</h1>
-<p><em>Design journal · rev 2 · 11 December 2026</em></p>
+<p><em>Design journal · rev 3 · 11 December 2026</em></p>
 <table>
 <tr><th style="width:29%">Item</th><th>Value</th></tr>
-<tr><td>Machine</td><td>INC V6 automated CO₂ incubator, storage and internal robot redesigned; tub, door and footprint unchanged</td></tr>
-<tr><td>Goal</td><td>Orbital shaking for 3D organoid plates, switchable per hotel (shake / static), plates clamped while shaking, fewest parts and motors</td></tr>
-<tr><td>Chamber condition</td><td>37 °C, 5 % CO₂, ≥ 90 %RH, H₂O₂ decontamination</td></tr>
-<tr><td>Basis</td><td>V6 production CAD and BOM (read only), published organoid protocols, vendor catalogs</td></tr>
-<tr><td>Status in this revision</td><td>Paper design. Baseline concept A1 detailed down to catalog parts; two alternatives (A2, B2) shortlisted. Nothing built or CAD-integrated yet.</td></tr>
+<tr><td>Machine</td><td>INC V6 automated CO₂ incubator; tub, door, footprint and robot program unchanged, storage redesigned</td></tr>
+<tr><td>Goal</td><td>19 mm orbital shaking for organoid plates, on/off per hotel, plates clamped, fewest parts and motors</td></tr>
+<tr><td>Chosen concept</td><td><b>A1</b>: one motor and belt per row, a 3-crank stage under each hotel, a robot-pressed clutch and lock pin per hotel (decided 11 Dec)</td></tr>
+<tr><td>Capacity</td><td><b>144 shaking plates</b> (9 hotels × 16) + <b>20 static caddy slots</b>; auto load port kept</td></tr>
+<tr><td>Status</td><td>Paper design with catalog parts and control sequence. Next: CAD integration and one-hotel bench rig</td></tr>
 </table>
-<p class="links">Interactive models: <a href="sim/">2D layout simulation</a> <a href="model3d/">3D mechanism model</a> <a href="alternatives/">alternatives comparison</a> · reference style: <a href="https://yogisetiawan-eng.github.io/yogisetiawan-eng-incv6-heater-play/journal/#wire-to-install-zone-by-zone">heater journal</a></p>
+<p class="links">Interactive models: <a href="sim/">2D layout simulation</a> <a href="model3d/">3D mechanism model</a> <a href="alternatives/">alternatives comparison</a> <a href="carousel/">carousel re-check</a></p>
 
 <h1 id="summary">1. Summary</h1>
-<table class="stack">
-<thead><tr><th>Concept</th><th>Plate slots</th><th>Per-hotel on/off</th><th>Shaking duty</th><th>Motors (incl. transfer)</th><th>Moving assemblies</th><th>Verdict</th></tr></thead>
-<tr><td><b>A1</b> Row belt + crank stage per hotel + robot-pressed clutch</td><td class="n">144 / 176</td><td>yes</td><td class="n">≈ 95 %</td><td class="n">6</td><td>33 cranks, 11 clutches</td><td><b>Baseline</b>, detailed to catalog parts</td></tr>
-<tr><td><b>A2</b> Row orbital table + lift-off park</td><td class="n">176</td><td>yes</td><td class="n">≈ 95 %</td><td class="n">6</td><td>6 cranks, 11 lift toggles</td><td>Strongest "same layout, fewer parts"</td></tr>
-<tr><td><b>B2</b> Carousel + sun drive + fixed transfer station</td><td class="n">160</td><td>yes</td><td class="n">≈ 99 %</td><td class="n">5</td><td>24 cranks, slewing ring</td><td>Strongest "new direction"</td></tr>
-</table>
-<p class="cap">Table 1 — The three concepts still in play. 144 keeps the two manual caddies; 176 replaces them with two hotels.</p>
 <ul>
-<li><p><strong>Per-hotel shaking fits the unchanged V6 tub with no capacity loss.</strong> New 92 mm sheet-metal hotels at the V6 105 mm pitch leave 3.5 mm between neighbours at the ±9.5 mm orbit, and the crank stack fits in the existing 63 mm under the first plate.</p></li>
-<li><p><strong>Baseline A1:</strong> one sealed motor and belt per row (2 motors, run 180° apart), a 3-crank stage under each hotel, and a per-hotel dog clutch with park lock that the robot toggles by pressing a plunger. The robot program and teach points stay V6; the only robot change is +20 mm Z stroke.</p></li>
-<li><p><strong>The robot cannot work beside a shaking row</strong> (rotation would hit by up to 4 mm). So rows hold at HOME for a few seconds whenever the robot moves, which gives about 95 % shaking duty at 100 moves a day.</p></li>
-<li><p><strong>Open decision: A1, A2 or B2.</strong> A2 cuts moving assemblies from 33 to 6; B2 shakes through every transfer but replaces the ceiling robot and gives 160 slots. Section 6 lists the questions that decide it.</p></li>
-<li><p><strong>Biggest uncertainty is the requirement itself.</strong> The "Broad Organoid" document was never found, so the requirements come from published protocols and are partly assumed (section 2).</p></li>
+<li><p><strong>A1 fits the unchanged V6 tub with no capacity loss.</strong> New 92 mm sheet-metal hotels at the V6 105 mm pitch leave 3.5 mm between neighbours at the ±9.5 mm orbit. The crank stack fits under the first plate (Z 676 vs 681), so all 16 slots per hotel stay.</p></li>
+<li><p><strong>Two motors add shaking to all 9 hotels.</strong> Each row has one sealed motor and belt; the rows run 180° apart so their forces mostly cancel. Each hotel can be parked (static) by the robot pressing a plunger; no powered actuator per hotel.</p></li>
+<li><p><strong>The robot program stays V6.</strong> At HOME every hotel stands exactly at its V6 position. Rows hold whenever the robot moves, which gives <b>≈ 95 % shaking</b> at 100 moves a day. The only robot change is +20 mm Z stroke to reach the plunger.</p></li>
+<li><p><strong>Park and unpark are robot tasks</strong> that hold both rows for about 10 s; a reed switch confirms every state change. Park states are mechanical and survive power loss.</p></li>
+<li><p><strong>Main open risks:</strong> robot sweep not yet checked in real CAD, latch behaviour at 37 °C / 95 %RH, motor heat and H₂O₂ inside the chamber, and the missing "Broad Organoid" requirement sheet (section 7).</p></li>
 </ul>
 
-<h1 id="requirements">2. Requirements</h1>
-<p>Source tags: <span class="t tS">Source</span> published protocol or datasheet · <span class="t tU">You</span> stated by you · <span class="t tD">CAD</span> measured from the V6 STEP · <span class="t tA">Assumed</span> my assumption, needs your confirmation.</p>
-<h2 id="req-table">2.1 Requirement table</h2>
+<h1 id="requirements">2. Requirements and status</h1>
+<p>Status: <span class="t tU">Confirmed</span> stated or accepted by you · <span class="t tS">Source</span> from published protocols or datasheets · <span class="t tA">Assumed</span> needs your confirmation · <span class="t tD">Open</span> not defined yet.</p>
 <table class="stack">
-<thead><tr><th>Requirement</th><th>Design value</th><th>Basis</th><th>Tag</th></tr></thead>
-<tr><td>Environment</td><td>37 °C ±0.2, 5 % CO₂, ≥ 90 %RH</td><td>All three organoid protocols; already V6 spec</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Agitation type</td><td>Orbital, plate translates without rotating</td><td>Arlotta / Broad protocol uses a CO₂-resistant orbital shaker (Thermo 88881101)</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Orbit</td><td>19 mm diameter, fixed</td><td>Thermo shaker 19 mm; Eigenhuis 2023 "1.9 cm"; Toronto protocol 9.5 mm radius</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Speed</td><td>30–150 rpm, ±1 rpm, 3–5 s soft ramp</td><td>Protocols use 65, 70 and 90 rpm. The range, accuracy and ramp are my margins</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Shake / static per hotel</td><td>Each hotel independently on or off</td><td>Your requirement; protocols are static to day 13–18, then shake for months</td><td><span class="t tU">You</span></td></tr>
-<tr><td>Speed per hotel</td><td>Not required (one speed per row)</td><td>Not stated anywhere</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Clamping</td><td>Plate held while shaking, no actuator</td><td>Your preference</td><td><span class="t tU">You</span></td></tr>
-<tr><td>Labware</td><td>SBS plates 6/12/24/96-well ULA, ≤ 22 mm tall; dishes in an SBS carrier</td><td>Protocol labware; height limit from V6 34.5 mm slot pitch</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Spinner flasks</td><td>Out of scope; replaced by 6-well plates at 70–90 rpm</td><td>Arlotta moves to 125 mL spinners from day 35</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Plate mass</td><td>≤ 0.15 kg (6-well ≈ 50 g + 18 mL medium)</td><td>Estimate</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Duty and life</td><td>Continuous, 70–180+ day cultures, &gt; 10,000 h</td><td>Culture length from protocols</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Access rate</td><td>~100 robot moves per day</td><td>Feeding every 2–3 days, then weekly</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Minimum shaking duty</td><td>≈ 95 % accepted (short pauses)</td><td>Manual protocols also stop shaking during feeding</td><td><span class="t tA">Assumed</span></td></tr>
+<thead><tr><th>Requirement</th><th>Design value</th><th>Basis</th><th>Status</th></tr></thead>
+<tr><td>Tub and footprint</td><td>V6 exactly (618 × 700 × 818 mm outside); storage and robot may change</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Concept</td><td>A1, simplest mechanism and control</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Manual caddies</td><td>2 static caddies (2 × 10 slots) for manual load / unload</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Auto load port</td><td>V6 load port for transfer to other instruments</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Capacity</td><td>144 shaking + 20 caddy (fits the V6 tub)</td><td>Follows from the two above</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Shake / static per hotel</td><td>Each hotel independently on or off</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Clamping</td><td>Plate held while shaking, no actuator</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Parts and motors</td><td>Fewest possible, compact, reliable</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Environment</td><td>37 °C ±0.2, 5 % CO₂, ≥ 90 %RH</td><td>All three organoid protocols; V6 spec</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Motion</td><td>Orbital, 19 mm diameter, plate translates without rotating</td><td>Thermo 88881101 shaker; Eigenhuis 2023; Toronto protocol</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Culture length</td><td>70–180+ days continuous, &gt; 10,000 h life</td><td>Protocols</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Speed</td><td>30–150 rpm, ±1 rpm, 3–5 s soft ramp</td><td>Protocols use 65–90 rpm; range and ramp are margins</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Speed per hotel</td><td>Not needed; one speed per row</td><td>A1 gives per-row speed</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Shaking duty</td><td>≈ 95 %, in pauses of seconds; ~10 s per park / unpark</td><td>Manual protocols also stop for feeding</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Labware</td><td>SBS plates 6/12/24/96-well ULA, ≤ 22 mm tall, ≤ 3 mL per well; spinner flasks out</td><td>Protocol labware; V6 34.5 mm slot pitch</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Plate mass</td><td>≤ 0.15 kg</td><td>6-well ≈ 50 g + 18 mL medium</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Robot moves</td><td>~100 per day</td><td>Feeding every 2–3 days, then weekly</td><td><span class="t tA">Assumed</span></td></tr>
 <tr><td>Decontamination</td><td>All parts H₂O₂-compatible (SS316, PEEK, 440C, sealed)</td><td>V6 feature</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Footprint and tub</td><td>V6 tub exactly (618 × 700 × 818 mm outside)</td><td>You, 11 Dec</td><td><span class="t tU">You</span></td></tr>
-<tr><td>Capacity</td><td>Whatever fits the V6 tub; ≥ V6 144 plates</td><td>You, 11 Dec</td><td><span class="t tU">You</span></td></tr>
-<tr><td>Parts and motors</td><td>Fewest possible, compact, reliable</td><td>You</td><td><span class="t tU">You</span></td></tr>
-<tr><td>Vibration, noise, cost</td><td>Not defined</td><td>—</td><td><span class="t tA">Gap</span></td></tr>
+<tr><td>Vibration, noise, cost target</td><td>—</td><td>Not stated</td><td><span class="t tD">Open</span></td></tr>
 </table>
-<p class="cap">Table 2 — What the design must meet. Speed conversion for another orbit at equal acceleration: rpm₂ = rpm₁·√(d₁/d₂); 70 rpm at 19 mm equals about 61 rpm at 25 mm. At 150 rpm the plate sees 2.3 m/s² (0.24 g), at 70 rpm 0.5 m/s².</p>
-<h2 id="req-fixed">2.2 Fixed by you</h2>
-<ul>
-<li><p><strong>Keep:</strong> footprint, chamber tub (exact V6 dimensions), glass door, venturi duct, auto load-port window.</p></li>
-<li><p><strong>May redesign:</strong> storage hotels and the internal robot transfer.</p></li>
-<li><p><strong>Robot Y range and rotation point are adjustable</strong>; maximum Y travel is rail length minus robot size (680 − 78 mm).</p></li>
-</ul>
+<p class="cap">Table 1 — Requirements. At 150 rpm and 19 mm the plate sees 2.3 m/s² (0.24 g); at 70 rpm, 0.5 m/s². For another orbit at equal acceleration: rpm₂ = rpm₁·√(d₁/d₂).</p>
 
-<h1 id="start">3. Starting point: V6 storage</h1>
-<img src="figures/fig1_existing_top_view.png" alt="Existing V6 storage top view">
-<p class="cap">Fig. 1 — Existing V6 storage, top view: two rows of hotels facing a central aisle served by a ceiling robot.</p>
+<h1 id="questions">3. Questions and answers</h1>
+<h2 id="q-answered">3.1 Answered</h2>
+<table class="stack">
+<thead><tr><th>Question</th><th>Answer</th><th>Effect</th></tr></thead>
+<tr><td>Which concept: A1, A2 row table, or B2 carousel?</td><td>A1, keep mechanism and control simplest</td><td>A2 and B2 closed (section 6)</td></tr>
+<tr><td>Keep the manual caddies?</td><td>Yes, static, plus the auto load port</td><td>Capacity 144 + 20; the 176-slot layout is dropped</td></tr>
+<tr><td>May the ceiling robot be replaced?</td><td>No (follows from A1)</td><td>V6 robot and program kept</td></tr>
+<tr><td>Can the tub change?</td><td>No, V6 exactly</td><td>All geometry from the V6 STEP</td></tr>
+<tr><td>Can the robot Y range and rotation point move?</td><td>Yes, within rail length minus robot size</td><td>Idle pose at Y −250, heading 90°</td></tr>
+</table>
+<p class="cap">Table 2 — Decisions so far.</p>
+<h2 id="q-open">3.2 Still open</h2>
+<div class="q"><b class="k">Q1. "Broad Organoid" requirement sheet.</b> Do you have it, and which organoid types must it cover? <em>Assumed: brain-organoid protocols (Arlotta / Broad). Changes speed range, labware and duty if different.</em></div>
+<div class="q"><b class="k">Q2. Is a ~10 s pause of both rows per park / unpark, and a few seconds per robot move, acceptable?</b> <em>Assumed yes (≈ 95 % duty). No pauses would need one motor per hotel.</em></div>
+<div class="q"><b class="k">Q3. Orbit fixed at 19 mm?</b> <em>Assumed yes. Adjustable orbit would change the crank stage.</em></div>
+<div class="q"><b class="k">Q4. Speed range 30–150 rpm ±1, one speed per row?</b> <em>Assumed yes. A narrower range (60–100) lowers loads and heat.</em></div>
+<div class="q"><b class="k">Q5. Labware:</b> 6-well ULA plates in, spinner flasks out? Deep-well or lidless plates? Maximum fill? <em>Assumed SBS ≤ 22 mm, ≤ 3 mL per well.</em></div>
+<div class="q"><b class="k">Q6. Motors inside the chamber</b> in sealed cans (service item) acceptable? <em>Assumed yes; there is no space under the floor.</em></div>
+<div class="q"><b class="k">Q7. Robot moves per day</b> and peak bursts? <em>Assumed ~100 per day.</em></div>
+<div class="q"><b class="k">Q8. Vibration and noise limits, cost target.</b> <em>Not defined.</em></div>
+<div class="q"><b class="k">Q9. Power loss and H₂O₂ cycle:</b> rows stop, park states hold mechanically, controller re-homes rows before the robot (section 5.6). <em>Confirm this is the wanted behaviour.</em></div>
+
+<h1 id="v6">4. V6 constraints</h1>
 <img src="figures/fig3_real_footprint.png" alt="Real V6 footprint">
-<p class="cap">Fig. 2 — Real V6 footprint measured from the STEP, with the proposed 92 mm hotels in the V6 bay positions.</p>
+<p class="cap">Fig. 1 — Real V6 footprint measured from the STEP, with the 92 mm hotels in the V6 bay positions.</p>
 <table class="stack">
-<thead><tr><th>Item</th><th>V6 value (from the STEP)</th><th>Why it matters for shaking</th></tr></thead>
-<tr><td>Tub (outside)</td><td>618 × 700 × 818 mm; X −147…471, Y −585…115, Z 594…1412</td><td>Fixed envelope for every concept</td></tr>
-<tr><td>Usable width</td><td>566 mm (venturi duct on the −X wall takes ~33 mm)</td><td>Limits any carousel to Ø 566</td></tr>
-<tr><td>Storage</td><td>Row A 5 hotels; Row B 4 hotels + 2 manual caddies; 16 slots at 34.5 mm</td><td>144 plates + 20 caddy slots today</td></tr>
-<tr><td>Hotel width and pitch</td><td>104 mm moulded hotels at 105 mm pitch: <b>1 mm gap</b></td><td>V6 hotels cannot orbit; new 92 mm sheet-metal hotels needed</td></tr>
-<tr><td>Floor to hotel base</td><td>62.5 mm (Z 595 → 657.5)</td><td>Room for the crank stack with no slot lost</td></tr>
-<tr><td>Under the floor</td><td>No space (insulation on the base panel)</td><td>Motors must sit inside the chamber in sealed cans</td></tr>
-<tr><td>Robot</td><td>Ceiling Y / θ / Z / spatula; Z column reaches 16 mm above the floor along the aisle</td><td>No belt can cross the aisle: one drive per row</td></tr>
-<tr><td>Robot clearance</td><td>Only 5.5–8.5 mm to plate fronts when rotating</td><td>Robot cannot rotate beside a shaking row</td></tr>
+<thead><tr><th>Item</th><th>V6 value</th><th>Consequence for A1</th></tr></thead>
+<tr><td>Tub (outside)</td><td>618 × 700 × 818 mm; X −147…471, Y −585…115, Z 594…1412</td><td>Fixed envelope</td></tr>
+<tr><td>Storage</td><td>Row A 5 hotels + handoff bay; Row B 4 hotels + 2 caddies; 16 slots at 34.5 mm</td><td>Same bays; 9 hotels shake, caddies static</td></tr>
+<tr><td>Hotel width and pitch</td><td>104 mm moulded hotels at 105 mm pitch (1 mm gap)</td><td>New 92 mm SS316 sheet-metal hotels, same pitch</td></tr>
+<tr><td>Floor to hotel base</td><td>62.5 mm</td><td>Crank stack fits, no slot lost</td></tr>
+<tr><td>Under the floor</td><td>No space (insulation on base panel)</td><td>Motors inside in sealed cans</td></tr>
+<tr><td>Robot Z column</td><td>Reaches 16 mm above the floor along the aisle</td><td>No belt across the aisle: one motor per row</td></tr>
+<tr><td>Robot clearance</td><td>5.5–8.5 mm to plate fronts when rotating</td><td>Robot never moves beside a shaking row</td></tr>
+<tr><td>Robot rail</td><td>Rotation axis range Y −536…+66</td><td>Idle pose Y −250, heading 90°</td></tr>
 </table>
-<p class="cap">Table 3 — V6 facts that drive the design.</p>
+<p class="cap">Table 3 — V6 facts that set the design.</p>
 
-<h1 id="concepts">4. Concepts compared</h1>
-<h2 id="long-list">4.1 Long list</h2>
-<table class="stack">
-<thead><tr><th>#</th><th>Concept</th><th>Outcome</th><th>Reason</th></tr></thead>
-<tr><td>—</td><td>Whole storage on one orbital platform</td><td>Rejected</td><td>Fails per-hotel on/off; 30+ kg moving</td></tr>
-<tr><td>A1</td><td>Row belt + 3-crank stage per hotel + robot-pressed dog clutch</td><td><b>Baseline</b></td><td>Per-hotel on/off with no powered actuator per hotel</td></tr>
-<tr><td>A2</td><td>Row orbital table; hotels lift off onto fixed posts to park</td><td><b>Shortlist</b></td><td>6 crank assemblies instead of 33, no timing-critical clutch</td></tr>
-<tr><td>A3</td><td>Zoned rows: Row A shakes, Row B static</td><td>Budget option</td><td>Cheapest and most reliable, but the shake/static split is fixed</td></tr>
-<tr><td>A4</td><td>Motor per hotel</td><td>Fallback</td><td>Only if per-hotel speed is needed; 11 motors, ~30 W heat</td></tr>
-<tr><td>A5</td><td>A1 with magnetic slip coupling instead of dog</td><td>Variant</td><td>Softer failure, but stiffness and phase lag unproven</td></tr>
-<tr><td>—</td><td>Common drive + solenoid clutch per hotel</td><td>Dropped</td><td>9–11 powered actuators and wiring in humid H₂O₂ air</td></tr>
-<tr><td>B1</td><td>Planetary carousel, one motor indexes and shakes</td><td>Idea</td><td>Clever, but every access pauses all hotels</td></tr>
-<tr><td>B2</td><td>Carousel + separate sun drive + fixed transfer station</td><td><b>Shortlist</b></td><td>Shakes during every transfer (~99 %), robot clearance problem disappears</td></tr>
-<tr><td>B3</td><td>Fixed ring of hotels + central rotating robot</td><td>Rejected</td><td>Ring inner radius ~136 mm, robot needs ~165 mm: does not fit</td></tr>
-<tr><td>B4</td><td>Twin rotary towers</td><td>Rejected</td><td>~120 slots, only two groups</td></tr>
-<tr><td>—</td><td>Rocking/wave, per-slot shakers, flexure-hung hotels</td><td>Rejected</td><td>Wrong motion, too many parts, or flexures too long for 10⁹ cycles</td></tr>
-</table>
-<p class="cap">Table 4 — Every concept considered.</p>
-
-<h2 id="shortlist">4.2 Shortlist: pros and cons</h2>
-<div class="cards">
-<div class="card"><h3>A1 Crank stage per hotel</h3>
-<svg viewBox="0 0 200 150" role="img" aria-label="A1 top view: two rows of hotels, each with its own crank, a belt per row">
-<rect x="6" y="6" width="188" height="138" fill="none" stroke="#8a98a8" stroke-width="1.5"/>
-<g fill="#cfe0f3" stroke="#1f5fa8"><rect x="14" y="14" width="30" height="20"/><rect x="14" y="36" width="30" height="20"/><rect x="14" y="58" width="30" height="20"/><rect x="14" y="80" width="30" height="20"/><rect x="14" y="102" width="30" height="20"/><rect x="156" y="14" width="30" height="20"/><rect x="156" y="36" width="30" height="20"/><rect x="156" y="58" width="30" height="20"/><rect x="156" y="80" width="30" height="20"/><rect x="156" y="102" width="30" height="20"/><rect x="156" y="124" width="30" height="14"/></g>
-<g fill="#c2410c"><circle cx="29" cy="24" r="2.5"/><circle cx="29" cy="46" r="2.5"/><circle cx="29" cy="68" r="2.5"/><circle cx="29" cy="90" r="2.5"/><circle cx="29" cy="112" r="2.5"/><circle cx="171" cy="24" r="2.5"/><circle cx="171" cy="46" r="2.5"/><circle cx="171" cy="68" r="2.5"/><circle cx="171" cy="90" r="2.5"/><circle cx="171" cy="112" r="2.5"/><circle cx="171" cy="131" r="2.5"/></g>
-<path d="M50 14V136M150 14V140" stroke="#e0a100" stroke-width="2" stroke-dasharray="4 2"/>
-<rect x="88" y="62" width="24" height="26" rx="3" fill="#5b6b7b"/>
-<text x="100" y="104" font-size="9" text-anchor="middle" fill="#5b6b7b">robot</text>
-</svg>
-<ul class="pro"><li>Robot and program stay V6</li><li>Most detailed: catalog parts chosen</li><li>Each hotel isolated: one jam stops one hotel</li></ul>
-<ul class="con"><li>33 crank assemblies, 99 bearings, 11 clutches</li><li>Clutch must re-engage in phase</li><li>≈ 95 % duty (rows hold for the robot)</li></ul></div>
-<div class="card"><h3>A2 Row table + lift-off park</h3>
-<svg viewBox="0 0 200 150" role="img" aria-label="A2 top view: each row of hotels stands on one orbital table with three cranks">
-<rect x="6" y="6" width="188" height="138" fill="none" stroke="#8a98a8" stroke-width="1.5"/>
-<rect x="10" y="10" width="38" height="130" fill="#fff1b8" stroke="#e0a100"/><rect x="152" y="10" width="38" height="130" fill="#fff1b8" stroke="#e0a100"/>
-<g fill="#cfe0f3" stroke="#1f5fa8"><rect x="14" y="14" width="30" height="20"/><rect x="14" y="36" width="30" height="20"/><rect x="14" y="58" width="30" height="20"/><rect x="14" y="80" width="30" height="20"/><rect x="14" y="102" width="30" height="20"/><rect x="156" y="14" width="30" height="20"/><rect x="156" y="36" width="30" height="20"/><rect x="156" y="58" width="30" height="20"/><rect x="156" y="80" width="30" height="20"/><rect x="156" y="102" width="30" height="20"/><rect x="156" y="124" width="30" height="14"/></g>
-<g fill="#c2410c"><circle cx="29" cy="12" r="3"/><circle cx="29" cy="75" r="3"/><circle cx="29" cy="138" r="3"/><circle cx="171" cy="12" r="3"/><circle cx="171" cy="75" r="3"/><circle cx="171" cy="138" r="3"/></g>
-<rect x="88" y="62" width="24" height="26" rx="3" fill="#5b6b7b"/>
-<text x="100" y="104" font-size="9" text-anchor="middle" fill="#5b6b7b">robot</text>
-</svg>
-<ul class="pro"><li>6 crank assemblies in total</li><li>No dog clutch; cones self-centre on return</li><li>Same 176 slots and V6 robot</li></ul>
-<ul class="con"><li>~34 kg moving per row, ~80 N at 150 rpm</li><li>Lift toggle and spring balance are new</li><li>Parked hotel sits 3 mm higher: second teach Z</li></ul></div>
-<div class="card"><h3>B2 Carousel + sun drive</h3>
-<svg viewBox="0 0 200 150" role="img" aria-label="B2 top view: eight hotels on a turntable with a fixed transfer station at the back left">
-<rect x="6" y="6" width="188" height="138" fill="none" stroke="#8a98a8" stroke-width="1.5"/>
-<circle cx="104" cy="75" r="66" fill="#fff1b8" stroke="#e0a100"/>
-<g fill="#cfe0f3" stroke="#1f5fa8">
-<rect x="94" y="13" width="20" height="26"/><rect x="94" y="13" width="20" height="26" transform="rotate(45 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(90 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(135 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(180 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(225 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(270 104 75)"/><rect x="94" y="13" width="20" height="26" transform="rotate(315 104 75)"/></g>
-<circle cx="104" cy="75" r="8" fill="#c2410c"/>
-<rect x="10" y="10" width="22" height="22" rx="3" fill="#5b6b7b"/>
-<text x="21" y="44" font-size="9" text-anchor="middle" fill="#5b6b7b">station</text>
-</svg>
-<ul class="pro"><li>≈ 99 % duty: neighbours shake during transfers</li><li>No robot-vs-shaker clearance rule</li><li>20 slots per hotel (full height), 5 motors</li></ul>
-<ul class="con"><li>160 slots (−9 % vs 176)</li><li>New 3-axis transfer station replaces V6 robot</li><li>40 kg carousel on a slewing bearing in H₂O₂</li></ul></div>
-</div>
-<p class="cap">Fig. 3 — Top-view sketches of the shortlist (not to scale). Orange: driven cranks or sun pulley; yellow: moving table or carousel.</p>
-
-<h2 id="animations">4.3 Animations of the shortlist</h2>
-<p>Each animation loops; drag the slider to step through it. Orbit and strokes are exaggerated so the motion is visible.</p>
-<div class="anim" id="anA1"><canvas role="img" aria-label="A1 animation: two rows of hotels shaking on their own cranks, robot working while rows hold"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
-<p class="cap">Animation 1 — A1: crank stage per hotel, one parked hotel, and the robot rule (rows hold at HOME while the robot moves).</p>
-<div class="anim" id="anA2"><canvas role="img" aria-label="A2 animation: a row table orbiting with hotels on it, one hotel lifting off onto fixed posts"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
-<p class="cap">Animation 2 — A2: the whole row shakes on one table; parking lifts a hotel onto fixed posts while the table keeps moving.</p>
-<div class="anim" id="anB2"><canvas role="img" aria-label="B2 animation: carousel indexing hotels to a transfer station while they keep shaking"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
-<p class="cap">Animation 3 — B2: the carousel indexes while shaking; only the hotel at the station stops.</p>
-
-<h2 id="scores">4.4 Scores</h2>
-<div class="scroll"><table>
-<tr><th>Concept</th><th>Slots</th><th>Per-hotel on/off</th><th>Speed control</th><th>Duty</th><th>Motors</th><th>Moving assemblies</th><th>Reliability</th><th>New risk</th></tr>
-<tr><td>A1 (baseline)</td><td class="n">176</td><td>yes</td><td>per row</td><td class="n">95–97 %</td><td class="n">6</td><td>33 crank + 11 clutch</td><td class="n">3</td><td class="n">3</td></tr>
-<tr><td><b>A2</b></td><td class="n">176</td><td>yes</td><td>per row</td><td class="n">95–97 %</td><td class="n">6</td><td><b>6 crank</b> + 11 lift</td><td class="n"><b>4</b></td><td class="n">3</td></tr>
-<tr><td>A3</td><td class="n">176</td><td>fixed split</td><td>one</td><td class="n">95–97 %</td><td class="n">5</td><td>3 crank</td><td class="n">5</td><td class="n">5</td></tr>
-<tr><td>A4</td><td class="n">176</td><td>yes</td><td><b>per hotel</b></td><td class="n">95–97 %</td><td class="n">15</td><td>33 crank</td><td class="n">3</td><td class="n">4</td></tr>
-<tr><td>B1</td><td class="n">160</td><td>yes</td><td>tied to index</td><td class="n">≈ 96 %</td><td class="n"><b>4</b></td><td>24 crank + slewing ring</td><td class="n">4</td><td class="n">2</td></tr>
-<tr><td><b>B2</b></td><td class="n">160</td><td>yes</td><td>one</td><td class="n"><b>≈ 99 %</b></td><td class="n">5</td><td>24 crank + slewing ring</td><td class="n">4</td><td class="n">2</td></tr>
-</table></div>
-<p class="cap">Table 5 — Scores 1–5, 5 best (for "new risk", 5 means least new risk). Motors include plate transfer (V6 robot = 4). Clamping is the same for every concept (section 7.4).</p>
-
-<h1 id="gaps">5. Gaps and risks</h1>
-<table class="stack">
-<thead><tr><th>Gap</th><th>Why it matters</th><th>Status</th><th>How to close</th></tr></thead>
-<tr><td>"Broad Organoid" requirement document</td><td>Speed range, orbit, labware and capacity are partly assumed</td><td>Not found</td><td>You send it, or confirm section 2</td></tr>
-<tr><td>Robot sweep in real CAD</td><td>Clearances (5.5–8.5 mm static, 3.5 mm neighbours) are from bounding boxes</td><td>Paper only</td><td>Place hotels + plinth in the STEP, run robot path</td></tr>
-<tr><td>Spatula reach</td><td>Rev 3 needed +9.5 mm reach; rev 4 puts HOME on the V6 positions so reach is unchanged</td><td>Solved on paper</td><td>Confirm in CAD with the 190 mm rack stroke</td></tr>
-<tr><td>Motor heat and H₂O₂</td><td>Two motors in sealed cans inside the chamber, 5–8 W each</td><td>Not tested</td><td>Thermal test in a V6 tub; seal exposure test</td></tr>
-<tr><td>Latch margin</td><td>Sugatsune NS2 holds ≈ 9.8 N vs 2.8 N load (3.5×) at room temperature</td><td>Catalog value</td><td>Test at 37 °C / 90 %RH, 5,000 toggles</td></tr>
-<tr><td>Clutch part details</td><td>THK LF6X mounting-hole diameter unread; Misumi bush part not chosen</td><td>Open</td><td>Vendor drawing, or switch to LF6</td></tr>
-<tr><td>Belt material</td><td>PU belt in humid H₂O₂ air for years</td><td>Family chosen</td><td>Vendor confirmation of ether-PU, steel/aramid cord</td></tr>
-<tr><td>Tolerance stack</td><td>3.5 mm neighbour, 10.5 mm door, 15 mm duct margins</td><td>Not analysed</td><td>Stack-up on frame flatness, crank eccentricity ±0.1</td></tr>
-<tr><td>Liquid slosh and lids</td><td>3 mL/well in 6-well plates at 150 rpm may wet lids</td><td>Not checked</td><td>Bench test with real plates</td></tr>
-<tr><td>Vibration</td><td>Residual ≤ 10 N from 5-vs-6 hotel imbalance; no limit defined</td><td>Estimate</td><td>Define limit; measure on prototype</td></tr>
-<tr><td>Hotel frame datum</td><td>Sheet-metal hotel must hold ±0.3 mm for the spatula</td><td>Not designed</td><td>Prototype frame, measure</td></tr>
-<tr><td>Cost</td><td>No BOM cost or target</td><td>Not started</td><td>Target from you; BOM after concept choice</td></tr>
-</table>
-<p class="cap">Table 6 — What is not yet known or proven.</p>
-
-<h1 id="questions">6. Questions for you</h1>
-<p>Each question shows the answer I assumed. Questions 1–4 decide between A1, A2 and B2.</p>
-<div class="q"><b class="k">Q1. Is 160 slots acceptable</b> (B2) in exchange for near-continuous shaking and no robot clearance rule? <em>Assumed: no, keep 176. If yes, B2 becomes the lead.</em></div>
-<div class="q"><b class="k">Q2. May the V6 ceiling robot be replaced</b> by a fixed 3-axis transfer station? <em>Assumed: keep the robot. If replaced, B2.</em></div>
-<div class="q"><b class="k">Q3. Is a few seconds of pause per robot move acceptable</b> (≈ 95 % duty), or is there a minimum duty? <em>Assumed: acceptable, as manual feeding also stops the shaker.</em></div>
-<div class="q"><b class="k">Q4. Is different speed per hotel ever needed?</b> <em>Assumed: one speed per row is enough. If per hotel, A4 (11 motors).</em></div>
-<div class="q"><b class="k">Q5. Do you have the "Broad Organoid" requirement sheet</b>, and which organoid types must it cover (brain, kidney, tumour)? <em>Assumed: brain organoid protocols (Arlotta / Broad).</em></div>
-<div class="q"><b class="k">Q6. Is a fixed 19 mm orbit right</b>, or must the orbit be adjustable? <em>Assumed: fixed 19 mm. Adjustable orbit would change every concept.</em></div>
-<div class="q"><b class="k">Q7. Speed range and accuracy:</b> is 30–150 rpm ±1 rpm enough, or too much? <em>Assumed: yes. A narrower range (60–100 rpm) lowers loads.</em></div>
-<div class="q"><b class="k">Q8. Labware:</b> spinner flasks out, 6-well ULA plates in? Any deep-well or lidless plates? Maximum fill volume? <em>Assumed: SBS plates ≤ 22 mm, ≤ 3 mL per well.</em></div>
-<div class="q"><b class="k">Q9. Keep the two manual caddies</b> (144 + 20) or replace them with hotels (176, I/O through the auto load port only)? <em>Assumed: replace.</em></div>
-<div class="q"><b class="k">Q10. How many plates are static at a time</b> (embryoid-body phase)? <em>If the split is stable, zoned rows (A3) may be enough and much cheaper.</em></div>
-<div class="q"><b class="k">Q11. Are motors inside the chamber acceptable</b> (sealed cans, service item)? <em>Assumed: yes; there is no space under the floor.</em></div>
-<div class="q"><b class="k">Q12. Robot moves per day</b> and peak bursts? <em>Assumed: ~100 per day.</em></div>
-<div class="q"><b class="k">Q13. Limits on vibration and noise</b> at the bench, and a cost target? <em>Not defined.</em></div>
-<div class="q"><b class="k">Q14. Behaviour during H₂O₂ cycle and power loss:</b> stop at HOME and lock? <em>Assumed: yes, rows ramp to HOME and hold.</em></div>
-
-<h1 id="architecture">7. Architecture (baseline A1)</h1>
-<div class="pick">A1 is the baseline because it is the only concept detailed down to catalog parts and it keeps the V6 robot program. It is not yet a final choice: see Q1–Q4 and section 7.8.</div>
-<h2 id="arch-overview">7.1 System overview</h2>
+<h1 id="architecture">5. Architecture (A1)</h1>
+<h2 id="arch-overview">5.1 System overview</h2>
+<div class="anim" id="anA1"><canvas role="img" aria-label="Top view of both rows shaking, one hotel parked, caddies static, and the robot working while rows hold"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
+<p class="cap">Animation 1 — The whole storage: 9 hotels shake on their own cranks, one is parked, caddies and handoff stay static. For a task both rows hold at HOME and the robot runs its V6 move.</p>
 <table class="stack">
 <thead><tr><th>Subsystem</th><th>Design</th><th>Count</th></tr></thead>
-<tr><td>Hotels</td><td>92 mm wide SS316 sheet-metal U-frames (1.2–1.5 mm), lanced shelves with front lip, 16 slots at 34.5 mm, V6 105 mm pitch and bay positions</td><td class="n">9 or 11</td></tr>
-<tr><td>Row drive</td><td>NEMA17 closed-loop motor (same type as the V6 robot motors) in a sealed SS can; AT5 10 mm belt; 2:1 reduction; rows phase-locked 180° by firmware</td><td class="n">2</td></tr>
-<tr><td>Crank stage</td><td>3 cranks per hotel (1 driven, 2 idlers), e = 9.5 mm, plate translates without rotating; 626-2RS bearings</td><td class="n">1 per hotel</td></tr>
-<tr><td>Clutch and park</td><td>Ball-spline dog clutch + tapered lock pin, toggled by a push-push plunger the robot presses</td><td class="n">1 per hotel</td></tr>
-<tr><td>Plate clamp</td><td>Pocketed nest + 2–3 N spring-steel hold-down leaf</td><td class="n">2 per slot</td></tr>
-<tr><td>State sensing</td><td>Littelfuse 59140 reed switch per hotel + motor encoder index</td><td class="n">11 + 2</td></tr>
-<tr><td>Robot</td><td>V6 robot and program unchanged; Z stroke +20 mm down to press plungers; row-hold interlock in firmware</td><td class="n">1</td></tr>
+<tr><td>Hotels</td><td>92 mm SS316 sheet-metal U-frames (1.2–1.5 mm), lanced shelves with front lip, 16 slots at 34.5 mm, V6 pitch and positions</td><td class="n">9</td></tr>
+<tr><td>Manual caddies</td><td>V6 caddies, static, Row B front</td><td class="n">2</td></tr>
+<tr><td>Row drive</td><td>NEMA17 closed-loop motor (same type as the V6 robot motors) in a sealed SS can; AT5 10 mm belt; 2:1; home flag per row; rows phase-locked 180°</td><td class="n">2</td></tr>
+<tr><td>Crank stage</td><td>3 cranks per hotel (1 driven, 2 idlers), e = 9.5 mm, 626-2RS bearings</td><td class="n">9</td></tr>
+<tr><td>Clutch and park unit</td><td>Ball-spline dog clutch + cone lock pin, toggled by a fixed plunger the robot presses (5.3)</td><td class="n">9</td></tr>
+<tr><td>Plate clamp</td><td>Pocketed nest + 2–3 N spring-steel leaf</td><td class="n">2 per slot</td></tr>
+<tr><td>Sensors</td><td>1 reed switch per hotel; encoder + home flag per row</td><td class="n">9 + 2</td></tr>
+<tr><td>Robot</td><td>V6 hardware and program; Z stroke +20 mm down; one new Z teach point; row-hold interlock</td><td class="n">1</td></tr>
 </table>
-<p class="cap">Table 7 — What A1 adds to the V6.</p>
+<p class="cap">Table 4 — What A1 adds to the V6. Motors in total: 4 robot + 2 rows.</p>
 
-<h2 id="arch-drive">7.2 Row drive and crank stage</h2>
-<img src="figures/fig4_crank_stack_section.png" alt="Crank stack section">
-<p class="cap">Fig. 4 — Plinth section: crank stack from floor Z 595 to hotel base top Z 676, under the first plate at Z 681. No slot is lost.</p>
+<h2 id="arch-drive">5.2 Row drive and crank stage</h2>
 <div class="anim" id="anCrank"><canvas role="img" aria-label="Three cranks turning together so the hotel base translates in a circle without rotating"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
-<p class="cap">Animation 4 — The 3-crank stage under each hotel.</p>
+<p class="cap">Animation 2 — The 3-crank stage under each hotel: the base translates on a circle without rotating.</p>
+<img src="figures/fig4_crank_stack_section.png" alt="Crank stack section">
+<p class="cap">Fig. 2 — Plinth section: floor Z 595 to hotel base top Z 676, under the first plate at Z 681.</p>
 <ul>
-<li><p><strong>One motor per row</strong> because the robot Z column runs 16 mm above the floor along the whole aisle, so a belt cannot cross. Row A's motor sits under the handoff bay; Row B's in the 64 mm channel behind the row.</p></li>
-<li><p><strong>Rows run 180° apart</strong>, so most inertia force cancels. Residual ≤ 10 N from the 5-vs-6 hotel imbalance and parked hotels.</p></li>
-<li><p><strong>Crank axes sit 9.5 mm toward the aisle</strong> from the V6 hotel positions. At HOME (crank pointing away from the aisle) every hotel stands exactly at its V6 X/Y position.</p></li>
+<li><p><strong>One motor per row</strong> (the Z column blocks the aisle floor). Row A's motor sits under the handoff bay; Row B's in the 64 mm channel behind the row.</p></li>
+<li><p><strong>Crank axes sit 9.5 mm toward the aisle</strong> from the V6 hotel positions. At HOME (crank pointing away from the aisle) every hotel is exactly at its V6 X/Y, so teach points and spatula reach are unchanged.</p></li>
+<li><p><strong>Rows run 180° apart.</strong> Residual force ≤ 10 N from the 5-vs-4 hotel imbalance and parked hotels; measure on the prototype.</p></li>
 </ul>
 
-<h2 id="arch-clutch">7.3 Per-hotel clutch and park</h2>
+<h2 id="arch-clutch">5.3 Clutch and park unit</h2>
 <div class="anim" id="anClutch"><canvas role="img" aria-label="Side section of the clutch and park unit: robot press disengages the dowel and raises the lock pin"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
-<p class="cap">Animation 5 — Clutch and park cycle: shake, hold, press to park, row keeps running, press to rejoin.</p>
+<p class="cap">Animation 3 — Clutch and park cycle: shake, hold at HOME, press to park, row keeps running, press to rejoin.</p>
 <table class="stack">
 <thead><tr><th>Function</th><th>Part</th><th>Key size or rating</th></tr></thead>
 <tr><td>Drive pulley</td><td>Mädler 166 220 00 21, AT5 20T, on 2× MF126ZZ</td><td>Pitch Ø 31.83, bore Ø 12 H7</td></tr>
-<tr><td>Dog</td><td>ISO 8734 dowel Ø 2 × 8, 3.5 mm proud</td><td>Shear ≈ 10 N at 0.1 N·m</td></tr>
-<tr><td>Sliding dog + key</td><td>THK LF6X ball-spline nut on Ø 6 ball-spline crank shaft</td><td>Nut Ø 12 × 19, flange Ø 25 (fallback LF6)</td></tr>
+<tr><td>Dog</td><td>ISO 8734 dowel Ø 2 m6 × 8, 3.5 mm proud</td><td>Shear ≈ 10 N at 0.1 N·m</td></tr>
+<tr><td>Sliding dog + key</td><td>THK LF6X ball-spline nut on THK Ø 6 ball-spline crank shaft</td><td>Nut Ø 12 × 19, flange Ø 25 × 2.7, PCD 19 (fallback LF6)</td></tr>
 <tr><td>Shift bearing</td><td>6801-2RS + custom fork</td><td>12 × 21 × 5</td></tr>
-<tr><td>Return spring</td><td>Lee Spring LC026EE10S, stainless</td><td>0.38 N/mm, 1.7 N preload</td></tr>
-<tr><td>Push-push latch</td><td>Sugatsune NS2</td><td>Stroke 4.6 mm, hold ≈ 9.8 N</td></tr>
-<tr><td>Lock pin</td><td>Misumi tapered locating pin D8 g6 into Ø 8 H7 bush in hotel base</td><td>Lift 8 mm</td></tr>
+<tr><td>Return spring</td><td>Lee Spring LC026EE10S, stainless</td><td>0.38 N/mm; 1.7 N installed, 3.3 N parked</td></tr>
+<tr><td>Push-push latch</td><td>Sugatsune NS2 (140-059-098)</td><td>Stroke 4.6, release 1.2, hold ≈ 9.8 N</td></tr>
+<tr><td>Lock pin</td><td>Misumi tapered locating pin D8 g6 (tip 3) into Ø 8 H7 bush in hotel base</td><td>Lift 8 mm</td></tr>
+<tr><td>Lever pivot</td><td>Shoulder screw Ø 6 × 12 (STR601M6X12)</td><td>Thread to verify</td></tr>
 <tr><td>State sensor</td><td>Littelfuse 59140 reed + magnet on the fork</td><td>IP67</td></tr>
+<tr><td>Custom</td><td>Lever (arms 52 / 26 / 30 mm), fork, crank discs, brackets in 2 mm 316; Ø 6 h6 plunger and fork rod</td><td>—</td></tr>
 </table>
-<p class="cap">Table 8 — Clutch and park unit from catalog parts. Lever, fork, crank discs and brackets are custom 316 laser-cut or turned parts.</p>
+<p class="cap">Table 5 — Bought and custom parts per hotel.</p>
 <ul>
-<li><p><strong>Kinematics:</strong> the robot carriage pushes the plunger 6 mm to set or release the latch. Latched at 4.6 mm, the lever lifts the spline nut 4.0 mm (dowel out) and raises the cone pin 8 mm into the hotel base.</p></li>
-<li><p><strong>Stays in phase:</strong> the dowel only re-engages while the row is held at HOME and the pulley is 1:1 with the row, so the hotel always rejoins in phase.</p></li>
-<li><p><strong>Rarely used:</strong> normal picks do not need the clutch. It is only for long-term static culture, such as EB plates in days 0–18.</p></li>
-<li><p><strong>Why not a jaw coupling:</strong> catalog jaw couplings (Ruland MJC) have 7–14 mm jaws, so the fork would need 2–4× the lift.</p></li>
+<li><p><strong>Kinematics:</strong> the robot pushes the fixed plunger 6 mm; the latch holds it at 4.6 mm. The lever lifts the nut 4.0 mm (dowel engagement 3.5 mm, so it clears) and raises the cone pin 8 mm into the hotel base.</p></li>
+<li><p><strong>Latch margin:</strong> the latch carries 2.8 N against ≈ 9.8 N hold, about <b>3.5×</b>. Re-engagement force is 1.7 N plus the nut weight on a rolling ball spline.</p></li>
+<li><p><strong>Single re-engagement angle:</strong> only one of the four LF6X flange holes is left open (the other three filled flush), so the nut can only re-engage at the HOME angle, in phase with its row.</p></li>
+<li><p><strong>Placement:</strong> plunger at CAD X 60–68 (Row A), already clear of the robot column sweep; latch, lever, spring and pin inside the plinth.</p></li>
 </ul>
 
-<h2 id="arch-clamp">7.4 Plate clamping</h2>
-<ul>
-<li><p><strong>Pocketed nest:</strong> rear stop, side datums and a 1.5–2 mm front lip. The spatula lowers the plate into the pocket, so it is captured sideways.</p></li>
-<li><p><strong>Spring hold-down leaf</strong> (SS301 / 17-7PH, 0.2–0.3 mm, 2–3 N). Friction 0.3 × (1.47 + 3) = 1.34 N against 0.35 N inertia at 150 rpm: <b>safety factor 3.8</b> (about 17 at 70 rpm).</p></li>
-<li><p><strong>Always clamped, no actuator.</strong> The robot lifts against the spring to pick. Upgrade path for heavy labware: a spring-closed clamp bar opened by the lock pin.</p></li>
-</ul>
-
-<h2 id="arch-robot">7.5 Robot rule and shaking duty</h2>
+<h2 id="arch-robot">5.4 Robot rule and shaking duty</h2>
 <img src="figures/fig5_robot_clearance.png" alt="Robot clearance">
-<p class="cap">Fig. 5 — Robot swept volume against shaking and held hotels (rev 4).</p>
+<p class="cap">Fig. 3 — Robot swept volume against shaking and held hotels.</p>
 <table class="stack">
 <thead><tr><th>Robot move</th><th>V6 static</th><th>Rows shaking</th><th>Rows held at HOME</th></tr></thead>
 <tr><td>Rotate in place, carriage vs Row A / B</td><td>5.5 / 8.5</td><td><b>−4.0 / −1.0 ✗</b></td><td>5.5 / 8.5 (= V6)</td></tr>
 <tr><td>Rotate in place, column vs Row A / B</td><td>13.5 / 16.5</td><td>4.0 / 7.0</td><td>13.5 / 16.5</td></tr>
-<tr><td>Idle pose (Y −250, heading 90°), carriage vs A / B</td><td>—</td><td>17.5 / 46.5 ✓</td><td>—</td></tr>
+<tr><td>Idle pose (Y −250, 90°), carriage vs A / B</td><td>—</td><td>17.5 / 46.5 ✓</td><td>—</td></tr>
 </table>
-<p class="cap">Table 9 — Clearances in mm. Held at HOME the robot sees exactly the V6 geometry.</p>
+<p class="cap">Table 6 — Clearances in mm.</p>
 <ol>
 <li>A task is requested.</li>
 <li>Both rows ramp down and hold at HOME (~2 s).</li>
 <li>The robot runs its normal V6 moves.</li>
-<li>The robot returns to its idle pose: mid-aisle, Y −250, heading 90°.</li>
-<li>The rows ramp back up.</li>
+<li>The robot returns to the idle pose: mid-aisle, Y −250, heading 90°.</li>
+<li>Both rows ramp back up.</li>
 </ol>
-<p><strong>Shaking duty</strong> = 1 − moves × (robot time + 4 s) / 86,400. At 100 moves a day of 40 s each: <b>≈ 95 %</b>, in pauses of seconds. To avoid pauses entirely, Row B would move 30 mm outward and the rail +15 mm, or the robot carriage would be slimmed to r ≤ 90 mm.</p>
+<p><strong>Shaking duty</strong> = 1 − moves × (robot time + 4 s) / 86,400. At 100 moves a day of 40 s: <b>≈ 95 %</b>.</p>
 
-<h2 id="arch-loads">7.6 Loads, torque, life</h2>
+<h2 id="arch-control">5.5 Park / unpark control</h2>
+<table class="stack">
+<thead><tr><th>Step</th><th>Action</th><th>Check before going on</th></tr></thead>
+<tr><td>1</td><td>Read the hotel's reed switch</td><td>Reed = SHAKE (park) or PARK (unpark)</td></tr>
+<tr><td>2</td><td>Both rows ramp down and stop at the home count</td><td>Encoder at home ±0.5°; home flag seen in the last revolution</td></tr>
+<tr><td>3</td><td>Robot moves as for a pick: V6 heading, bay Y</td><td>Normal robot checks</td></tr>
+<tr><td>4</td><td>Carriage lowers to Z 624 (plunger top Z 630, 6 mm to the hard stop); Z current limit ≈ 15 N, push needed 4–8 N</td><td>Z reached or stalled at the stop</td></tr>
+<tr><td>5</td><td>Carriage rises; latch catches at 4.6 mm (park) or releases (unpark)</td><td>Reed changed state</td></tr>
+<tr><td>6</td><td>Robot to idle; rows ramp up</td><td>Reed unchanged after 1 revolution</td></tr>
+</table>
+<p class="cap">Table 7 — One park or unpark: about 10 s with both rows held. Parking is rare (days), so it costs almost no shaking time.</p>
+<ul>
+<li><p><strong>Why the other hotels cannot keep shaking:</strong> the dowel only lines up with the nut hole, and the pin with the bush, when the row is stopped at HOME; and the carriage facing Row A reaches Row B's shaking envelope with 0 mm clearance.</p></li>
+<li><p><strong>Latch hysteresis:</strong> setting needs a push past ≈ 5.8 mm (4.6 stroke + 1.2 release). A shorter push springs back with no change, so a short press is harmless.</p></li>
+<li><p><strong>Alignment:</strong> stepper stop at the home count, belt backlash 0.1–0.3°; the dowel has ±1.2° to ±4° clearance in the flange hole, and a 1° crank error moves the hotel 0.17 mm, well inside the cone pin's capture.</p></li>
+<li><p><strong>Fail-safe interlock:</strong> the pin is rigidly linked to the lever. If the hotel is not at HOME the pin hits the base plate, the plunger cannot reach latch depth, and nothing changes.</p></li>
+</ul>
+
+<h2 id="arch-faults">5.6 Faults and power loss</h2>
+<table class="stack">
+<thead><tr><th>Event</th><th>Response</th></tr></thead>
+<tr><td>Reed did not change after a press</td><td>Retry once at Z 623. If it still fails, flag the hotel, leave it as it is and restart the rows (both states are safe)</td></tr>
+<tr><td>Reed between states after unpark (nut on the dowel tip)</td><td>Keep rows held, jog the row ±2° until the nut drops in, recheck; otherwise alert the operator</td></tr>
+<tr><td>Latch lets go while the row runs</td><td>Nut rides the dowel tip and drops in at the HOME angle (in phase). Reed polled continuously: an intermediate reading stops the row at HOME and the robot re-latches</td></tr>
+<tr><td>Belt tooth jump</td><td>Home flag missing at the expected count: stop at HOME, re-home slowly</td></tr>
+<tr><td>Power loss</td><td>Park states hold mechanically. On power-up, rows home slowly first with no robot motion; then the robot homes. Reed switches rebuild the park map, so nothing needs storing</td></tr>
+</table>
+<p class="cap">Table 8 — Fault handling.</p>
+
+<h2 id="arch-clamp">5.7 Plate clamping</h2>
+<ul>
+<li><p><strong>Pocketed nest:</strong> rear stop, side datums, 1.5–2 mm front lip. The spatula lowers the plate into the pocket, so it is captured sideways.</p></li>
+<li><p><strong>Spring hold-down leaf</strong> (SS301 / 17-7PH, 0.2–0.3 mm, 2–3 N): friction 0.3 × (1.47 + 3) = 1.34 N against 0.35 N inertia at 150 rpm, <b>safety factor 3.8</b> (about 17 at 70 rpm).</p></li>
+<li><p><strong>Always clamped, no actuator.</strong> The robot lifts against the spring to pick.</p></li>
+</ul>
+
+<h2 id="arch-loads">5.8 Loads, torque, life</h2>
 <table class="stack">
 <thead><tr><th>Check (150 rpm, e 9.5 mm, 4.4 kg per hotel)</th><th>Result</th><th>Margin</th></tr></thead>
 <tr><td>Orbit acceleration / inertia per hotel</td><td>2.34 m/s² / 10.3 N</td><td>—</td></tr>
-<tr><td>Bearing load per crank</td><td>&lt; 60 N</td><td>L10 ≈ 1,000 years (608 class)</td></tr>
-<tr><td>Crank pin Ø 8 bending</td><td>11 MPa</td><td>Yield 240 MPa</td></tr>
+<tr><td>Bearing load per crank</td><td>&lt; 60 N</td><td>Life far beyond product life</td></tr>
+<tr><td>Crank pin bending</td><td>11 MPa</td><td>Yield 240 MPa</td></tr>
 <tr><td>Hotel top wobble from bearing play</td><td>≈ 0.07 mm</td><td>—</td></tr>
-<tr><td>Hotel first natural frequency</td><td>≈ 200 Hz on paper</td><td>Drive 2.5 Hz</td></tr>
 <tr><td>Belt pull per row</td><td>17 N (35 N with ×2)</td><td>AT5 rated hundreds of N</td></tr>
 <tr><td>Motor torque needed</td><td>0.2–0.3 N·m</td><td>0.59 N·m available (≈ 2×)</td></tr>
 <tr><td>Heat into chamber</td><td>5–8 W per row</td><td>Thermal test needed</td></tr>
 </table>
-<p class="cap">Table 10 — Paper checks, worst case.</p>
+<p class="cap">Table 9 — Paper checks, worst case.</p>
 
-<h2 id="arch-control">7.7 Control and interlocks</h2>
-<ul>
-<li><p><strong>Robot enters a row only when both row motors read HOME</strong> (encoder index) and are holding.</p></li>
-<li><p><strong>Clutch state per hotel</strong> from its reed switch must match the command; a mismatch blocks the row restart.</p></li>
-<li><p><strong>Jam detection:</strong> motor current and encoder following error catch a half-engaged clutch or a blocked hotel.</p></li>
-<li><p><strong>Ramps:</strong> 2 s down, 3–5 s up, S-curve; robot moves with open liquid plates at ≤ 1 m/s².</p></li>
-<li><p><strong>Scheduling:</strong> plates with the same feeding day go in the same hotel, so one hold serves a batch.</p></li>
-</ul>
-
-<h2 id="arch-variants">7.8 If A2 or B2 is chosen</h2>
+<h1 id="why">6. Why A1</h1>
 <table class="stack">
-<thead><tr><th>Area</th><th>A2 changes</th><th>B2 changes</th></tr></thead>
-<tr><td>Drive</td><td>One 3-crank table per row instead of a stage per hotel</td><td>Slewing-ring carousel (Ø ~540) + coaxial sun drive</td></tr>
-<tr><td>Per-hotel switch</td><td>Robot-pressed toggle lifts hotel 3 mm onto fixed posts</td><td>Fixed pusher at the station toggles the A1 clutch</td></tr>
-<tr><td>Transfer</td><td>V6 robot, same rule</td><td>New 3-axis station back-left beside the load-port window</td></tr>
-<tr><td>Capacity</td><td>176</td><td>160 (8 × 20)</td></tr>
-<tr><td>Carry over from A1</td><td>Hotels, clamp, belts, motor cans, sensors</td><td>Hotels (taller), clamp, clutch, sensors</td></tr>
-<tr><td>Check first</td><td>Lift spring balance; 3 mm lift inside the 63 mm plinth</td><td>Station reach to the window; slewing bearing under 40 kg in H₂O₂</td></tr>
+<thead><tr><th>Concept</th><th>Capacity with caddies + autoport</th><th>Shaking duty</th><th>Motors</th><th>Why not chosen</th></tr></thead>
+<tr><td><b>A1 crank stage per hotel</b></td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">6</td><td><b>Chosen:</b> V6 robot and program kept, simplest control</td></tr>
+<tr><td>A2 row table + lift-off park</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">6</td><td>Fewer cranks, but ~34 kg moving per row and a new lift-and-spring mechanism</td></tr>
+<tr><td>B2 carousel + sun drive</td><td class="n">140 + 20</td><td class="n">≈ 99 %</td><td class="n">5</td><td>Fewer plates, new transfer robot, 40 kg carousel on a slewing bearing</td></tr>
+<tr><td>A3 zoned rows</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">5</td><td>Fixed shake / static split, no per-hotel choice</td></tr>
+<tr><td>A4 motor per hotel</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">13</td><td>Only needed for per-hotel speed; 9 motors, ~30 W heat</td></tr>
 </table>
-<p class="cap">Table 11 — What changes with the alternatives.</p>
+<p class="cap">Table 10 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
+
+<h1 id="risks">7. Risks and verification</h1>
+<table class="stack">
+<thead><tr><th>Risk or unknown</th><th>Evidence now</th><th>How it will be closed</th><th>Pass criterion</th><th>Phase</th></tr></thead>
+<tr><td>Robot sweep and hotel clearances</td><td>Bounding boxes from STEP</td><td>Place hotels, plinth and robot path in the V6 assembly</td><td>All clearances ≥ 3 mm at worst tolerance</td><td class="n">1</td></tr>
+<tr><td>Tolerance stack (3.5 mm neighbour gap, 10.5 mm door, 15 mm duct)</td><td>Nominal only</td><td>Stack-up: frame flatness, crank eccentricity ±0.1, base fixing</td><td>≥ 2 mm worst case</td><td class="n">1</td></tr>
+<tr><td>Latch release at speed</td><td>Analysis only</td><td>Rig: vibration at 150 rpm, 4 weeks</td><td>No unplanned release</td><td class="n">2</td></tr>
+<tr><td>NS2 force and life at 37 °C / 95 %RH</td><td>Room-temperature catalog value</td><td>Rig: 5,000 toggles hot and humid</td><td>Hold ≥ 2× load after test</td><td class="n">2</td></tr>
+<tr><td>Reed tells PARK / SHAKE / in-between apart</td><td>One switch per hotel</td><td>Rig with forced intermediate states; Hall sensor as fallback</td><td>All states read correctly</td><td class="n">2</td></tr>
+<tr><td>Clutch parts</td><td>LF6X hole diameter unread; Misumi bush not chosen; shoulder screw thread</td><td>Vendor drawings, or switch to LF6</td><td>Drawing confirms fit</td><td class="n">1</td></tr>
+<tr><td>Plate creep, slosh and lid wetting</td><td>Friction estimate (SF 3.8)</td><td>Rig: filled 6-well plates at 150 rpm</td><td>No creep, no spill, dry lids</td><td class="n">2</td></tr>
+<tr><td>Motor heat and H₂O₂ seals</td><td>5–8 W per row estimate</td><td>Sealed can in a V6 tub; H₂O₂ exposure cycles</td><td>Chamber 37 ±0.2 °C; seals intact</td><td class="n">2–3</td></tr>
+<tr><td>Belt in humid H₂O₂ air; stretch over months</td><td>Material family only</td><td>Vendor confirmation; home flag checked every revolution</td><td>Vendor OK; drift &lt; 1°</td><td class="n">2–3</td></tr>
+<tr><td>Hotel frame datum for the spatula</td><td>Not designed</td><td>Prototype sheet-metal hotel, measure</td><td>±0.3 mm</td><td class="n">2</td></tr>
+<tr><td>Vibration at the bench</td><td>≤ 10 N residual estimate</td><td>Measure on one-row prototype; limit from you (Q8)</td><td>Below agreed limit</td><td class="n">3</td></tr>
+<tr><td>Requirement sheet</td><td>Published protocols only</td><td>Answer Q1</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
+<tr><td>Organoid outcome</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101)</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
+</table>
+<p class="cap">Table 11 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
 
 <h1 id="plan">8. Build plan</h1>
-<p>Phases 1–2 are shared by all three concepts, so work can start before the final pick. Durations are my estimates.</p>
 <table class="stack">
-<thead><tr><th>Phase</th><th>Work</th><th>Exit criterion</th><th>Weeks</th></tr></thead>
-<tr><td>0. Freeze</td><td>Answer section 6; confirm requirements; choose A1, A2 or B2</td><td>Signed requirement table and concept choice</td><td class="n">1–2</td></tr>
-<tr><td>1. CAD integration</td><td>92 mm hotels, plinth and drives in the V6 STEP; robot path and rotation sweep; door gasket; tolerance stack</td><td>Every clearance ≥ 3 mm in CAD at worst tolerance</td><td class="n">2–3</td></tr>
-<tr><td>2. Bench rigs</td><td>(a) one-hotel crank stage + clutch, 5,000 toggles, latch at 37 °C / 90 %RH; (b) clamp and slosh with filled 6-well plates at 150 rpm; (c) sealed motor can heat and H₂O₂ exposure</td><td>No creep or spill; latch ≥ 2× margin hot; can temperature and seal OK</td><td class="n">4–6</td></tr>
-<tr><td>3. One-row prototype</td><td>Row in a V6 tub with firmware interlocks; 4 weeks at 70 rpm with loaded plates</td><td>Chamber 37 ±0.2 °C with motors on; vibration measured; duty ≥ 95 %</td><td class="n">6–8</td></tr>
-<tr><td>4. Biology check</td><td>Organoid culture in the prototype vs a bench orbital shaker (Thermo 88881101)</td><td>Organoid size and variability equivalent</td><td class="n">8–12</td></tr>
-<tr><td>5. Full build</td><td>Both rows (or carousel), DFM of hotel frames, service and belt-replacement procedure</td><td>Full system passes phase 3 tests</td><td class="n">8–10</td></tr>
+<thead><tr><th>Phase</th><th>Work</th><th>Exit criterion</th><th>Weeks</th><th>Status</th></tr></thead>
+<tr><td>0. Freeze</td><td>Concept and capacity chosen; answer Q1–Q9</td><td>Table 1 fully confirmed</td><td class="n">1</td><td>Concept done; questions open</td></tr>
+<tr><td>1. CAD integration</td><td>92 mm hotels, plinth, drives and clutch units in the V6 STEP; robot sweep; tolerance stack; vendor drawings</td><td>All clearances ≥ 3 mm worst case; parts confirmed</td><td class="n">2–3</td><td>Next</td></tr>
+<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp and slosh; sealed motor can</td><td>Table 11 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
+<tr><td>3. One-row prototype</td><td>One row in a V6 tub with firmware interlocks; 4 weeks at 70 rpm loaded</td><td>Chamber 37 ±0.2 °C; duty ≥ 95 %; vibration measured</td><td class="n">6–8</td><td>—</td></tr>
+<tr><td>4. Biology check</td><td>Organoids in the prototype vs a bench orbital shaker</td><td>Equivalent organoid size and variability</td><td class="n">8–12</td><td>—</td></tr>
+<tr><td>5. Full build</td><td>Both rows, DFM of hotel frames, service and belt-replacement procedure</td><td>Full system passes phase 3 tests</td><td class="n">8–10</td><td>—</td></tr>
 </table>
-<p class="cap">Table 12 — Phases with exit criteria.</p>
+<p class="cap">Table 12 — Phases with exit criteria. Durations are estimates.</p>
 
-<h1 id="history">9. Design history</h1>
-<table class="stack">
-<thead><tr><th>Rev</th><th>Change</th><th>Why</th></tr></thead>
-<tr><td>1</td><td>One motor under the floor, serpentine belt, 110 mm pitch, robot-pressed clutch (concept D)</td><td>First architecture from the BOM</td></tr>
-<tr><td>2</td><td>105 mm pitch with 92 mm hotels; 2 motors in sealed cans; robot travels at 90°</td><td>Real STEP: hotels are 104 mm, no space under the floor, Z column blocks the aisle</td></tr>
-<tr><td>3</td><td>Robot sweep check; rows hold during access; HOME 9.5 mm away from aisle</td><td>Robot rotation hits shaking rows by up to 4 mm</td></tr>
-<tr><td>4</td><td>Crank axes 9.5 mm toward aisle so HOME = V6 position; robot program unchanged; robot never moves beside a shaking row</td><td>Robot Y range and hotel position are critical; avoid reach change</td></tr>
-<tr><td>4 + parts</td><td>Clutch and park unit rebuilt from catalog parts (THK, Mädler, Sugatsune, Lee, Misumi)</td><td>Every bought part must exist at its real size</td></tr>
-<tr><td>Alternatives</td><td>A1–A5, B1–B4 brainstorm; A2 and B2 shortlisted</td><td>Look for fewer parts or higher duty</td></tr>
-</table>
-<p class="cap">Table 13 — How the design got here.</p>
-<img src="figures/fig2_proposed_drive.png" alt="Rev 1 drive concept">
-<p class="cap">Fig. 6 — Rev 1 drive concept (superseded by rev 2: 1 motor and 110 mm pitch do not fit the real tub). Kept for the record.</p>
-
-<h1 id="open">10. Open items</h1>
-<ol>
-<li>Your answers to section 6, above all Q1–Q4 (concept choice) and Q5 (requirement sheet).</li>
-<li>CAD sweep check of hotels, plinth and robot in the real STEP.</li>
-<li>Motor-can heat and H₂O₂ seal test.</li>
-<li>Latch margin at 37 °C / 90 %RH; THK LF6X hole diameter (or LF6); Misumi bush part number; reed switch body size.</li>
-<li>Belt vendor confirmation for humidity and H₂O₂.</li>
-<li>Tolerance stack-up for the 3.5 mm neighbour gap.</li>
-<li>Slosh and lid wetting with filled plates at 150 rpm.</li>
-<li>Vibration limit and cost target.</li>
-</ol>
-
-<h1 id="sources">11. Sources and files</h1>
+<h1 id="models">9. Models and sources</h1>
+<ul>
+<li><a href="sim/">2D layout simulation</a>: top view, orbit clearance, park / shake by robot press, plate pick.</li>
+<li><a href="model3d/">3D mechanism model</a>: one hotel, whole chamber, and the clutch close-up with the real parts.</li>
+<li><a href="alternatives/">Alternatives comparison</a> and <a href="carousel/">carousel re-check</a> (B2 with caddy and autoport: 140 + 20).</li>
+</ul>
 <ul>
 <li>Velasco et al. / Arlotta lab (Broad Institute), brain organoid protocol: <a href="https://assets-eu.researchsquare.com/files/pex-258/v1/f2aa4dc6-f3f6-441c-bdf3-ab5e8b7b4f8d.pdf">protocol PDF</a></li>
 <li>Eigenhuis et al. 2023, cortical organoids at 65 rpm, 1.9 cm orbit: <a href="https://www.frontiersin.org/articles/10.3389/fncel.2023.1114420/full">Frontiers</a></li>
 <li>Cerebral organoid protocol, 90 rpm, 9.5 mm radius: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7167289">PMC7167289</a></li>
 <li>Thermo CO₂-resistant shaker (19 mm orbit): <a href="https://documents.thermofisher.com/TFS-Assets/LED/brochures/CO2-Resistant-Shaker-Brochure.pdf">brochure</a></li>
 <li>Thermo Cytomat 2 shaking towers (per-tower shaking precedent): <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">flyer</a></li>
-<li>US 8,393,781 B2, incubating orbital shaker (belt-driven 3-crank kinematics): <a href="https://patents.google.com/patent/US8393781B2/en">Google Patents</a></li>
+<li>US 8,393,781 B2, belt-driven 3-crank orbital shaker: <a href="https://patents.google.com/patent/US8393781B2/en">Google Patents</a></li>
 </ul>
-<p>Working files (report, feasibility check, alternatives brainstorm, figures and model HTML) are kept with the project; the interactive models are linked at the top of this page.</p>
 </main>
+
 </div>
 <script>
 {
@@ -493,6 +399,7 @@ function setup(id,W,H,dur,draw){
   const pick=t>=13.6&&t<18.4,placed=t>=18.4;
   for(let row=0;row<2;row++)for(let i=0;i<6;i++){
    const by=row?BY:AY,ang=a+(row?Math.PI:0);
+   if(row===1&&i>=4){rect(x,bx(i),by,78,70,0,'#e3e7eb',C.wall);for(let k=0;k<3;k++)line(x,[[bx(i)-28,by-16+k*16],[bx(i)+28,by-16+k*16]],C.plate,3);txt(x,'caddy',bx(i),by+28,{c:C.mut,z:11,al:'center'});continue}
    if(row===0&&i===0){rect(x,bx(0),by,78,70,0,null,C.wall,[4,3]);txt(x,'handoff',bx(0),by,{c:C.mut,z:11,al:'center'});if(placed)rect(x,bx(0),by,50,34,0,C.plate,C.hotS);continue}
    const park=row===1&&i===2,o=park?[0,R]:[R*Math.cos(ang),R*Math.sin(ang)];
    const hx=bx(i)+o[0],hy=by+o[1];
@@ -505,55 +412,7 @@ function setup(id,W,H,dur,draw){
   rect(x,rx,MY,64,34,h,C.rob);
   if(pick){const pc=32+len-17;rect(x,rx+dx*pc,MY+dy*pc,50,34,h+Math.PI/2,C.plate,C.hotS)}
   txt(x,'robot',rx-dx*12,MY-dy*12,{c:'#fff',z:11,al:'center'});
-  return cap(t,[[2,'Rows ramp up. Row A and Row B run 180° apart so their forces cancel.'],[8,'All hotels shake on their own cranks. One Row B hotel is parked (clutch out). Robot idles mid-aisle at 90°.'],[10,'Task requested: both rows ramp down and hold at HOME, which is exactly the V6 hotel position.'],[19.6,'Robot runs its normal V6 move (pick from Row A, place at the handoff) with V6 clearances.'],[22,'Robot returns to its idle pose; the rows restart.']])})}
-
-/* ---------- A2: row table + lift-off park ---------- */
-{const d2=drive([['start',2],['run',5],['stop',2],['hold',2],['start',2],['run',3],['stop',2],['hold',2]],W15);
- const bx=i=>80+i*96,R=8;
- setup('anA2',640,400,20,(x,t)=>{
-  const {a}=d2(t),ox=R*Math.cos(a),oy=R*Math.sin(a);
-  const L=t<9.2?0:t<10.6?seg(t,9.2,10.6):t<18.2?1:1-seg(t,18.2,19.6);
-  txt(x,'Top view of one row',20,18,{c:C.mut});
-  rect(x,320+ox,95+oy,570,104,0,'rgba(255,241,184,.75)',C.parkS);
-  for(let i=0;i<6;i++){for(const s of[-30,30])dot(x,bx(i)+s+ox,95+oy+40,6,'#f4f7fa',C.parkS);}
-  for(let i=0;i<6;i++){const park=i===2&&L>0.5,hx=bx(i)+(park?0:ox),hy=95+(park?-R:oy);
-   for(const s of[-30,30])dot(x,bx(i)+s,95+40,3,L>0&&i===2?C.crank:C.ink);
-   rect(x,hx,hy,78,70,0,park?C.park:C.hot,park?C.parkS:C.hotS);rect(x,hx,hy,50,34,0,C.plate);
-   if(park)txt(x,'parked',hx,hy,{c:'#7a5600',z:11,al:'center',b:1})}
-  for(const cx of[95,320,545]){dot(x,cx,95,3,C.crank);line(x,[[cx,95],[cx+ox,95+oy]],C.crank,2)}
-  txt(x,'Side view (lift shown ×4)',20,186,{c:C.mut});
-  line(x,[[20,384],[620,384]],C.ink,2);
-  for(const cx of[120,320,520]){dot(x,cx,362,14,null,C.mut);line(x,[[cx,362],[cx+14*Math.cos(a),362+14*Math.sin(a)]],C.crank,2.5);line(x,[[cx+R*Math.cos(a),348],[cx+R*Math.cos(a),340]],C.crank,3)}
-  rect(x,320+ox,335,580,10,0,'#f3d777',C.parkS);
-  for(let i=0;i<6;i++){const park=i===2,lift=park?L*12:0,hx=bx(i)+(park&&L>0?0:ox);
-   for(const s of[-30,30]){x.fillStyle=C.parkS;x.beginPath();x.moveTo(bx(i)+s+ox-6,330);x.lineTo(bx(i)+s+ox+6,330);x.lineTo(bx(i)+s+ox,323);x.fill();
-    const top=park?331-21*L:331;rect(x,bx(i)+s,(384+top)/2,5,384-top,0,park&&L>0?C.crank:'#7b8794')}
-   rect(x,hx,262-lift,78,120,0,park&&L>0.5?C.park:C.hot,park&&L>0.5?C.parkS:C.hotS);
-   for(let k=0;k<4;k++)line(x,[[hx-30,222+k*24-lift],[hx+30,222+k*24-lift]],C.plate,3)}
-  if((t>9&&t<9.9)||(t>18&&t<18.9)){txt(x,'robot press',bx(2),196,{c:C.crank,al:'center',b:1})}
-  return cap(t,[[2,'Row table ramps up. Every hotel stands on 3 kinematic cones on the table.'],[7,'The whole row orbits on just 3 cranks (6 cranks for the machine instead of 33).'],[9,'Table stops at HOME.'],[11,'Robot presses the toggle: fixed posts rise 3 mm and lift the hotel off its cones.'],[16,'The table keeps orbiting underneath; the parked hotel stands still on the posts.'],[18,'Table stops at HOME again.'],[20,'Second press: posts drop and the cones re-centre the hotel on the table.']])})}
-
-/* ---------- B2: carousel + sun drive + station ---------- */
-{const CX=372,CY=200,RH=112,w=4*Math.PI/3,R=6;
- setup('anB2',640,400,18,(x,t)=>{
-  const k=Math.floor(t/9),tc=t%9,phi=k*Math.PI/4+Math.PI/4*ease(tc/2),sa=w*t,ox=R*Math.cos(sa),oy=R*Math.sin(sa);
-  const out=tc<2.5?0:tc<3.3?seg(tc,2.5,3.3):tc<6.5?1:1-seg(tc,6.5,7.3);
-  const arm=tc<3.3?0:tc<4.3?seg(tc,3.3,4.3):tc<4.6?1:tc<5.6?1-seg(tc,4.6,5.6):0,has=tc>=4.6&&tc<8.8;
-  rect(x,320,200,440,360,0,null,C.wall);txt(x,'tub (top view)',108,30,{c:C.mut});
-  line(x,[[100,150],[100,250]],C.crank,4);txt(x,'load-port window',108,262,{c:C.mut,z:11});
-  dot(x,CX,CY,168,'rgba(255,241,184,.6)',C.parkS);
-  for(let i=0;i<8;i++){const g=phi+i*Math.PI/4+Math.PI,hx=CX+RH*Math.cos(g),hy=CY+RH*Math.sin(g);
-   line(x,[[CX,CY],[hx,hy]],C.belt,1.5,[5,4],-sa*6);
-   const at=Math.abs(((g%TAU)+TAU)%TAU-Math.PI)<0.02,o=at?1-out:1,pk=at&&out>0.5;
-   const px=hx+ox*o,py=hy+oy*o;
-   rect(x,px,py,62,46,g,pk?C.park:C.hot,pk?C.parkS:C.hotS);
-   if(!(at&&has))rect(x,px,py,34,30,g,C.plate);
-   dot(x,hx,hy,2.5,C.crank)}
-  dot(x,CX,CY,14,C.crank);txt(x,'sun drive',CX,CY+26,{c:C.mut,z:11,al:'center'});
-  rect(x,140,200,46,64,0,C.rob);txt(x,'station',140,200,{c:'#fff',z:11,al:'center'});
-  const al=arm*58;rect(x,163+al/2+4,200,al+8,20,0,'#aab6c2',C.rob);
-  if(has)rect(x,tc<5.6?163+al-10:150,200,34,30,0,C.plate,C.hotS);
-  return cap(tc,[[2,'Carousel indexes the next hotel to the fixed station; every hotel keeps shaking from the sun drive.'],[3.3,'A fixed pusher clutches out only the target hotel.'],[6.5,'The station arm picks the plate inside the target’s footprint while the neighbours keep shaking.'],[7.3,'Clutch back in: the target hotel resumes.'],[9,'All 8 hotels shake (about 99 % duty).']])})}
+  return cap(t,[[2,'Rows ramp up. Row A and Row B run 180° apart so their forces cancel.'],[8,'All 9 hotels shake on their own cranks; one Row B hotel is parked (clutch out). Caddies and handoff stay static. Robot idles mid-aisle at 90°.'],[10,'Task requested: both rows ramp down and hold at HOME, which is exactly the V6 hotel position.'],[19.6,'Robot runs its normal V6 move (pick from Row A, place at the handoff to the auto load port) with V6 clearances.'],[22,'Robot returns to its idle pose; the rows restart.']])})}
 
 /* ---------- 3-crank stage ---------- */
 {const R=22,ax=[[230,95],[410,95],[320,220]];
@@ -599,9 +458,10 @@ function setup(id,W,H,dur,draw){
   txt(x,'hotel base',110,214,{al:'right'});txt(x,'cone lock pin',432,240,{z:12});txt(x,'lever',340,326,{z:12});txt(x,'plunger',482,302,{z:12});txt(x,'push-push latch',506,272,{z:12});
   txt(x,eng?'Reed switch: SHAKE':'Reed switch: PARK',628,22,{al:'right',b:1,c:eng?'#2e7d32':'#b45309'});
   txt(x,'Schematic side section; orbit ×2, strokes ×3.',628,40,{al:'right',c:C.mut,z:11});
-  return cap(t,[[4,'SHAKE: the row pulley drives the ball-spline nut through the dowel; the crank orbits the hotel.'],[6,'The row ramps down and holds at HOME.'],[8,'Robot presses the plunger 6 mm; the latch holds it at 4.6 mm. The lever lifts the nut (dowel out) and raises the cone pin into the hotel base.'],[12,'PARK: the pulley keeps turning with the row; the hotel stands still, locked by the pin.'],[14,'The row holds at HOME again.'],[16,'Second press releases the latch: the spring drops the nut, the dowel re-engages in phase, the pin drops, and the hotel rejoins its row.']])})}
+  return cap(t,[[4,'SHAKE: the row pulley drives the ball-spline nut through the dowel; the crank orbits the hotel.'],[6,'The row ramps down and holds at HOME.'],[8,'Robot presses the fixed plunger 6 mm (Z 624); the latch holds it at 4.6 mm. The lever lifts the nut (dowel out) and raises the cone pin into the hotel base. Reed switch confirms PARK.'],[12,'PARK: the pulley keeps turning with the row; the hotel stands still, locked by the pin.'],[14,'The row holds at HOME again.'],[16,'Second press releases the latch: the spring drops the nut into the single open hole (in phase), the pin drops, reed confirms SHAKE, and the hotel rejoins its row.']])})}
 }
 </script>
+
 
 </body>
 </html>

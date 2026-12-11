@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the carousel storage works</title>
+<meta name="claude:search" content="Animated top-view explainer of a rotating carousel storage for a shaking incubator, showing how plates move between hotels, a manual caddy and an autoport. Step through scenarios with play and next buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1317);--ink:light-dark(#111827,#e6e9ee);--muted:light-dark(#4b5563,#9aa4b2);
+  --line:light-dark(#cbd2da,#35404b);--panel:light-dark(#f3f5f7,#161d23);--teal:light-dark(#0f766e,#2dd4bf);
+  --grey:light-dark(#6b7280,#8b95a3);--amber:light-dark(#b45309,#fbbf24);--plate:light-dark(#1f2937,#e6e9ee)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px;min-width:0}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);margin:.2em 0 .1em;font-weight:600}
+h2{font-size:1.25rem;margin:1.6em 0 .5em;font-weight:600}
+p.lead{margin:0 0 1em;color:var(--muted);max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
+.ctl>*{min-width:0}
+button,select{min-height:44px;min-width:44px;padding:0 16px;font:500 1rem "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+button.primary{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#04201d);min-width:96px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+label.f{display:flex;align-items:center;gap:8px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+input[type=range]{width:140px;max-width:100%;min-height:44px;accent-color:var(--teal)}
+.cap{background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--teal);border-radius:8px;padding:12px 16px;min-height:5.6em}
+.cap b{display:block;margin-bottom:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.stage{margin:12px 0;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);min-width:0}
+svg{display:block;width:100%;height:auto;min-width:0;max-height:88vh}
+.ro{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.ro div{flex:1 1 150px;background:var(--panel);border-radius:8px;padding:8px 12px;border:1px solid var(--line)}
+.ro output{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums;display:block}
+.ro small{color:var(--muted)}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+tr.hl td{background:color-mix(in srgb,var(--teal) 14%,transparent);font-weight:600}
+tr.hb td{background:color-mix(in srgb,var(--amber) 16%,transparent);font-weight:600}
+.verdict{margin:24px 0;padding:18px 20px;border:3px solid var(--amber);border-radius:10px;background:color-mix(in srgb,var(--amber) 12%,var(--bg));font-size:1.15rem;font-weight:500}
+.verdict b{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+/* svg */
+.tub{fill:none;stroke:var(--ink);stroke-width:4}
+.env{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:10 8}
+.disc{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.duct{fill:var(--grey);fill-opacity:.2;stroke:var(--grey);stroke-width:2}
+.hot rect{fill:var(--teal);fill-opacity:.3;stroke:var(--teal);stroke-width:3}
+.hot.parked rect{fill:var(--grey);stroke:var(--grey)}
+.hot.caddy rect{fill:var(--amber);fill-opacity:.35;stroke:var(--amber)}
+.hot.flash rect{stroke:var(--amber);stroke-width:8}
+.belt{stroke:var(--teal);stroke-width:2.5;opacity:.8}
+.belt.off{stroke:var(--grey);stroke-dasharray:6 6;opacity:.6}
+.lb{font:600 20px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;text-anchor:middle}
+.tx{font:500 15px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+.tx.m{fill:var(--muted)}
+.plate{fill:var(--plate);fill-opacity:.85;stroke:var(--bg);stroke-width:2}
+.blade{fill:var(--ink);fill-opacity:.55}
+.stn{fill:var(--panel);stroke:var(--ink);stroke-width:3}
+.ap{fill:var(--panel);stroke:var(--ink);stroke-width:3}
+.sun{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+#door{stroke:var(--ink);stroke-width:8}
+#door.open{stroke:var(--amber);stroke-dasharray:18 12}
+#dlab.open{fill:var(--amber);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>How the carousel storage works</h1>
+<p class="lead">Top view of the tub, seen from above. Back wall at the top, glass door at the bottom. Pick a scenario, press Play, or step through it with Back and Next.</p>
+
+<div class="ctl">
+  <label class="f" for="sc">Scenario
+    <select id="sc"></select></label>
+  <button id="back" aria-label="Previous step">&#9664; Back</button>
+  <button id="play" class="primary">Play</button>
+  <button id="next" aria-label="Next step">Next &#9654;</button>
+  <label class="f" for="spd">Speed <input id="spd" type="range" min="0.25" max="3" step="0.25" value="1"><span id="spdv">1x</span></label>
+  <label class="f"><input id="exg" type="checkbox" checked> exaggerate orbit</label>
+</div>
+
+<div class="cap" aria-live="polite"><b id="capn"></b><span id="capt"></span><div class="bar"><i id="prog"></i></div></div>
+
+<div class="stage">
+<svg id="svg" viewBox="-340 -175 840 825" role="img" aria-label="Top view of the tub with turntable, seven hotels, one caddy, transfer station and autoport">
+  <rect class="duct" x="-147" y="90" width="50" height="470"/>
+  <text class="tx m" transform="translate(-116 325) rotate(-90)" text-anchor="middle">Venturi duct</text>
+  <rect class="tub" x="-147" y="-113" width="616" height="696"/>
+  <line x1="-147" y1="-110" x2="-147" y2="83" stroke="var(--bg)" stroke-width="8"/>
+  <line x1="-147" y1="-110" x2="-147" y2="83" stroke="var(--teal)" stroke-width="3" stroke-dasharray="4 6"/>
+  <line id="door" x1="-147" y1="583" x2="469" y2="583"/>
+  <text id="dlab" class="tx" x="161" y="614" text-anchor="middle">Front door (glass), closed</text>
+  <circle class="env" cx="186" cy="235" r="283"/>
+  <circle class="disc" cx="186" cy="235" r="270"/>
+  <circle id="mark" r="7" fill="var(--ink)"/>
+  <g id="belts"></g>
+  <circle class="sun" cx="186" cy="235" r="30"/>
+  <line id="spoke" x1="0" y1="0" x2="24" y2="0" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  <g id="hg"></g><g id="lg"></g>
+  <g id="pw"><rect class="plate" x="-64" y="-42.75" width="128" height="85.5"/></g>
+  <g id="ap"><rect class="ap" x="-230" y="-60" width="80" height="100" rx="4"/></g>
+  <text class="tx" x="-335" y="-100">Autoport</text>
+  <text class="tx" x="-335" y="-82">(to other instruments)</text>
+  <line x1="-60" y1="-80" x2="-60" y2="-118" stroke="var(--ink)" stroke-width="2"/>
+  <text class="tx" x="-60" y="-148" text-anchor="middle">Transfer station</text>
+  <text class="tx" x="-60" y="-130" text-anchor="middle">(lift + turn + spatula)</text>
+  <circle class="stn" cx="-60" cy="-40" r="40"/>
+  <g id="sp"><rect id="blade" class="blade" x="0" y="-20" width="40" height="40" rx="3"/><rect id="spp" class="plate" x="-64" y="-42.75" width="128" height="85.5"/></g>
+  <rect x="306" y="-110" width="14" height="14" fill="var(--teal)" fill-opacity=".4" stroke="var(--teal)" stroke-width="2"/><text class="tx" x="328" y="-98">Shaking</text>
+  <rect x="306" y="-85" width="14" height="14" fill="var(--grey)" fill-opacity=".4" stroke="var(--grey)" stroke-width="2"/><text class="tx" x="328" y="-73">Parked</text>
+  <rect x="306" y="-60" width="14" height="14" fill="var(--amber)" fill-opacity=".4" stroke="var(--amber)" stroke-width="2"/><text class="tx" x="328" y="-48">Caddy 2×10, static</text>
+</svg>
+<div class="ro">
+  <div><small>Turntable speed</small><output id="rpmT">0.0 rpm</output></div>
+  <div><small>Orbit (shaking) speed</small><output id="rpmO">70 rpm</output></div>
+</div>
+</div>
+
+<h2>Parts</h2>
+<div class="tw"><table>
+<tr><th>Part</th><th>What it does</th></tr>
+<tr><td>Turntable (Ø~540, slewing bearing, ~90 mm base)</td><td>Carries all hotel positions; an <b>index motor</b> turns it to bring any position to the transfer station.</td></tr>
+<tr><td>8 positions on the turntable</td><td>Each holds a hotel (20 slots, own 3-crank orbital stage) or the removable manual caddy (static).</td></tr>
+<tr><td>Sun pulley + one belt per hotel</td><td>A <b>shake motor</b> spins the sun through a coaxial shaft; each belt turns a hotel's drive crank, so every hotel orbits 19 mm.</td></tr>
+<tr><td>Per-hotel clutch (bistable, as in A1)</td><td>Disconnects one hotel from the sun so it stands still (PARK).</td></tr>
+<tr><td>Fixed transfer station, back-left corner</td><td>Vertical lift + turn + spatula (3 motors). Faces the carousel on one side and the load-port window on the other. Carries a small pusher that toggles the clutch of the hotel in front of it.</td></tr>
+<tr><td>Autoport (existing V6 load port, -X wall window)</td><td>Exchanges plates with other instruments; the station hands plates to it.</td></tr>
+</table></div>
+
+<h2>Capacity with both requirements</h2>
+<p>No free corner can hold a caddy: the station only reaches the back-left corner, and the front corners are ~3 mm from the carousel envelope. So one carousel position becomes the caddy position.</p>
+<div class="tw"><table>
+<tr><th>Layout</th><th>Shaking-capable slots</th><th>Manual caddy slots</th><th>Autoport</th></tr>
+<tr><td>V6 today</td><td>0 (144 static)</td><td>20</td><td>yes</td></tr>
+<tr class="hl"><td>A1 current approach, same I/O</td><td>144</td><td>20</td><td>yes</td></tr>
+<tr><td>A1, caddies replaced by hotels</td><td>176</td><td>0</td><td>yes</td></tr>
+<tr><td>B2 without caddies</td><td>160</td><td>0</td><td>yes</td></tr>
+<tr class="hb"><td>B2 with caddy + autoport</td><td>140 (7 × 20)</td><td>20 (1 position, 2 × 10)</td><td>yes</td></tr>
+</table></div>
+
+<div class="verdict"><b>Honest verdict</b>With caddy + autoport the carousel holds 140 shaking slots vs 144 for the current approach (A1), and needs a new transfer robot. The current approach remains the better choice.</div>
+<p class="lead">Other carousel drawbacks: a 40 kg rotating carousel. Its remaining advantages are near-nonstop shaking (~99 % vs 95-97 %) and no robot-clearance rule.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const CX=186,CY=-235,R0=203,SX=-60,SY=40,rad=d=>d*Math.PI/180,lerp=(a,b,t)=>a+(b-a)*t;
+const names=['H1','H2','H3','H4','H5','Caddy','H6','H7'], CADDY=5;
+// spatula geometry: toward hotel plate centre at the station position (135 deg) and toward window (-X)
+const hx=CX+R0*Math.cos(rad(135)), hy=CY+R0*Math.sin(rad(135));
+const A0=Math.atan2(hy-SY,hx-SX)*180/Math.PI, REACH0=Math.hypot(hx-SX,hy-SY), REACH1=150;
+const T=(t,d,to,set,flash)=>({t,d,to:to||{},set:set||{},flash});
+const init={a:0,amp:1,ext:0,dir:0,sx:0,parked:[],holder:-1,door:false};
+const SC=[
+{name:'1. How rotation and shaking coexist',init,steps:[
+ T('All seven hotels orbit together, in phase, 9.5 mm radius (19 mm stroke). The amber caddy is static. The turntable stands still, so crank speed = sun speed.',4),
+ T('The index motor turns the turntable one position (45°). Each hotel crank turns at k × (sun speed − turntable speed).',3,{a:-45}),
+ T('Because of that difference, firmware raises the sun speed by the turntable speed while indexing. Look at the sun spoke: it spins faster, while the orbit readout stays at 70 rpm.',3),
+ T('Another index step: the hotels never stop shaking while the carousel turns. Orbit speed is constant at 70 rpm.',3,{a:-90})]},
+{name:'2. Hotel → autoport',init:{...init,holder:2},steps:[
+ T('Automation mode: the index motor turns the target hotel H3 to the transfer station (at most half a turn, ~3 s). All hotels keep shaking.',3,{a:-90}),
+ T('The shake motor holds at its home angle for ~2 s: all hotels pause so the clutch can be toggled safely.',1.5,{amp:0}),
+ T('The pusher toggles H3\'s clutch to PARK (grey). The other hotels resume shaking.',2,{amp:1},{parked:[2]},2),
+ T('The station lifts to the slot level and extends the spatula into H3.',2,{ext:1}),
+ T('The station picks the plate and retracts with it.',2,{ext:0},{holder:'spat'}),
+ T('The station turns to face the load-port window.',2,{dir:1}),
+ T('The spatula extends through the window over the autoport.',1.5,{ext:1}),
+ T('The station places the plate on the autoport and retracts.',1.5,{ext:0},{holder:'auto'}),
+ T('The autoport shuttles the plate out to the other instrument.',2,{sx:-90}),
+ T('Return is the reverse. When done, the station toggles H3 back to SHAKE (another ~2 s pause for all hotels).',2.5,{},{parked:[]})]},
+{name:'3. Manual caddy → hotel',init:{...init,holder:5},steps:[
+ T('The user presses "Present caddy" on the screen.',1.5),
+ T('The carousel turns the caddy position to the front door. Other hotels keep shaking while it turns.',3,{a:-90}),
+ T('All motion stops and the door unlocks (door highlighted).',1.5,{amp:0},{door:true}),
+ T('The user opens the door and swaps in a full caddy (2 × 10 plates stacked).',2.5),
+ T('The user closes the door. The door locks and shaking resumes.',1.5,{amp:1},{door:false}),
+ T('The carousel turns the caddy to the transfer station.',3,{a:-225}),
+ T('The station extends the spatula into the caddy.',1.8,{ext:1}),
+ T('The station picks a plate and holds it.',1.8,{ext:0},{holder:'spat'}),
+ T('The carousel turns the target hotel H1 to the station.',3,{a:-360}),
+ T('All hotels pause ~2 s at home angle.',1.2,{amp:0}),
+ T('The pusher parks H1 (grey); the others resume shaking.',1.5,{amp:1},{parked:[0]},0),
+ T('The station extends and places the plate into H1.',1.8,{ext:1}),
+ T('The station retracts. H1 returns to SHAKE (one more clutch toggle). Repeat for the next plate.',2,{ext:0},{holder:0,parked:[]})]}];
+
+// build dynamic svg
+const mk=(tag,cls,attrs)=>{const e=document.createElementNS(NS,tag);if(cls)e.setAttribute('class',cls);for(const k in attrs||{})e.setAttribute(k,attrs[k]);return e};
+const hg=[],lb=[],belt=[];
+names.forEach((n,i)=>{
+  const g=mk('g','hot'+(i===CADDY?' caddy':''));g.append(mk('rect','',{x:-67,y:-46,width:134,height:92,rx:6}));$('#hg').append(g);hg.push(g);
+  const t=mk('text','lb');t.textContent=n;$('#lg').append(t);lb.push(t);
+  if(i!==CADDY){const l=mk('line','belt');$('#belts').append(l);belt[i]=l}
+});
+$('#sc').innerHTML=SC.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let sc=SC[0],k=0,tS=0,playing=!reduce,phi=0,speed=1,prevA=null,rpmT=0,last=performance.now(),pos=[];
+const N=()=>sc.steps.length;
+
+function stateAt(k,p){
+  const st={...sc.init};
+  for(let i=0;i<k;i++)Object.assign(st,sc.steps[i].set,sc.steps[i].to);
+  const s=sc.steps[k];Object.assign(st,s.set);
+  const e=p*p*(3-2*p);
+  for(const key in s.to)st[key]=st[key]+(s.to[key]-st[key])*e;
+  return st;
+}
+function caption(){
+  $('#capn').textContent=`Step ${k+1} of ${N()}:`;$('#capt').textContent=sc.steps[k].t;
+}
+function sync(){$('#play').textContent=playing?'Pause':'Play'}
+function render(st,p){
+  const e=$('#exg').checked?2:1, ox=e*9.5*Math.cos(phi), oy=e*9.5*Math.sin(phi);
+  names.forEach((n,i)=>{
+    const th=135+45*i+st.a,c=Math.cos(rad(th)),s=Math.sin(rad(th));
+    const par=st.parked.includes(i),f=(i===CADDY||par)?0:st.amp;
+    const x=CX+R0*c+f*ox,y=CY+R0*s+f*oy;pos[i]={x,y,th};
+    hg[i].setAttribute('transform',`translate(${x} ${-y}) rotate(${-th})`);
+    hg[i].classList.toggle('parked',par);
+    hg[i].classList.toggle('flash',sc.steps[k].flash===i&&p<.8);
+    lb[i].setAttribute('x',x);lb[i].setAttribute('y',-y+7);
+    if(i!==CADDY){const b=belt[i];b.classList.toggle('off',par);
+      b.setAttribute('x1',CX+30*c);b.setAttribute('y1',-(CY+30*s));b.setAttribute('x2',x-67*c);b.setAttribute('y2',-(y-67*s));}
+  });
+  const sa=phi*180/Math.PI+st.a;
+  $('#spoke').setAttribute('transform',`translate(${CX} ${-CY}) rotate(${-sa})`);
+  const ma=112.5+st.a;
+  $('#mark').setAttribute('cx',CX+258*Math.cos(rad(ma)));$('#mark').setAttribute('cy',-(CY+258*Math.sin(rad(ma))));
+  // spatula
+  const ang=lerp(A0,-180,st.dir),reach=lerp(REACH0,REACH1,st.dir);
+  $('#sp').setAttribute('transform',`translate(${SX} ${-SY}) rotate(${-ang})`);
+  $('#blade').setAttribute('width',reach*st.ext+40);
+  $('#spp').setAttribute('transform',`translate(${reach*st.ext} 0)`);
+  $('#spp').style.display=st.holder==='spat'?'':'none';
+  // world plate
+  const pw=$('#pw'),h=st.holder;
+  if(typeof h==='number'&&h>=0){const q=pos[h];pw.setAttribute('transform',`translate(${q.x} ${-q.y}) rotate(${-q.th})`);pw.style.display=''}
+  else if(h==='auto'){pw.setAttribute('transform',`translate(${SX-REACH1+st.sx} ${-SY})`);pw.style.display=''}
+  else pw.style.display='none';
+  $('#ap').setAttribute('transform',`translate(${st.sx} 0)`);
+  $('#door').classList.toggle('open',st.door);$('#dlab').classList.toggle('open',st.door);
+  $('#dlab').textContent=st.door?'Front door: OPEN (swap caddy)':'Front door (glass), closed';
+  $('#prog').style.width=((k+p)/N()*100)+'%';
+  $('#rpmT').textContent=rpmT.toFixed(1)+' rpm';
+  $('#rpmO').textContent=(st.amp>.02?70:0)+' rpm';
+}
+function go(nk,play){k=Math.max(0,Math.min(N()-1,nk));tS=0;prevA=null;if(play!==undefined)playing=play;caption();sync()}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;let sd=0;
+  if(playing){
+    sd=dt*speed;tS+=sd;phi+=sd*2*Math.PI*70/60;
+    let d=sc.steps[k].d;
+    while(tS>=d){if(k<N()-1){tS-=d;k++;d=sc.steps[k].d;caption()}else{tS=d;playing=false;sync();break}}
+  }
+  const p=Math.min(1,tS/sc.steps[k].d),st=stateAt(k,p);
+  const inst=(prevA!==null&&sd>0)?Math.abs(st.a-prevA)/sd/6:0;
+  prevA=st.a;rpmT=rpmT*.85+inst*.15;if(!playing)rpmT=0;
+  render(st,p);requestAnimationFrame(frame);
+}
+$('#play').onclick=()=>{
+  if(!playing&&k===N()-1&&tS>=sc.steps[k].d)go(0,true);else{playing=!playing;sync()}
+};
+$('#next').onclick=()=>go(k+1,true);
+$('#back').onclick=()=>go(k-1,true);
+$('#spd').oninput=e=>{speed=+e.target.value;$('#spdv').textContent=speed+'x'};
+$('#sc').onchange=e=>{sc=SC[+e.target.value];go(0,!reduce)};
+caption();sync();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
