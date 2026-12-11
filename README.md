@@ -8,5 +8,8 @@ Design journal and interactive models for adding per-hotel orbital shaking to an
 - `alternatives/`: concept comparison
 - `carousel/`: carousel step-by-step explainer
 - `carousel3d/`: carousel 3D mechanism model
+- `team/`: team ideas page (open questions, how to add ideas)
+
+Want to contribute? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Static HTML, no build step. Served with GitHub Pages from the `main` branch root.

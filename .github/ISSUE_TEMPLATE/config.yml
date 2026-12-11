@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Design journal
+    url: https://yogisetiawan-eng.github.io/Incubator-Shaker-Research/
+    about: Read the current design before opening an issue.
