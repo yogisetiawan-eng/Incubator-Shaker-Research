@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Per-hotel shaking incubator simulation</title>
-<meta name="claude:search" content="Interactive engineering simulation (rev 4) on the real V6 tub geometry from the V6 CAD: hotels orbit on two phase-locked row motors with crank axes shifted 9.5 mm toward the aisle, so HOME = exact V6 hotel positions. Robot rule: for any task both rows ramp down and hold at home, robot runs normal V6 moves (identical teach points, clearances 5.5-8.5 mm carriage, 13.5-16.5 mm column), returns to the idle pose (rotation axis Y -250, 90 deg), rows restart. Stationary mode plunger in the plinth front (robot presses it with Z +20 mm lower stroke) for long-term static park. Shows rail limits Y -536..+66, clearance table, duty sliders (robot time per move, moves per day, shaking about 95 percent) and plate clamping.">
+<meta name="claude:search" content="Interactive engineering simulation (rev 4, concept A1 chosen 11 Dec 2026: 144 shaking plates + 20 caddy slots, manual caddies and auto load port kept) on the real V6 tub geometry from the V6 CAD: hotels orbit on two phase-locked row motors with crank axes shifted 9.5 mm toward the aisle, so HOME = exact V6 hotel positions. Robot rule: for any task both rows ramp down and hold at home, robot runs normal V6 moves (identical teach points, clearances 5.5-8.5 mm carriage, 13.5-16.5 mm column), returns to the idle pose (rotation axis Y -250, 90 deg), rows restart. Stationary mode plunger in the plinth front (robot presses it with Z +20 mm lower stroke) for long-term static park. Shows rail limits Y -536..+66, clearance table, duty sliders (robot time per move, moves per day, shaking about 95 percent) and plate clamping.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -91,8 +91,8 @@ ol.log li{padding:3px 0;border-bottom:1px solid var(--line)}ol.log b{color:var(-
 <section class="card"><h2>Layout and capacity</h2>
 <div class="seg" id="presets" role="group" aria-label="Layout preset">
 <button type="button" data-p="1" aria-pressed="false">V6 today (static)<small>W 104, no shaking</small></button>
-<button type="button" data-p="2" aria-pressed="false">Proposed – same I/O<small>W 92, 2 caddies kept</small></button>
-<button type="button" data-p="3" aria-pressed="true">Proposed – max capacity<small>W 92, Row B all hotels</small></button></div>
+<button type="button" data-p="2" aria-pressed="true">Proposed – same I/O<small>W 92, 2 caddies kept</small></button>
+</div>
 <div class="stats"><div class="stat"><b id="cH">0</b><span>hotels</span></div><div class="stat"><b id="cS">0</b><span id="cSl">plate slots</span></div><div class="stat"><b id="cK">0</b><span>shaking-capable</span></div><div class="stat"><b id="cP">0%</b><span>vs V6 (144)</span></div></div>
 <p class="note" id="cCap" style="margin:0"></p><p class="note" id="cNote" style="margin:4px 0 0"></p>
 <label class="chk"><input type="checkbox" id="hd"><span>High-density static hotels (25 mm pitch, 96-well EB plates): converts the 2 lowest-index Row B hotels to static, 23 slots each</span></label>
@@ -152,7 +152,7 @@ const RAIL0=47,RAIL1=649,RAILA=8,RAILB=688,IDLEY=333; // rotation-axis limits Y 
 const CIDLE={x0:231.5,x1:355.5},COLIDLE={x0:236.5,x1:303.6}; // idle pose (90 deg): carriage X 85.5..209.5, column X 90.5..157.6 (local = X+146)
 const PLA={x0:206,x1:214},PLB={x0:393,x1:399},PLH=16; // stationary mode plunger X 60..68 (A) / 247..253 (B), top Z 630, 16 mm along Y
 const WIDTH={1:104,2:92,3:92};
-const S={preset:3,pitch:105,width:92,rpm:70,exag:1,scale:1,hd:false,tpm:40,mpd:100,done:0,sweep:true,dropped:0,running:!matchMedia('(prefers-reduced-motion: reduce)').matches,sel:'A3',t:0};
+const S={preset:2,pitch:105,width:92,rpm:70,exag:1,scale:1,hd:false,tpm:40,mpd:100,done:0,sweep:true,dropped:0,running:!matchMedia('(prefers-reduced-motion: reduce)').matches,sel:'A3',t:0};
 const mkDrive=()=>({holdT:0,state:'RUN',t:0,theta:0,req:false,th0:0,D:0,k:1,w0:0,spd:1,c:0});
 const drive={A:mkDrive(),B:mkDrive(),M:0};
 const robot={y:IDLEY,head:Math.PI/2,ext:0,press:0,pkey:null,plate:null,src:null,lift:0,ghost:null,cur:null,steps:[],si:0,flash:0,fkey:null};
@@ -184,7 +184,7 @@ function build(keep){
  for(let i=0;i<5;i++){const Y=-523+i*p;if(Y+W/2>-51-mg+1e-6){S.dropped++;continue}bays.push(mk('A',i,'hotel',Y))}
  bays.push({row:'A',i:9,key:'HO',type:'handoff',mode:'STATIC',clutch:0,pin:0,cx:AX,cy:(HO.y0+HO.y1)/2,ox:0,oy:0,st:0,taken:-1});
  for(let i=0;i<6;i++){const Y=-501+i*p;if(Y+W/2>113-mg+1e-6){S.dropped++;continue}
-  bays.push(mk('B',i,(S.preset<3&&i<2)?'caddy':'hotel',Y))}
+  bays.push(mk('B',i,i<2?'caddy':'hotel',Y))}
  if(S.hd){bays.filter(b=>b.row==='B'&&b.type==='hotel').slice(0,2).forEach(b=>b.type='hd')}
  for(const b of bays){if(isHotel(b)&&canShake(b)){b.mode=prev[b.key]||'SHAKE'}else if(isHotel(b))b.mode='STATIC'}
  const a3=byKey('A3');if(a3&&canShake(a3)&&(!keep||!prev.A3))a3.mode='PARK';
@@ -360,9 +360,9 @@ function updateStatic(){
  set($('cH'),String(hot.length));set($('cS'),slots+(cad?' + '+cad:''));set($('cK'),String(bays.filter(canShake).length));
  set($('cSl'),cad?'plate slots + caddy':'plate slots');
  const pc=(slots/144-1)*100;set($('cP'),(pc>=0?'+':'')+Math.round(pc)+'%');
- const base=['','Hotel width 104 (injection-moulded V6): '+slots+' plates + '+cad+' caddy, no shaking, 1 mm gap – cannot orbit','Hotel width 92 (sheet metal): '+slots+' shaking-slot plates + '+cad+' caddy','Hotel width 92, caddies replaced by hotels: '+slots+' plates ('+(pc>=0?'+':'')+Math.round(pc)+'%)'][S.preset];
+ const base=['','Hotel width 104 (injection-moulded V6): '+slots+' plates + '+cad+' caddy, no shaking, 1 mm gap – cannot orbit','Hotel width 92 (sheet metal): '+slots+' shaking-slot plates + '+cad+' caddy'][S.preset];
  set($('cCap'),base+(S.dropped?' | '+S.dropped+' bay(s) dropped at this pitch':''));
- $('cNote').innerHTML=S.preset===3?'<span class="warn">needs manual caddies removed</span> – Row B bays 1 and 2 become hotels, so all loading goes through the auto load port.':'';
+ $('cNote').innerHTML=S.preset===2?'Concept A1 chosen (11 Dec 2026): 144 shaking plates (9 hotels x 16) + 20 caddy slots; the 2 manual caddies and the auto load port stay as static grey bays.':'';
  set($('pitchO'),S.pitch.toFixed(1)+' mm'+(S.preset===1?' (forced)':''));set($('rpmO'),S.rpm+' rpm');set($('exO'),S.exag+'x');
  const w=S.rpm*TAU/60,a=R/1000*w*w;set($('rA'),a.toFixed(2)+' m/s2 = '+(a/9.81).toFixed(3)+' g');set($('rEq'),(S.rpm*Math.sqrt(19/25)).toFixed(1)+' rpm');
  const F=.1*a,cap=.3*(.98+3),sf=cap/F;set($('fI'),F.toFixed(3)+' N');set($('fC'),cap.toFixed(2)+' N');set($('fS'),sf.toFixed(1));
@@ -641,7 +641,7 @@ function frame(ts){
 }
 new ResizeObserver(fit).observe($('topWrap'));new ResizeObserver(fit).observe($('sideWrap'));
 $('btnRun').textContent=S.running?'Pause':'Play';
-fit();setLayout(3,false);addLog('Simulation ready (rev 4): robot idles mid-aisle at 90 deg; A3 is in long-term static culture (PARK); any robot task = both rows hold at HOME (V6 positions)');
+fit();setLayout(2,false);addLog('Simulation ready (rev 4): robot idles mid-aisle at 90 deg; A3 is in long-term static culture (PARK); any robot task = both rows hold at HOME (V6 positions)');
 window.addEventListener('load',()=>{C=colors()});
 requestAnimationFrame(frame);
 window.__sim={S,drive,robot,get rcoll(){return rcoll},get bays(){return bays},queue,toggleReq,byKey};
