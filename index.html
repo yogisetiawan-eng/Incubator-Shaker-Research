@@ -81,6 +81,7 @@ html{scroll-padding-top:16px}
 <a class="l2" href="#arch-clamp">5.7 Plate clamping</a>
 <a class="l2" href="#arch-loads">5.8 Loads, torque, life</a>
 <a href="#why">6. Why A1</a>
+<a class="l2" href="#carousel">6.1 Carousel checked in detail</a>
 <a href="#risks">7. Risks and verification</a>
 <a href="#plan">8. Build plan</a>
 <a href="#models">9. Models and sources</a>
@@ -97,7 +98,7 @@ html{scroll-padding-top:16px}
 <tr><td>Capacity</td><td><b>144 shaking plates</b> (9 hotels × 16) + <b>20 static caddy slots</b>; auto load port kept</td></tr>
 <tr><td>Status</td><td>Paper design with catalog parts and control sequence. Next: CAD integration and one-hotel bench rig</td></tr>
 </table>
-<p class="links">Interactive models: <a href="sim/">2D layout simulation</a> <a href="model3d/">3D mechanism model</a> <a href="alternatives/">alternatives comparison</a> <a href="carousel/">carousel re-check</a></p>
+<p class="links">Interactive models: <a href="sim/">2D layout simulation</a> <a href="model3d/">3D mechanism model</a> <a href="alternatives/">alternatives comparison</a> <a href="carousel/">carousel explainer</a> <a href="carousel3d/">carousel 3D model</a></p>
 
 <h1 id="summary">1. Summary</h1>
 <ul>
@@ -297,11 +298,34 @@ html{scroll-padding-top:16px}
 <thead><tr><th>Concept</th><th>Capacity with caddies + autoport</th><th>Shaking duty</th><th>Motors</th><th>Why not chosen</th></tr></thead>
 <tr><td><b>A1 crank stage per hotel</b></td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">6</td><td><b>Chosen:</b> V6 robot and program kept, simplest control</td></tr>
 <tr><td>A2 row table + lift-off park</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">6</td><td>Fewer cranks, but ~34 kg moving per row and a new lift-and-spring mechanism</td></tr>
-<tr><td>B2 carousel + sun drive</td><td class="n">140 + 20</td><td class="n">≈ 99 %</td><td class="n">5</td><td>Fewer plates, new transfer robot, 40 kg carousel on a slewing bearing</td></tr>
+<tr><td>B2 carousel + sun drive</td><td class="n">133 + 20</td><td class="n">≈ 99 %</td><td class="n">5</td><td>Fewer plates, new transfer station, belts that do not fit the stage, open play and balance problems (6.1)</td></tr>
 <tr><td>A3 zoned rows</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">5</td><td>Fixed shake / static split, no per-hotel choice</td></tr>
 <tr><td>A4 motor per hotel</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">13</td><td>Only needed for per-hotel speed; 9 motors, ~30 W heat</td></tr>
 </table>
 <p class="cap">Table 10 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
+
+
+<h2 id="carousel">6.1 Carousel checked in detail</h2>
+<p>The carousel (B2) was modelled with catalog parts to test it fairly against A1. <a href="carousel3d/">3D model</a> · <a href="carousel/">step-by-step explainer</a>.</p>
+<table class="stack">
+<thead><tr><th>Function</th><th>How it works</th><th>Main parts</th></tr></thead>
+<tr><td>Turntable</td><td>Fixed inner ring on a base plate; the toothed outer ring carries an Ø 556 deck with 8 positions (7 hotels + 1 manual caddy)</td><td>igus PRT-01-300 slewing ring, 316 SS, bore 300, height 42</td></tr>
+<tr><td>Indexing</td><td>Corner motor belts the outer ring (~6.6:1); a spring-ball detent in 8 rim notches holds the position during a transfer</td><td>NEMA17 closed-loop, AT10 belt, Ganter stainless ball plunger</td></tr>
+<tr><td>Shared shake drive</td><td>A ceiling motor turns a shaft down the empty centre to a stack of 3 sun pulleys; 3 belts reach the hotel cranks. Nothing electrical rides on the deck, so no slip ring. Each hotel orbits in the room at the sun speed even while the deck turns, so no speed compensation is needed. A shaft counterweight balances the in-phase hotels</td><td>NEMA17 in sealed can, Ø 16 shaft, 3 × Mädler AT5 20T, AT5 belts</td></tr>
+<tr><td>Stopping one hotel</td><td>Same clutch module as A1. The station presses a plunger on the deck rim: the nut lifts off the dowel, a cone pin locks the hotel, the others keep shaking. One reed sensor on the station reads the hotel in front</td><td>THK LF6X nut, Ø 2 dowel, Sugatsune NS2, Littelfuse 59140</td></tr>
+<tr><td>Transfer station</td><td>Back-left corner: lift, turn ~135° between carousel and load-port window, V6 spatula module</td><td>igus drylin ZLW axis, igus PRT-01-30, 3 motors</td></tr>
+</table>
+<p class="cap">Table 11 — Carousel mechanism. Motors: 5 (index, shake, 3 station) against 6 for A1.</p>
+<table class="stack">
+<thead><tr><th>Finding</th><th>Effect</th></tr></thead>
+<tr><td>Only 19 slots per hotel fit under the ceiling motor</td><td>7 × 19 = <b>133 shaking</b> + caddy, against 144 + 20 for A1</td></tr>
+<tr><td>Three stacked belt levels plus the clutch need ~25 mm more than the 63 mm stage</td><td>Fix costs another slot (7 × 18 = 126) or needs one belt level with idlers</td></tr>
+<tr><td>Slewing-ring play 0.1–0.2 mm under 680 mm tall hotels</td><td>Top slot could move ±0.5 mm; needs a preloaded ring or top steady ring (unsolved)</td></tr>
+<tr><td>Counterweight is right only for a fixed number of shaking hotels</td><td>Up to ~30 N residual with 3 of 7 parked (unsolved)</td></tr>
+<tr><td>Belts sit under the hotels</td><td>Hard to inspect or replace; wear items in humid H₂O₂ air (unsolved)</td></tr>
+<tr><td>316 SS slewing ring is made to order; station is new engineering</td><td>Lead time and H₂O₂ checks; A1 reuses the V6 robot</td></tr>
+</table>
+<p class="cap">Table 12 — What the carousel model showed. <b>Verdict: A1 stays.</b> The carousel's only real gain is near-nonstop shaking (≈ 99 % vs ≈ 95 %).</p>
 
 <h1 id="risks">7. Risks and verification</h1>
 <table class="stack">
@@ -320,25 +344,26 @@ html{scroll-padding-top:16px}
 <tr><td>Requirement sheet</td><td>Published protocols only</td><td>Answer Q1</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
 <tr><td>Organoid outcome</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101)</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
 </table>
-<p class="cap">Table 11 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
+<p class="cap">Table 13 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
 
 <h1 id="plan">8. Build plan</h1>
 <table class="stack">
 <thead><tr><th>Phase</th><th>Work</th><th>Exit criterion</th><th>Weeks</th><th>Status</th></tr></thead>
 <tr><td>0. Freeze</td><td>Concept and capacity chosen; answer Q1–Q9</td><td>Table 1 fully confirmed</td><td class="n">1</td><td>Concept done; questions open</td></tr>
 <tr><td>1. CAD integration</td><td>92 mm hotels, plinth, drives and clutch units in the V6 STEP; robot sweep; tolerance stack; vendor drawings</td><td>All clearances ≥ 3 mm worst case; parts confirmed</td><td class="n">2–3</td><td>Next</td></tr>
-<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp and slosh; sealed motor can</td><td>Table 11 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
+<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp and slosh; sealed motor can</td><td>Table 13 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
 <tr><td>3. One-row prototype</td><td>One row in a V6 tub with firmware interlocks; 4 weeks at 70 rpm loaded</td><td>Chamber 37 ±0.2 °C; duty ≥ 95 %; vibration measured</td><td class="n">6–8</td><td>—</td></tr>
 <tr><td>4. Biology check</td><td>Organoids in the prototype vs a bench orbital shaker</td><td>Equivalent organoid size and variability</td><td class="n">8–12</td><td>—</td></tr>
 <tr><td>5. Full build</td><td>Both rows, DFM of hotel frames, service and belt-replacement procedure</td><td>Full system passes phase 3 tests</td><td class="n">8–10</td><td>—</td></tr>
 </table>
-<p class="cap">Table 12 — Phases with exit criteria. Durations are estimates.</p>
+<p class="cap">Table 14 — Phases with exit criteria. Durations are estimates.</p>
 
 <h1 id="models">9. Models and sources</h1>
 <ul>
 <li><a href="sim/">2D layout simulation</a>: top view, orbit clearance, park / shake by robot press, plate pick.</li>
 <li><a href="model3d/">3D mechanism model</a>: one hotel, whole chamber, and the clutch close-up with the real parts.</li>
-<li><a href="alternatives/">Alternatives comparison</a> and <a href="carousel/">carousel re-check</a> (B2 with caddy and autoport: 140 + 20).</li>
+<li><a href="alternatives/">Alternatives comparison</a>: every concept considered, A1 marked chosen.</li>
+<li><a href="carousel/">Carousel explainer</a> (step-by-step top view) and <a href="carousel3d/">carousel 3D model</a> (catalog parts, cutaway, exploded and drive-path views, animated park and autoport cycle).</li>
 </ul>
 <ul>
 <li>Velasco et al. / Arlotta lab (Broad Institute), brain organoid protocol: <a href="https://assets-eu.researchsquare.com/files/pex-258/v1/f2aa4dc6-f3f6-441c-bdf3-ab5e8b7b4f8d.pdf">protocol PDF</a></li>

@@ -6,6 +6,7 @@ Design journal and interactive models for adding per-hotel orbital shaking to an
 - `sim/`: 2D layout simulation
 - `model3d/`: 3D mechanism model
 - `alternatives/`: concept comparison
-- `carousel/`: carousel concept re-check
+- `carousel/`: carousel step-by-step explainer
+- `carousel3d/`: carousel 3D mechanism model
 
 Static HTML, no build step. Served with GitHub Pages from the `main` branch root.

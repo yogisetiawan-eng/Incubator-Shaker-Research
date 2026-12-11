@@ -163,9 +163,9 @@ const T=(t,d,to,set,flash)=>({t,d,to:to||{},set:set||{},flash});
 const init={a:0,amp:1,ext:0,dir:0,sx:0,parked:[],holder:-1,door:false};
 const SC=[
 {name:'1. How rotation and shaking coexist',init,steps:[
- T('All seven hotels orbit together, in phase, 9.5 mm radius (19 mm stroke). The amber caddy is static. The turntable stands still, so crank speed = sun speed.',4),
+ T('All seven hotels orbit together, in phase, 9.5 mm radius (19 mm stroke). The amber caddy is static. The turntable stands still, so orbit speed = sun speed.',4),
  T('The index motor turns the turntable one position (45°). Each hotel crank turns at k × (sun speed − turntable speed).',3,{a:-45}),
- T('Because of that difference, firmware raises the sun speed by the turntable speed while indexing. Look at the sun spoke: it spins faster, while the orbit readout stays at 70 rpm.',3),
+ T('The turntable rotation adds back what the crank loses relative to the deck, so each hotel orbits in the room at exactly the sun speed. The shake motor keeps running at 70 rpm; no compensation is needed.',3),
  T('Another index step: the hotels never stop shaking while the carousel turns. Orbit speed is constant at 70 rpm.',3,{a:-90})]},
 {name:'2. Hotel → autoport',init:{...init,holder:2},steps:[
  T('Automation mode: the index motor turns the target hotel H3 to the transfer station (at most half a turn, ~3 s). All hotels keep shaking.',3,{a:-90}),
