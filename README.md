@@ -1,0 +1,10 @@
+# Shaking incubator design journal
+
+Design journal and interactive models for adding per-hotel orbital shaking to an automated CO2 incubator for 3D organoid culture.
+
+- `index.html`: design journal (requirements, concepts, gaps, open questions, architecture, build plan, animations)
+- `sim/`: 2D layout simulation
+- `model3d/`: 3D mechanism model
+- `alternatives/`: concept comparison
+
+Static HTML, no build step. Served with GitHub Pages from the `main` branch root.

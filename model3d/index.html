@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<title>Per-hotel shaker mechanism – 3D</title>
+<meta charset="utf-8">
+<meta name="claude:search" content="Interactive 3D model (rev 4) of an incubator plate hotel on an orbital crank stage with belt drive, dog clutch, lock pin, stationary plinth plunger and spring plate clamps. Crank axes sit 9.5 mm toward the aisle so home equals the V6 hotel position. 7-step player: robot idles mid-aisle at 90 deg while rows shake; a robot task ramps both rows down to home; robot runs normal V6 moves (same teach points); pick and return a plate; robot returns to idle and rows restart; long-term park where the robot presses the plunger with a Z stroke 20 mm lower. Whole-chamber view loops the same cycle. Clutch close-up view: real catalog parts at catalog size (Maedler AT5 20T pulley, ISO 8734 2 mm dowel dog, THK LF6X ball-spline nut, 6801 shift bearing, Lee Spring LC026EE10S, Sugatsune NS2 push-push latch, Misumi D8 locating pin, Littelfuse 59140 reed switch) with engage, park and re-engage animation and torque and lock paths. Explode or cut away parts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12161a);--card:light-dark(#fff,#1c2228);--fg:light-dark(#1b2430,#e6ebf0);--mut:light-dark(#566475,#9aa8b6);--line:light-dark(#d3dae1,#33404b);--acc:light-dark(#0b5d63,#4fd1c5);--btn:light-dark(#e8edf1,#26313a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;padding:12px;min-height:100vh}
+@media(max-width:900px){#app{grid-template-columns:1fr}}
+#stage,#panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+h1{font-size:17px;margin:2px 4px 8px}h2{font-size:14px;margin:12px 0 4px}
+#bar,#player .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--btn);color:var(--fg);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true],button[aria-current=true]{background:var(--acc);color:light-dark(#fff,#08201f);border-color:var(--acc)}
+button:focus-visible{outline:3px solid #ffd84a;outline-offset:1px}
+#view{position:relative;height:min(62vh,640px);min-height:380px;border-radius:8px;overflow:hidden;background:#dde4ea}
+#view canvas{display:block;width:100%;height:100%}
+#loading,#fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#334}
+.lab{font:600 11px Inter,system-ui,sans-serif;background:rgba(255,255,255,.88);color:#102;border:1px solid #0b5d63;border-radius:4px;padding:1px 5px;white-space:nowrap;pointer-events:none}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px}
+#steps button,#clSteps button{text-align:left}#clSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px}#clp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}#hud{position:absolute;left:10px;top:10px;max-width:72%;padding:8px 12px;border-radius:8px;font:700 14px Inter,system-ui,sans-serif;color:#fff;background:#0b5d63;pointer-events:none;z-index:3}.lab.bad{border-color:#c62828;color:#c62828}.lab.dyn{border-color:#2a6f97;color:#0d3b5c}.lab.pn{border-color:#b58900}.lab.L{translate:-50% 0}.lab.R{translate:50% 0}#clBom td{vertical-align:top;padding:3px 4px;border-top:1px solid var(--line)}#clBom table{border-collapse:collapse;font-size:12px}#clBom a{color:var(--acc)}
+#cap{padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:6px;min-height:64px}
+label.sl{display:flex;align-items:center;gap:8px;font-weight:600}input[type=range]{min-width:140px;height:44px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;color:#fff}
+.ro{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}.ro b{text-align:right}
+ul{margin:4px 0;padding-left:18px}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{color:var(--mut);font-size:12px}
+</style>
+<body>
+<div id="app">
+<main id="stage">
+ <h1>Per-hotel orbital shaker: how one hotel shakes, parks and gets picked</h1>
+ <div id="bar">
+  <button id="vMod" aria-pressed="true">One hotel module</button><button id="vCh" aria-pressed="false">Whole chamber</button><button id="vCl" aria-pressed="false">Clutch close-up (real parts)</button>
+  <button id="cIso">Iso</button><button id="cFront">Front</button><button id="cPlinth">Plinth close-up</button>
+  <button id="tExp" aria-pressed="false">Exploded view</button><button id="tCut" aria-pressed="false">Cutaway</button>
+  <button id="tLab" aria-pressed="true">Labels</button><button id="tMot" aria-pressed="false">Motion ×1</button>
+ </div>
+ <div id="view"><div id="hud" hidden></div><div id="loading">Loading 3D…</div><div id="fallback" hidden></div></div>
+ <div id="player" style="margin-top:8px">
+  <div class="row"><button id="prev">◀ Prev</button><button id="play" aria-pressed="false">▶ Play steps</button><button id="next">Next ▶</button>
+   <button id="pause" aria-pressed="false">Pause motion</button>
+   <label class="sl">Speed <input id="rpm" type="range" min="30" max="150" value="70"><span id="rpmv">70 rpm</span></label></div>
+  <div id="steps"></div>
+ </div>
+ <div id="clp" style="display:none;margin-top:8px"><div class="row"><button id="clPlay" aria-pressed="false">❚❚ Pause</button><span class="note">Real catalog parts at catalog size. Shown at 1/3 speed. Orange = torque path, yellow = lock path. Use Cutaway to see inside.</span></div><div id="clSteps"></div></div>
+ <div id="cap" aria-live="polite"></div>
+</main>
+<aside id="panel">
+ <h2 style="margin-top:2px">State of this hotel</h2>
+ <p><span id="badge" class="badge">SHAKE</span></p>
+ <ul>
+  <li><span class="sw" style="background:#0b5d63"></span><b>SHAKE:</b> clutch in, lock pin down, hotel rides the crank on a 9.5 mm radius circle (no rotation).</li>
+  <li><span class="sw" style="background:#ffd84a"></span><b>PARK:</b> long-term static culture (e.g. EB plates days 0–18), rarely toggled: clutch out, lock pin up in the cone socket, hotel fixed at home (= V6 position). Normal picks do not need the clutch.</li>
+  <li><span class="sw" style="background:#7b3294"></span><b>HOME:</b> crank points away from the aisle. The crank axes sit 9.5 mm toward the aisle, so at home every hotel stands exactly at its V6 position. For any robot task both rows hold at home; the robot never moves beside a shaking row.</li>
+ </ul>
+<div id="clBom" hidden>
+ <h2>Parts in the clutch close-up</h2>
+ <table>
+ <tr><td><b>Drive pulley</b></td><td>Mädler 166 220 00 21, AT5 20 teeth, 10 mm belt: OD 30.61, flange Ø36, pitch Ø31.83, hub Ø23, L 21. Bore to Ø12 H7, drill Ø3 for the dog. <a href="https://smarthost.maedler.de/datenblaetter/K43_163.pdf" target="_blank" rel="noopener">catalog</a></td></tr>
+ <tr><td><b>Pulley bearings</b></td><td>2× MF126ZZ, 6×12×4 (ISO size; stainless SMF126ZZ)</td></tr>
+ <tr><td><b>Dog</b></td><td>ISO 8734 dowel pin Ø2 m6 × 8, hardened, pressed in the pulley, 3.5 mm proud; fits a flange mounting hole (shear ≈10 N at 0.1 N·m)</td></tr>
+ <tr><td><b>Sliding dog + key</b></td><td>THK LF6X ball-spline nut: body Ø12, L 19 (17.6 without seal), flange Ø25 × 2.7, holes on PCD 19, on a THK Ø6 ball-spline shaft that is the crank shaft. Checked in two THK tables (<a href="https://tech.thk.com/en/products/pdfs/en_a03_088.pdf" target="_blank" rel="noopener">LF-X</a>, <a href="https://tech.thk.com/en/products/pdfs/en_a03_090.pdf" target="_blank" rel="noopener">LFK-X</a>); hole diameter not readable, so the dowel is Ø2. Fallback with every value read cleanly: LF6 (Ø14 × 25, flange Ø30 × 5, PCD 22, holes 3.4, 0.98 N·m, 35 g) <a href="https://tech.thk.com/en/products/pdfs/en_a03_084.pdf" target="_blank" rel="noopener">table</a></td></tr>
+ <tr><td><b>Shift bearing</b></td><td>6801-2RS, 12×21×5: inner race on the nut, outer race in the fork</td></tr>
+ <tr><td><b>Crank bearings</b></td><td>2× 626-2RS, 6×19×6 in the plinth</td></tr>
+ <tr><td><b>Return spring</b></td><td>Lee Spring LC026EE10S: OD 9.53, ID 8.20, wire 0.66, free 28.58, 0.38 N/mm, stainless, on a Ø6 fork rod <a href="https://www.leespring.com/product/compression-spring-lc026ee10s-stainless-steel" target="_blank" rel="noopener">page</a></td></tr>
+ <tr><td><b>Push-push latch</b></td><td>Sugatsune NS2 (140-059-098) touch latch: 12.9 × 15, cut-out 7.5, stroke 4.6, release stroke 1.2, holds ≈9.8 N <a href="https://global.sugatsune.com/global/en/tech/products/22261_t" target="_blank" rel="noopener">page</a></td></tr>
+ <tr><td><b>Lock pin</b></td><td>Misumi tapered locating pin D8 g6, 3 mm tip; Ø8 H7 bush in the hotel base <a href="https://my.misumi-ec.com/vona2/detail/110300565270/" target="_blank" rel="noopener">page</a></td></tr>
+ <tr><td><b>Pivot</b></td><td>Shoulder screw Ø6 × 12, head Ø10 × 4.5 (Zoro Select STR601M6X12; thread listed as M5, verify) <a href="https://www.zoro.com/zoro-select-shoulder-screw-m5-080-thr-sz-95-mm-thr-lg-12-mm-shoulder-lg-18-8-stainless-steel-str601m6x12/i/G4547383" target="_blank" rel="noopener">page</a></td></tr>
+ <tr><td><b>Sensor</b></td><td>Littelfuse 59140 reed switch + magnet on the fork (body length ≈23, confirm on drawing) <a href="https://static.mercateo.com/45/46120173547f4560a0f07fe7c8fbf31a/pdf/59140010en.pdf" target="_blank" rel="noopener">datasheet</a></td></tr>
+ <tr><td><b>Custom</b></td><td>Lever, fork, crank disc, brackets (2 mm 316 laser-cut or turned), plunger = Ø6 h6 ground shaft cut to length</td></tr>
+ </table>
+ <p class="note">Stack height: plinth floor Z 595 → hotel base top Z 676, still below the first plate at Z 681, so no slot is lost. Latch load when parked ≈2.8 N vs ≈9.8 N hold (≈3.5×, softer Lee LC026EE10S spring, installed at 24 mm = 1.7 N preload); the robot pushes ≈4–8 N.</p>
+ <p class="note">Why not a jaw coupling: Ruland MJC jaws are ≈7 mm (MJC19) to ≈14 mm (MJC33) long (overall minus 2 hub lengths), so the fork would need 2–4× the lift. One dowel into the ball-spline nut flange needs 4 mm.</p>
+</div>
+ <h2>Live readouts</h2>
+ <div class="ro"><span>Row speed</span><b id="r1"></b><span>This hotel</span><b id="r2"></b><span>Orbit (2·e)</span><b>19 mm</b><span>Centripetal r·ω²</span><b id="r3"></b></div>
+ <h2>Key numbers</h2>
+ <ul><li>Robot program and teach points unchanged; Z stroke +20 mm down for the plunger; shaking ≈ 95–97 % (both rows held for task time + 4 s per move)</li><li>Idle pose (Y −250, 90°): carriage 17.5 / 46.5 mm clear of shaking Row A / B</li><li>Bearing load &lt; 60 N</li><li>Belt pull ≈ 35 N</li><li>Motor torque need 0.2–0.3 N·m</li><li>Plate hold safety factor ≈ 3.8 at 150 rpm</li></ul>
+ <h2>How to read it</h2>
+ <ul class="note"><li>Three eccentric cranks (1 driven + 2 idlers) carry the hotel base; the idlers stop it from spinning.</li>
+ <li>The belt always turns the pulley (Mädler AT5 20T on its own bearings). Only a Ø2 dowel in the pulley, engaged in the THK ball-spline nut flange, connects pulley to crank.</li>
+ <li>One push on the plinth plunger (robot carriage bottom) latches the Sugatsune NS2 at 4.6 mm: the lever lifts the nut 4 mm off the dowel and the cone pin 8 mm up. A second push releases it.</li>
+ <li>The one-hotel view and <b>Clutch close-up</b> use the same real parts; the close-up shows them isolated, with part numbers and torque/lock paths.</li>
+ <li>Tip: part labels appear when you zoom in; use Plinth close-up, then Exploded + Cutaway.</li></ul>
+ <p class="note">Lever arms 52 / 26 | 30 mm give nut lift 4 mm and pin lift 8 mm at the 4.6 mm latch stroke; Motion ×3 only exaggerates the orbit visually.</p>
+</aside>
+</div>
+<script type="module">
+const $=s=>document.querySelector(s),loading=$('#loading'),fb=$('#fallback');
+function fail(m,e){loading.style.display='none';fb.hidden=false;fb.textContent=m;if(e)console.error(e)}
+try{
+ const THREE=await import('three');
+ const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+ const {CSS2DRenderer,CSS2DObject}=await import('three/addons/renderers/CSS2DRenderer.js');
+ const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+ main(THREE,OrbitControls,CSS2DRenderer,CSS2DObject,RoomEnvironment);
+}catch(e){fail('3D could not start (the three.js library failed to load or WebGL is unavailable). The mechanism is described in the side panel.',e)}
+
+function main(THREE,OrbitControls,CSS2DRenderer,CSS2DObject,RoomEnvironment){
+try{
+const view=$('#view'),E=9.5,LC=3.5,LP=8,TAU=Math.PI*2;
+const dark=matchMedia('(prefers-color-scheme: dark)'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.localClippingEnabled=true;
+view.appendChild(renderer.domElement);
+const lr=new CSS2DRenderer();lr.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';view.appendChild(lr.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,5,30000);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const setBg=()=>scene.background=new THREE.Color(dark.matches?0x20282f:0xdde4ea);setBg();dark.addEventListener('change',setBg);
+const hemi=new THREE.HemisphereLight(0xffffff,0x667788,.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(600,2400,900);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:100,far:6000});sun.shadow.bias=-.0005;sun.target.position.set(100,900,0);scene.add(sun,sun.target);
+const ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;
+
+// ---------- helpers (CAD x,y,z -> three x,z,-y) ----------
+const sh=o=>{o.castShadow=o.receiveShadow=true;return o};
+const cylZ=(p,r,z0,z1,m,x=0,y=0,seg=40,r2=r)=>{const o=sh(new THREE.Mesh(new THREE.CylinderGeometry(r2,r,z1-z0,seg),m));o.position.set(x,(z0+z1)/2,-y);p.add(o);return o};
+const boxC=(p,x0,x1,y0,y1,z0,z1,m)=>{const o=sh(new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m));o.position.set((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2);p.add(o);return o};
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:.15,roughness:.55,...o});
+const SS=0xc9ced2,planes=[[0],[30],[-30],[-60]].map(()=>new THREE.Plane(new THREE.Vector3(0,0,-1),1e5)),planeY=[0,30,-30,-60];
+const cm=(k,c,o={})=>mat(c,{metalness:.7,roughness:.35,side:THREE.DoubleSide,clippingPlanes:[planes[k]],...o});
+const ssM=(k)=>cm(k,SS),tealM=(k)=>cm(k,0x0b5d63,{metalness:.3});
+const mFrame=mat(0xcfd8dc,{metalness:.5,roughness:.4,transparent:true,opacity:.6,side:THREE.DoubleSide});
+const mPlate=mat(0x9fb6c9,{transparent:true,opacity:.6,roughness:.2}),mWell=mat(0x5d7891,{roughness:.3});
+const mSpring=mat(0x0e4a4f,{metalness:.6,roughness:.3,side:THREE.DoubleSide,emissive:0xffd84a,emissiveIntensity:0});
+const mYel=mat(0xffd84a,{metalness:.4,roughness:.3,emissive:0xffd84a,emissiveIntensity:0}),mPur=mat(0x7b3294,{roughness:.4});
+const mRob=mat(0xc9a7e0,{transparent:true,opacity:.62}),mOr=mat(0xe6550d,{roughness:.5});
+const ex=[],grp=(offs,p)=>{const g=new THREE.Group();g.userData.ex=offs;p.add(g);ex.push(g);return g};
+const lbls=[],lbl=(t,p,x,y,z)=>{const d=document.createElement('div');d.className='lab';d.textContent=t;const o=new CSS2DObject(d);o.position.copy(new THREE.Vector3(x,z,-y));p.add(o);lbls.push(o);return d};
+const ZB=i=>681+34.5*i,PRESENT=[0,1,2,4,5,6,8,9,10,12,13,15],PICK=8;
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),sst=(a,b,x)=>ease((x-a)/(b-a));
+// belt texture
+const tc=document.createElement('canvas');tc.width=32;tc.height=4;{const g=tc.getContext('2d');g.fillStyle='#e6550d';g.fillRect(0,0,32,4);g.fillStyle='#7a2a05';g.fillRect(0,0,6,4)}
+const beltTex=new THREE.CanvasTexture(tc);beltTex.wrapS=THREE.RepeatWrapping;beltTex.magFilter=THREE.NearestFilter;
+class Helix extends THREE.Curve{constructor(r,h,n){super();this.r=r;this.h=h;this.n=n}getPoint(t,o=new THREE.Vector3()){const a=t*this.n*TAU;return o.set(this.r*Math.cos(a),t*this.h,this.r*Math.sin(a))}}
+function ribbon(pts,z0,z1,fade,tick){ // vertical sheet along CAD-plan polyline
+ const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));const tot=L[L.length-1];
+ const pos=[],uv=[],col=[],idx=[];pts.forEach((p,i)=>{const a=fade?Math.min(1,L[i]/40,(tot-L[i])/40):1;
+  for(const z of[z0,z1]){pos.push(p.x,z,-p.y);col.push(1,1,1,a)}uv.push(L[i]/tick,0,L[i]/tick,1);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const t=beltTex.clone();t.needsUpdate=true;t.repeat.x=1;
+ const m=sh(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,vertexColors:true,transparent:true,side:THREE.DoubleSide,roughness:.6})));m.castShadow=false;return m}
+
+// ---------- hotel builders ----------
+const xr=(a,b,d)=>d>0?[a,b]:[-b,-a];
+function simpleHotel(p,d,op=1){ // frame + plates, hotel-local (axis at 0,0)
+ const g=new THREE.Group();p.add(g);const fm=mat(0xcfd8dc,{transparent:true,opacity:.55*op,metalness:.4}),pm2=mat(0x9fb6c9,{transparent:true,opacity:.75*op});
+ let r=xr(-45,-43.5,d);boxC(g,r[0],r[1],-46,46,658,1234,fm);r=xr(-45,73,d);boxC(g,r[0],r[1],-46,-44.5,658,1234,fm);boxC(g,r[0],r[1],44.5,46,658,1234,fm);
+ r=xr(-45,100,d);boxC(g,r[0],r[1],-46,46,648,658,fm);
+ PRESENT.forEach(i=>{r=xr(-44.76,83,d);boxC(g,r[0],r[1],-42.74,42.74,ZB(i),ZB(i)+14.4,pm2)});return g}
+
+// ---------- scene groups ----------
+const M=new THREE.Group(),CH=new THREE.Group();scene.add(M,CH);
+const S={step:0,t:0,u:0,mode:'run',sp:1,tp:0,t0:0,t1:0,ht:0,thc:0,L:0,a:0,exK:0,exT:0,sc:1,spS:0,spL:0,plOff:0,T:0,pressP:0,run:!reduce,auto:false,fr:0,view:'mod',cut:false};
+// floor
+const floor=new THREE.Group();M.add(floor);boxC(floor,-100,200,-100,100,593,595,mat(0x9aa7b2,{roughness:.8}));
+const grid=new THREE.GridHelper(600,30,0x6b7a88,0x9fb0be);grid.position.set(50,593,0);floor.add(grid);
+// plinth
+const gPlinth=grp(0,M),gBlk=grp(40,M),gPul=grp(90,M),gCol=grp(150,M),gDisc=grp(215,M);
+boxC(gPlinth,-40,112,-72,72,595,599,ssM(0));
+const shafts=[],discs=[];
+[[0,0,0],[80,30,1],[80,-30,2]].forEach(([x,y,k])=>{
+ cylZ(gBlk,15,599,616,ssM(k),x,y);cylZ(gBlk,11,601,608,cm(k,0xf0f0f0,{metalness:.9}),x,y);cylZ(gBlk,11,608,615,cm(k,0xf0f0f0,{metalness:.9}),x,y);
+ const s=new THREE.Group();s.position.set(x,0,-y);gBlk.add(s);cylZ(s,4,599,642,cm(k,0xb8bec4,{metalness:.9}));shafts.push(s);
+ const dd=new THREE.Group();dd.position.set(x,0,-y);gDisc.add(dd);cylZ(dd,18,643,648,cm(k,0xaab2b8,{metalness:.8}));cylZ(dd,4,642,648,cm(k,0xb8bec4));
+ cylZ(dd,4,648,656,cm(k,0xe8ecef,{metalness:.9}),E,0,24);cylZ(dd,2,643.01,643.3,mat(0xc00),E,0,12);dd.userData.k=k;discs.push(dd)});
+// driven pulley
+const rotP=new THREE.Group();gPul.add(rotP);
+cylZ(rotP,22.5,617,632,cm(0,0xd8dcdf,{metalness:.8}),0,0,48);
+for(let i=0;i<30;i++){const a=i/30*TAU,t=boxC(rotP,-1.4,1.4,-1.1,1.1,617,632,cm(0,0xd8dcdf,{metalness:.8}));t.position.set(23.3*Math.cos(a),624.5,-23.3*Math.sin(a));t.rotation.y=a}
+boxC(rotP,16,22,-3,3,632,632.12,mat(0x111111));
+// belt: wraps -X side of pulley, backside idlers outside
+const bp=[];for(let y=-120;y<=-34;y+=6)bp.push(new THREE.Vector2(-32,y));
+for(let a=35;a>=-35;a-=7){const q=(180+a)*Math.PI/180;bp.push(new THREE.Vector2(26*Math.cos(q),26*Math.sin(q)))}
+for(let y=34;y<=120;y+=6)bp.push(new THREE.Vector2(-32,y));
+const belt=ribbon(bp,619.5,629.5,true,8);gPul.add(belt);
+[-34,34].forEach(y=>cylZ(gPul,5,618,631,mat(0x888f96,{metalness:.7}),-39,y));
+// dog collar (rotates with crank; lifts)
+const rotC=new THREE.Group();gCol.add(rotC);
+cylZ(rotC,12,634,641,tealM(0),0,0,40);const tooth=boxC(rotC,-2.5,2.5,-2.5,2.5,630,634,tealM(0));tooth.position.x=17;
+{const sp=sh(new THREE.Mesh(new THREE.TubeGeometry(new Helix(7,5,4),60,.5,6),mat(0x0e4a4f,{metalness:.6})));sp.position.set(0,636,0);rotC.add(sp);S.spr=sp}
+const fork=new THREE.Group();gCol.add(fork);{const t=sh(new THREE.Mesh(new THREE.TorusGeometry(14.2,1.1,8,40),mat(0x0b5d63)));t.rotation.x=Math.PI/2;t.position.y=637.5;fork.add(t);
+ const len=Math.hypot(74,50),a=boxC(fork,-len/2,len/2,-1.5,1.5,636.5,638.5,mat(0x0b5d63));a.position.set(37,637.5,25);a.rotation.y=Math.atan2(-50,74);cylZ(fork,2,607,637,mat(0xb8bec4,{metalness:.8}),74,-50)}
+// lock pin + housing + hotel-socket
+cylZ(gPlinth,7,599,628,ssM(0),40,0);
+const pin=new THREE.Group();M.add(pin);{cylZ(pin,4,600,635.1,mat(0xffd84a,{metalness:.5,roughness:.3}),40,0);const c=sh(new THREE.Mesh(new THREE.ConeGeometry(4,6.9,32),mYel));c.position.set(40,638.55,0);pin.add(c);cylZ(pin,6,603,607,mYel,40,0)}
+// rocker
+const rk=new THREE.Group();rk.position.set(100,606,50);M.add(rk);{const mm=mat(0x8a949c,{metalness:.8});
+ const b=sh(new THREE.Mesh(new THREE.BoxGeometry(75,4,6),mm));b.position.set(-35,0,0);rk.add(b);
+ const st=sh(new THREE.Mesh(new THREE.BoxGeometry(6,3,50),mm));st.position.set(-60,0,-25);rk.add(st);
+ const mg=sh(new THREE.Mesh(new THREE.BoxGeometry(6,4,4),mat(0xcc2222)));mg.position.set(-52,0,4.2);rk.add(mg)}
+[[-1],[1]].forEach(([s])=>boxC(gPlinth,95,97,-50+s*5-1,-50+s*5+1,599,612,ssM(0)));
+// stationary mode plunger in the plinth front (top Z 630), beyond the hotel-base orbit envelope; robot carriage bottom presses it
+const gPost=new THREE.Group();M.add(gPost);boxC(gPlinth,112,132,-12,12,599,618,ssM(3));
+cylZ(gPost,4,616,630,mat(0xd5d9dc,{metalness:.85,roughness:.3}),122,0);const cap=cylZ(gPost,6,628,630,mPur,122,0);
+{const gm=mat(0x8a949c,{metalness:.8});boxC(gPlinth,100,122,-52,-48,606,610,gm);boxC(gPlinth,118,122,-52,0,606,610,gm)}
+const heart=new THREE.Shape();heart.moveTo(0,-3);heart.bezierCurveTo(-6,2,-3,6,0,3);heart.bezierCurveTo(3,6,6,2,0,-3);
+const hc=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(heart,{depth:1.2,bevelEnabled:false}),mat(0x333a40)));hc.position.set(122,610,12.6);hc.visible=false;gPlinth.add(hc);
+// reed sensor
+boxC(gPlinth,41,53,-62,-56,599,608,mat(0x30363b));const led=sh(new THREE.Mesh(new THREE.SphereGeometry(2,12,8),mat(0x222222,{emissive:0xcc2222,emissiveIntensity:.8})));led.position.set(47,609,59);gPlinth.add(led);
+// hotel (orbit group)
+const orb=new THREE.Group();M.add(orb);const gHB=grp(285,orb),gH=grp(390,orb);
+boxC(gHB,-45,100,-46,46,648,658,cm(0,0xb9c3c9,{metalness:.8}));
+const bush=sh(new THREE.Mesh(new THREE.CylinderGeometry(7,7,13,32,1,true),mat(0x777f86,{metalness:.8,side:THREE.DoubleSide,emissive:0xffd84a,emissiveIntensity:0})));bush.position.set(30.5,651.5,0);gHB.add(bush);
+const cone=sh(new THREE.Mesh(new THREE.ConeGeometry(4.4,6.9,24,1,true),mat(0x333333,{side:THREE.DoubleSide})));cone.rotation.x=Math.PI;cone.position.set(30.5,653.5,0);gHB.add(cone);
+S.bush=bush;S.cone=cone;
+const wallN=boxC(gH,-45,73,-46,-44.5,676,1234,mFrame);boxC(gH,-45,73,44.5,46,676,1234,mFrame);boxC(gH,-45,-43.5,-46,46,676,1234,mFrame);
+const plates=[],springs=[],mTab=mat(0x9aa4ab,{metalness:.8});
+const arcS=new THREE.Shape(),R=8,a0=-Math.PI/2-.8,a1=-Math.PI/2+.8;arcS.absarc(0,R,R+.5,a0,a1,false);arcS.absarc(0,R,R-.5,a1,a0,true);
+const arcG=new THREE.ExtrudeGeometry(arcS,{depth:36,bevelEnabled:false});arcG.translate(0,0,-18);arcG.rotateY(Math.PI/2);
+const wellG=new THREE.CylinderGeometry(15.5,15.5,.4,28);
+for(let i=0;i<16;i++){const z=ZB(i);
+ [-1,1].forEach(s=>{[-30,50].forEach(x=>boxC(gH,x,x+6,s>0?39.5:-44.5,s>0?44.5:-39.5,z-1.5,z,mTab));boxC(gH,69,71,s>0?39.5:-44.5,s>0?44.5:-39.5,z,z+2,mTab);
+  const sp=new THREE.Group();sp.position.set(10,z+14.4,-s*35);gH.add(sp);const m=sh(new THREE.Mesh(arcG,mSpring));sp.add(m);springs.push({g:sp,i});});
+ if(PRESENT.includes(i)){const pg=new THREE.Group();pg.position.set(-44.76+63.88,z+7.2,0);gH.add(pg);
+  const b=sh(new THREE.Mesh(new THREE.BoxGeometry(127.76,14.4,85.48),mPlate));pg.add(b);
+  for(let c=0;c<3;c++)for(let r=0;r<2;r++){const w=new THREE.Mesh(wellG,mWell);w.position.set((c-1)*40,7.3,(r-.5)*42);pg.add(w)}
+  plates[i]=pg}}
+// ghost neighbours (keep shaking)
+const ghosts=[-105,105].map(y=>{const g=simpleHotel(M,1,.45);g.userData.y=y;return g});
+// robot pieces (module)
+const pad=new THREE.Group();M.add(pad);cylZ(pad,11,0,8,mRob,88.5,0);cylZ(pad,4,8,300,mRob,88.5,0);
+const spat=new THREE.Group();M.add(spat);const spZ=ZB(PICK)-2.3;
+// robot carriage footprint (facing Row A: X -103.5..95.5, Y -75..49 from axis; r106 sweep). Rev 4: hotel home = V6 position, so the axis stays 111.5 mm from the home plate front as in the V6 STEP (axis X 160.5, plate front X 49); hotel home is x -9.5 in this module frame.
+const rob=new THREE.Group();rob.position.set(185,0,0);M.add(rob);boxC(rob,-103.5,95.5,-75,49,spZ-26,spZ-8,mRob);cylZ(rob,98,spZ-26,spZ-8,mat(0xc9a7e0,{transparent:true,opacity:.35}),0,0,48);
+boxC(spat,0,167,-33.5,33.5,spZ,spZ+2,mRob);boxC(spat,167,200,-40,40,spZ-8,spZ+18,mRob);cylZ(spat,8,spZ+18,1350,mRob,185,0);
+
+// ---------- chamber ----------
+const tubM=new THREE.Mesh(new THREE.BoxGeometry(618,818,700),new THREE.MeshStandardMaterial({color:0xa9c3d6,transparent:true,opacity:.07,side:THREE.BackSide,depthWrite:false}));tubM.position.set(162,1003,235);CH.add(tubM);
+{const e=new THREE.LineSegments(new THREE.EdgesGeometry(tubM.geometry),new THREE.LineBasicMaterial({color:0x58708a}));e.position.copy(tubM.position);CH.add(e)}
+boxC(CH,-147,471,-585,115,592,594,mat(0x9aa7b2));
+boxC(CH,-147,471,-590,-588,594,1412,mat(0x9fd3ff,{transparent:true,opacity:.18,depthWrite:false}));
+boxC(CH,-130,-97,-554,-84,643,1003,mat(0x7d8b97,{roughness:.8}));
+const rowA=[-523,-418,-313,-208,-103].map(y=>({y,x:-14,d:1})),rowB=[-501,-396,-291,-186,-81,24].map(y=>({y,x:338,d:-1})); // x = crank axis (9.5 mm toward the aisle); hotel = crank - d*E*(cos,sin) of phase, phase 0 = HOME = V6 position
+[...rowA,...rowB].forEach(h=>{h.g=simpleHotel(CH,h.d)});
+{const bay=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(150,700,139)),new THREE.LineDashedMaterial({color:0x0b5d63,dashSize:12,gapSize:8}));bay.computeLineDistances();bay.position.set(-5,950,-40.5);CH.add(bay);
+ const bm=new THREE.Mesh(new THREE.BoxGeometry(150,700,139),new THREE.MeshBasicMaterial({color:0x0b5d63,transparent:true,opacity:.06,depthWrite:false}));bm.position.copy(bay.position);CH.add(bm)}
+boxC(CH,30,301,-575,105,1345,1357,mat(0x5a6570,{metalness:.6}));
+const col=new THREE.Group();col.position.set(160.5,0,250);CH.add(col);cylZ(col,98,611,1296,mat(0xc9a7e0,{transparent:true,opacity:.35}),0,0,48);
+const carr=new THREE.Group();col.add(carr);boxC(carr,-95.5,103.5,-49,75,620,632,mRob); // carriage in robot frame (u forward, v lateral)
+boxC(col,-72.5,82.5,-30,30,1296,1357,mat(0x5a6570));
+// rail limits for the rotation axis (Y -536..+66) and idle pose marker (Y -250)
+[-536,66].forEach(y=>boxC(CH,100,222,y-1.5,y+1.5,1340,1347,mat(0xc62828)));
+boxC(CH,85.5,209.5,-250-1,-250+1,594,595,mat(0x0b5d63));
+[[-120,55],[441,-450]].forEach(([x,y])=>cylZ(CH,21,600,660,mat(0x2a2f34,{metalness:.5}),x,y));
+const chBelts=[[-47.5,-550,55],[323.5,-550,55]].map(([x,y0,y1],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,10,y1-y0),new THREE.MeshStandardMaterial({map:beltTex.clone(),color:0xffffff}));m.material.map.needsUpdate=true;m.material.map.repeat.x=(y1-y0)/8;m.position.set(x,625,-(y0+y1)/2);CH.add(m);return m});
+[[-120,55,-47.5],[441,-450,323.5]].forEach(([mx,my,bx])=>boxC(CH,Math.min(mx,bx),Math.max(mx,bx),my-1,my+1,620,630,mOr));
+// ---------- labels ----------
+const L=(t,g,x,y,z)=>lbl(t,g,x,y,z);
+const lSens=L('reed sensor',gPlinth,47,-62,610);
+[['eccentric crank e = 9.5',gDisc,9.5,0,652],['idler cranks (anti-rotation)',gDisc,80,30,652],['AT5 pulley – free on shaft',gPul,-24,6,619],['single-tooth dog clutch',gCol,12,-6,641],['clutch spring',gCol,-6,6,641],['cone lock pin',pin,40,0,640],['rocker',rk,-20,0,6],
+ ['plinth plunger, top Z 630 (6 mm push-push)',gPost,122,0,640],['leaf-spring hold-down',gH,10,38,ZB(5)+17],['pocket shelf + front lip',gH,70,-42,ZB(9)],['belt to next hotel',gPul,-32,105,630],['hotel 92 × 118, 16 slots @ 34.5',gH,-30,0,1245],['robot carriage (V6 moves, idles at 90°)',rob,0,-60,ZB(PICK)]].forEach(a=>{const d=L(a[0],a[1],a[2],a[3],a[4])});
+const chLab=[['Row A – 5 hotels',-23.5,-523,1250],['Row B – 6 hotels (open to −X)',347.5,-501,1250],['robot ceiling rail',165,-575,1365],['row motor A',-120,55,670],['row motor B',441,-450,670],['venturi duct',-113,-300,1010],['glass door (Y −589)',160,-589,1420],['handoff bay (Row A)',-5,50,1310],['robot idles at 90° (Y −250) while rows shake',165,-250,1300],['rail limits Y −536 / +66',165,-536,1355]];
+const chL=chLab.map(([t,x,y,z])=>lbl(t,CH,x,y,z));const nMod=lbls.length-chL.length,HOT=new Set([8,9,11]);
+
+// ---------- CLUTCH CLOSE-UP: catalog parts at catalog size (CAD mm, crank axis at x0 y0) ----------
+const CL=new THREE.Group();CL.visible=false;scene.add(CL);
+const clPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e5);
+const cmC=(c,o={})=>mat(c,{metalness:.6,roughness:.35,side:THREE.DoubleSide,clippingPlanes:[clPlane],...o});
+const ghC=(c,op=.25)=>cmC(c,{transparent:true,opacity:op,depthWrite:false});
+const lathe=(p,prof,m,x=0,y=0,seg=48)=>{const o=sh(new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r,z])=>new THREE.Vector2(r,z)),seg),m));o.position.set(x,0,-y);p.add(o);return o};
+const ring=(p,ri,ro,z0,z1,m,x=0,y=0,seg=48)=>lathe(p,[[ri,z0],[ro,z0],[ro,z1],[ri,z1],[ri,z0]],m,x,y,seg);
+const bar=(p,x0,y0,x1,y1,z0,z1,w,m)=>{const L=Math.hypot(x1-x0,y1-y0),o=sh(new THREE.Mesh(new THREE.BoxGeometry(L,z1-z0,w),m));o.position.set((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2);o.rotation.y=Math.atan2(y1-y0,x1-x0);p.add(o);return o};
+const clL=[],mL=[];let LA=clL;const lc=(t,p,x,y,z,cls)=>{const d=document.createElement('div');d.className='lab'+(cls?' '+cls:'');d.textContent=t;const o=new CSS2DObject(d);o.position.set(x,z,-y);p.add(o);LA.push(o);return d};
+const V=(x,y,z)=>new THREE.Vector3(x,z,-y),angP=(a,r,z)=>V(r*Math.cos(a),r*Math.sin(a),z);
+const K={rP:9.5,arP:30,arF:26,arL:52,piv:58.5,latch:4.6,over:6};
+let steelM=cmC(0xe8ecef,{metalness:.9,roughness:.25}),alM=cmC(0xd3d8dc,{metalness:.7}),darkM=cmC(0x22272b,{metalness:.3});
+function mech(P){const steelM=cmC(0xe8ecef,{metalness:.9,roughness:.25}),alM=cmC(0xd3d8dc,{metalness:.7}),darkM=cmC(0x22272b,{metalness:.3});
+boxC(P,-130,160,-60,60,593,599,cmC(0x9aa7b2,{metalness:.2,roughness:.8}));
+// plinth housing + 2x 626-2RS (6x19x6)
+ring(P,9.5,14,599,611,ghC(SS,.3));
+[599.1,605].forEach(z=>{ring(P,3,9.5,z,z+5.9,steelM);ring(P,4.4,8.2,z+5.9,z+5.95,darkM)});
+// crank shaft = THK ball-spline shaft dia 6 (rotates with crank)
+const cS=new THREE.Group();P.add(cS);
+cylZ(cS,3,599,662,steelM,0,0,24);
+[0,1,2].forEach(i=>{const a=i*TAU/3+.5,g=boxC(cS,-.35,.35,-.35,.35,634,657,darkM);g.position.set(2.9*Math.cos(a),645.5,-2.9*Math.sin(a))});
+cylZ(cS,14,658,662,cmC(0xaab2b8,{metalness:.8}),0,0,40);                 // crank disc (custom)
+cylZ(cS,3,662,672,steelM,E,0,24);boxC(cS,9,13,-.6,.6,662,662.2,mat(0xcc0000)); // eccentric pin e = 9.5
+const idl=[[80,30],[80,-30]].map(([x,y])=>{ring(P,9.5,14,599,611,ghC(SS,.3),x,y);[599.1,605].forEach(z=>ring(P,3,9.5,z,z+5.9,steelM,x,y));const g=new THREE.Group();g.position.set(x,0,-y);P.add(g);cylZ(g,3,599,662,steelM,0,0,24);cylZ(g,14,658,662,cmC(0xaab2b8,{metalness:.8}),0,0,40);cylZ(g,3,662,672,steelM,E,0,24);return g}); // 2 idler cranks (anti-rotation)
+// drive pulley: Maedler 166 220 00 21, AT5 20T, 10 mm belt (OD 30.61, flange 36, hub 23, L 21) on 2x MF126ZZ
+const cP=new THREE.Group();P.add(cP);
+ring(cP,6,11.5,611.5,617.5,alM);ring(cP,6,18,617.5,618.5,alM);ring(cP,6,18,631.5,632.5,alM);ring(cP,6,14.2,618.5,631.5,alM);
+for(let i=0;i<20;i++){const a=i/20*TAU,t=boxC(cP,-.55,.55,-1.1,1.1,618.5,631.5,alM);t.position.set(14.75*Math.cos(a),625,-14.75*Math.sin(a));t.rotation.y=a}
+ring(cP,3,6,632.5,632.6,darkM);ring(cP,3,6,611.4,611.5,darkM);
+const dogM=cmC(0xf2f4f5,{metalness:.95,roughness:.2,emissive:0xff7a1a,emissiveIntensity:0});
+cylZ(cP,1,628,636,dogM,K.rP,0,16); // ISO 8734 dowel 2 m6 x 8, 3.5 mm proud
+// belt AT5/10 (from the row motor)
+const cbp=[];for(let y=-125;y<=-30;y+=5)cbp.push(new THREE.Vector2(-24,y));
+for(let a=215;a>=145;a-=5){const q=a*Math.PI/180;cbp.push(new THREE.Vector2(16.4*Math.cos(q),16.4*Math.sin(q)))}
+for(let y=30;y<=125;y+=5)cbp.push(new THREE.Vector2(-24,y));
+const cBelt=ribbon(cbp,620,630,true,8);P.add(cBelt);
+[-30,30].forEach(y=>cylZ(P,5,619,631,mat(0x888f96,{metalness:.7}),-31,y));
+// THK LF6X ball-spline nut (flange 25 x 2.7, PCD 19, 4x M3 holes, L 19, body 12): slides + turns with the shaft
+const cN=new THREE.Group();P.add(cN);const nutM=cmC(0x9aa3ab,{metalness:.85,roughness:.3,emissive:0xff7a1a,emissiveIntensity:0});
+ring(cN,3,12.5,633,635.7,nutM);[0,1,2,3].forEach(i=>{const a=i*TAU/4;cylZ(cN,1.2,632.97,635.73,darkM,9.5*Math.cos(a),9.5*Math.sin(a),14)});
+ring(cN,3,6,635.7,652,nutM);ring(cN,3.05,6.05,650.6,652.05,darkM);ring(cN,6,7.6,641,646,steelM); // seal, 6801 inner race
+// shift fork group (lifts, does not turn): 6801-2RS outer race + custom fork + rod
+const fk=new THREE.Group();P.add(fk);const fkM=cmC(0x2a6f97,{metalness:.5,roughness:.4});
+ring(fk,7.6,10.5,641,646,steelM);ring(fk,8,10.2,646,646.05,darkM);ring(fk,10.5,13,640,647,fkM);
+bar(fk,11.5,5.5,32.5,14,642.5,644.5,4,fkM);cylZ(fk,3,607,644.5,fkM,32.5,14,16);boxC(fk,29,36,17,20,644.5,647.5,mat(0x8b1a1a)); // magnet for reed switch
+// return spring Lee LC026EE10S (OD 9.53, ID 8.2, 0.38 N/mm) on the Ø6 fork rod, between lever tab and fixed guide plate (Z 631)
+const rSpr=sh(new THREE.Mesh(new THREE.TubeGeometry(new Helix(4.43,1,10),170,.33,6),cmC(0x0e4a4f)));rSpr.position.set(32.5,607,-14);P.add(rSpr);
+boxC(P,24.5,40.5,8,20,631,633,cmC(0x5a6570));boxC(P,38.5,40.5,8,20,599,631,ghC(0x5a6570,.35));
+// cone lock pin: Misumi tapered locating pin D8 (tip 3 mm) in a plinth guide, at X 6.5 Y 40
+ring(P,4.05,7,612,640,ghC(SS,.3),6.5,40);
+const pinG=new THREE.Group();P.add(pinG);const pinM=cmC(0xffd84a,{metalness:.5,roughness:.3,emissive:0xffd84a,emissiveIntensity:0});
+cylZ(pinG,4,607,658,pinM,6.5,40,24);cylZ(pinG,4,658,661,pinM,6.5,40,24,2.5);
+// lever (custom 316, pivot axis along Y at X 58.5): pin arm 52 (X 6.5), fork arm 26 (X 32.5), plunger arm 30 (X 88.5)
+const lv=new THREE.Group();lv.position.set(K.piv,605,0);P.add(lv);const lvM=cmC(0x8a949c,{metalness:.8});
+bar(lv,20-K.piv,0,92-K.piv,0,-2,2,6,lvM);bar(lv,24-K.piv,0,6.5-K.piv,43,-2,2,6,lvM);bar(lv,32.5-K.piv,0,32.5-K.piv,17,-2,2,6,lvM);
+{const s=sh(new THREE.Mesh(new THREE.CylinderGeometry(3,3,12,20),steelM));s.rotation.x=Math.PI/2;s.position.set(K.piv,605,0);P.add(s);
+ const h=sh(new THREE.Mesh(new THREE.CylinderGeometry(5,5,4.5,24),steelM));h.rotation.x=Math.PI/2;h.position.set(K.piv,605,8.25);P.add(h)}
+boxC(P,53.5,63.5,6,9,599,611,cmC(0x5a6570));
+// plunger Ø6 at X 88.5 (CAD X 60–68 beside the aisle) + NS2 counter tab (moves down d)
+const pl=new THREE.Group();P.add(pl);
+cylZ(pl,3,607,630,cmC(0xd5d9dc,{metalness:.85,roughness:.3}),88.5,0,20);cylZ(pl,4,628,630,mPur,88.5,0);boxC(pl,77,91,3,17,620,622,darkM);
+ring(P,3.05,6,608,613,ghC(SS,.35),88.5,0);
+// Sugatsune NS2 push-push touch latch (7.5 x 12.9 x 15) inside the plinth + its catch arm
+boxC(P,77,84.5,6,18.9,599,614,cmC(0x15181b,{metalness:.1,roughness:.6}));
+const hook=new THREE.Group();hook.position.set(84,614,-12.5);P.add(hook);
+{const hm=mat(0x30363b,{roughness:.5});const a=sh(new THREE.Mesh(new THREE.BoxGeometry(2,5.4,5),hm));a.position.set(0,2.7,0);hook.add(a);const l=sh(new THREE.Mesh(new THREE.BoxGeometry(6,1,5),hm));l.position.set(-3,4.9,0);hook.add(l)}
+// reed switch Littelfuse 59140 (fixed) sensing the fork magnet
+boxC(P,14,37,21,26,643,648,cmC(0x30363b));
+// hotel base (orbits with the eccentric pin) + bush + locating bush / cone socket
+const hs=new THREE.Group();P.add(hs);
+boxC(hs,-45,85,-50,50,664,676,ghC(0xb9c3c9,.32));ring(hs,3.05,6,664,676,cmC(0x777f86,{transparent:true,opacity:.8}));
+ring(hs,4,7,664,670,cmC(0x30363b),6.5+E,40);[30,-30].forEach(y=>ring(hs,3.05,6,664,676,cmC(0x777f86,{transparent:true,opacity:.8}),80,y));
+{const c=sh(new THREE.Mesh(new THREE.ConeGeometry(4,5,24,1,true),cmC(0x111111)));c.rotation.x=Math.PI;c.position.set(6.5+E,666.5,-40);hs.add(c)}
+// robot carriage bottom (presses the plunger)
+const padC=new THREE.Group();P.add(padC);boxC(padC,76.5,100.5,-16,16,0,10,mRob);boxC(padC,82.5,94.5,-6,6,10,80,mRob);padC.visible=false;
+lc('Mädler 166 220 00 21 AT5 pulley',P,-18,0,626,'pn L');
+lc('2× MF126ZZ (in pulley)',P,-6,0,613,'pn L');
+lc('2× 626-2RS',P,-14,0,603,'pn L');
+lc('ISO 8734 dowel Ø2×8',cP,K.rP,0,637,'pn L');
+lc('THK LF6X ball-spline nut',fk,-6,0,646,'pn L');
+lc('THK Ø6 ball-spline shaft',P,-3,0,656,'pn L');
+lc('AT5/10 belt',P,-24,-105,631);
+lc('6801-2RS shift bearing',fk,10.5,-3,648.5,'pn R');
+lc('shift fork (custom)',fk,32.5,14,640,'R');
+lc('Lee LC026EE10S spring',P,35,14,618,'pn R');
+lc('crank disc e = 9.5 (custom)',P,14,0,661,'R');
+lc('hotel base + Ø8 bush',hs,85,0,676,'R');
+lc('Misumi locating pin D8',pinG,10.5,40,654,'pn R');
+lc('lever 52 / 26 | 30 (custom)',P,94,0,602,'R');
+lc('shoulder screw STR601M6X12',P,62,-10,611,'pn R');
+lc('plunger Ø6 (CAD X 60–68)',pl,92.5,0,632,'R');
+lc('Sugatsune NS2 push-push latch',P,77,0,596,'pn L');
+lc('Littelfuse 59140 reed switch',P,37,24,648,'pn R');
+lc('robot carriage',padC,100.5,0,8,'R');
+lc('2 idler cranks (626-2RS, Ø6) stop the hotel turning',P,94,30,664,'R');
+return {idl,cS,cP,cN,fk,rSpr,pinG,lv,pl,hook,hs,padC,cBelt,dogM,nutM,pinM}}
+const {idl,cS,cP,cN,fk,rSpr,pinG,lv,pl,hook,hs,padC,cBelt,dogM,nutM,pinM}=mech(CL);LA=mL;const MM=mech(M);LA=clL;MM.padC.visible=false;
+// module view now uses the same real-parts mechanism: hide the old schematic plinth parts and their labels
+[gPlinth,gBlk,gPul,gCol,gDisc,gHB,pin,rk,gPost].forEach(g=>g.visible=false);[0,1,2,3,4,5,6,7,8,11].forEach(i=>{const o=lbls[i];if(o&&o.parent)o.parent.remove(o)});
+// force-path ribbons (x-ray) + packets
+const fpM=new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.9,depthTest:false});
+const lpM=new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.9,depthTest:false});
+let fpMesh=null,lpMesh=null;
+const pk=[...Array(12)].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),new THREE.MeshBasicMaterial({color:0xfff2c0,depthTest:false}));m.renderOrder=11;m.visible=false;CL.add(m);return m});
+function pathMesh(old,pts,m){if(old){CL.remove(old);old.geometry.dispose()}if(!pts)return null;const cp=new THREE.CurvePath();for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));const o=new THREE.Mesh(new THREE.TubeGeometry(cp,120,.7,6,false),m);o.renderOrder=10;o.userData.cp=cp;CL.add(o);return o}
+const lLift=lc('',fk,-13,0,639,'dyn L'),lPin=lc('',CL,10.5,40,628,'dyn R');
+const lXd=document.createElement('div');lXd.className='lab bad';lXd.textContent='✕ dog pin clears the nut: no drive';const lX=new CSS2DObject(lXd);CL.add(lX);
+
+// ---------- steps ----------
+const TITLES=['Shaking – robot idles mid-aisle at 90°','Robot task requested – rows ramp down','Robot rotates / travels as in V6','Pick a plate (V6 teach points)','Return plate','Robot back to idle, rows restart','Long-term park: robot presses plunger'],DUR=[3.5,3.5,3.5,4.5,4.5,4.5,7.5];
+const CAPS=['The hotel orbits on a 9.5 mm circle (clutch in, pin down). The robot idles mid-aisle in the IDLE POSE: rotation axis Y −250, heading 90° (spatula along Y). Carriage is 17.5 mm clear of the Row A shaking envelope and 46.5 mm of Row B (column 22.5 / 98 mm), so it never touches a shaking row.',
+'A robot task is requested. BOTH row drives ramp down and hold (≈ 2 s). The crank axes sit 9.5 mm toward the aisle; with the crank pointing away from the aisle every hotel stops exactly at its V6 position (plates to X 49 for Row A, from X 275 for Row B).',
+'With both rows held at home the robot runs its normal V6 moves: it rotates to face the row (carriage 5.5–8.5 mm, column 13.5–16.5 mm clear, same as V6) and travels along the rail to the bay (axis range Y −536…+66).',
+'The spatula enters (same reach and teach points as V6, no extra 9.5 mm), slides under a plate, lifts it 3 mm against the leaf springs and shelf lip, and pulls it out toward the aisle.',
+'The plate goes back in the same way, with the same V6 teach points, while both rows are still held; the spatula lowers it into its pocket and retracts to the aisle.',
+'The robot travels back to the idle pose (Y −250, 90°). Only then do both rows ramp up and restart. Each task holds both rows for task time + 4 s of ramps: ≈ 95 % shaking at 100 moves/day of 40 s.',
+'Long-term static culture (e.g. EB plates days 0–18): at a hold the robot lowers its carriage Z 20 mm below the V6 bottom stop and presses the stationary plinth plunger (top Z 630); the Sugatsune NS2 push-push latch holds it 4.6 mm down. The lever lifts the ball-spline nut off the pulley dowel (clutch out) and the cone pin up. The robot returns to idle and the rows restart; this hotel stays static while its row shakes.'];
+const stepsEl=$('#steps');TITLES.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.onclick=()=>{S.auto=false;go(i)};stepsEl.appendChild(b)});
+const HOMEA=Math.PI,snapH=x=>Math.round((x-HOMEA)/TAU)*TAU+HOMEA;
+function setHome(){S.mode='home';S.ht=0;S.t0=S.tp;S.t1=Math.ceil((S.tp-HOMEA)/TAU)*TAU+HOMEA}
+function setRun(sp=0){S.mode='run';S.sp=sp}
+function go(i){S.step=i;S.t=0;S.run=true;
+ if(i==1||i==6)setHome();else if(i==0){if(S.mode!=='run')setRun(0)}else if(S.mode!=='home')setHome();
+ if(i>=2&&i<=4&&S.L<.5){S.tp=snapH(S.tp);S.thc=S.tp;S.t0=S.t1=S.tp}
+ if(i==0&&S.L>.5){S.tp=snapH(S.tp);S.thc=S.tp;setRun(0)}
+ $('#pause').setAttribute('aria-pressed','false');$('#pause').textContent='Pause motion';refreshUI()}
+function refreshUI(){[...stepsEl.children].forEach((b,i)=>i==S.step?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ $('#cap').textContent=S.view==='cl'?'Clutch close-up (1/3 speed) — '+(C.ph+1)+'. '+CLN[Math.max(0,C.ph)]+' — '+CLC[Math.max(0,C.ph)]:S.view==='mod'?(S.step+1)+'. '+TITLES[S.step]+' — '+CAPS[S.step]:'Whole chamber (loops the rev 4 cycle): Row A (5 hotels) and Row B (6 hotels) orbit 180° out of phase. The robot idles at 90° mid-aisle (Y −250) while the rows shake. For a task both rows ramp down and hold at home (every hotel at its V6 position), the robot runs its normal V6 moves, returns to idle, then the rows restart. Current state: '+(S.chS||'')}
+const TRV=()=>218; // spatula travel identical to V6 (hotel home = V6 position)
+function targets(s,u){const r={T:0,a:0,spS:0,spL:0,plOff:0},TR=TRV();
+ if(s==3){if(u<.5){r.spS=sst(0,.35,u);r.spL=sst(.35,.5,u)}else{r.spS=1-sst(.5,1,u);r.spL=1;r.plOff=TR*(1-r.spS)}}
+ if(s==4){if(u<.45){r.spS=sst(0,.45,u);r.spL=1;r.plOff=TR*(1-r.spS)}else{r.spL=1-sst(.45,.6,u);r.spS=u<.6?1:1-sst(.6,1,u)}}
+ if(s==6){r.a=sst(.2,.42,u)*(1-sst(.55,.7,u));r.T=u>.48?1:0}
+ return r}
+// ---------- controls ----------
+const rpmEl=$('#rpm');rpmEl.oninput=()=>$('#rpmv').textContent=rpmEl.value+' rpm';
+const tgl=(id,fn)=>{const b=$(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v,b)}};
+tgl('#tCut',v=>{S.cut=v;clPlane.constant=v?0:1e5;planes.forEach((p,i)=>p.constant=v?-planeY[i]:1e5);wallN.visible=!v;hc.visible=v});
+tgl('#tLab',v=>lr.domElement.style.display=v?'':'none');tgl('#tMot',(v,b)=>{S.sc=v?3:1;b.textContent='Motion ×'+(v?3:1)});
+tgl('#pause',(v,b)=>{S.run=!v;b.textContent=v?'Resume motion':'Pause motion'});
+$('#prev').onclick=()=>{S.auto=false;go((S.step+6)%7)};$('#next').onclick=()=>{S.auto=false;go((S.step+1)%7)};
+tgl('#play',(v,b)=>{S.auto=v;S.run=true;$('#pause').setAttribute('aria-pressed','false');$('#pause').textContent='Pause motion';b.textContent=v?'❚❚ Stop auto-play':'▶ Play steps';if(v)S.t=0});
+if(reduce){S.run=false;$('#pause').setAttribute('aria-pressed','true');$('#pause').textContent='Resume motion'}
+function setView(v){S.view=v;if(v==='ch'){chT=0;chPh=0;chSp=1}M.visible=v==='mod';CH.visible=v==='ch';CL.visible=v==='cl';$('#vMod').setAttribute('aria-pressed',v==='mod');$('#vCh').setAttribute('aria-pressed',v==='ch');$('#vCl').setAttribute('aria-pressed',v==='cl');$('#clp').style.display=v==='cl'?'':'none';$('#hud').hidden=v!=='cl';$('#clBom').hidden=v!=='cl';$('#cPlinth').textContent=v==='cl'?'Dog close-up':'Plinth close-up';
+ $('#player').style.display=v==='mod'?'':'none';$('#tExp').disabled=v!=='mod';$('#tCut').disabled=v==='ch';refreshUI();cam$('iso',first);first=false}
+$('#vMod').onclick=()=>setView('mod');$('#vCh').onclick=()=>setView('ch');$('#vCl').onclick=()=>setView('cl');
+const P={mod:{iso:[[470,1000,700],[20,770,0]],front:[[1150,900,260],[14,900,0]],plinth:[[215,735,300],[35,628,-12]]},
+ cl:{iso:[[140,705,170],[56,632,0]],front:[[56,638,225],[56,634,0]],plinth:[[72,664,100],[8,636,0]]},
+ ch:{iso:[[1250,1650,1750],[162,1000,235]],front:[[162,1050,2200],[162,1000,235]],plinth:[[250,760,260],[-23,660,430]]}};
+let first=true,tw=null;function cam$(k,now){let [p,t]=P[S.view][k];if(S.view==='mod'&&S.exT&&k!=='iso'){p=[p[0]*1.5,p[1]+(k==='plinth'?230:160),p[2]*1.5];t=[t[0],t[1]+(k==='plinth'?190:140),t[2]]}tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:now?1:0}}
+$('#cIso').onclick=()=>cam$('iso');$('#cFront').onclick=()=>cam$('front');$('#cPlinth').onclick=()=>cam$('plinth');
+tgl('#tExp',v=>{S.exT=v?1:0;if(S.view==='mod')cam$(v?'plinth':'iso')});
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(view);
+
+// ---------- chamber cycle (rev 4): shake 5 s -> rows ramp down 2.4 s -> robot V6 task 13 s -> robot idle, rows ramp up 3 s ----------
+let chPh=0,chT=0,chRy=-250,chHd=Math.PI/2,chSp=1,chP0=0,chP1=0;
+function chStep(dt){if(S.view!=='ch'||!S.run)return;const w=rpmEl.value*TAU/60;chT+=dt;const C=chT%25.4,ease2=ease;
+ const rob0=-250,tgt=-313;let st;
+ if(C<5){st='rows SHAKING, robot idle (90°, Y −250)';chSp+=(1-chSp)*Math.min(1,dt*2);chPh+=w*chSp*dt;chP0=chPh;chP1=Math.ceil(chPh/TAU)*TAU+TAU;chRy=rob0;chHd=Math.PI/2}
+ else if(C<7.4){st='task requested: rows ramping down to home';chPh=chP0+(chP1-chP0)*ease2((C-5)/2.4);chSp=0}
+ else if(C<20.4){const t=C-7.4;st='rows HELD at V6 positions, robot working (V6 moves)';chPh=chP1;
+  if(t<1.5){chHd=Math.PI/2+(Math.PI/2)*ease2(t/1.5);chRy=rob0}
+  else if(t<4.5){chHd=Math.PI;chRy=rob0+(tgt-rob0)*ease2((t-1.5)/3)}
+  else if(t<8){chHd=Math.PI;chRy=tgt}
+  else if(t<11){chHd=Math.PI;chRy=tgt+(rob0-tgt)*ease2((t-8)/3)}
+  else{chRy=rob0;chHd=Math.PI-(Math.PI/2)*ease2((t-11)/2)}}
+ else if(C<23.4){st='robot at idle pose, rows ramping up';chRy=rob0;chHd=Math.PI/2;const u=(C-20.4)/3;chSp=ease2(u);chPh=chP1+w*3*(u*u*u-u*u*u*u/2)}
+ else{st='rows SHAKING, robot idle (90°, Y −250)';chSp=1;chPh+=w*dt;chRy=rob0;chHd=Math.PI/2}
+ if(st!==S.chS){S.chS=st;if(S.view==='ch')refreshUI()}}
+// ---------- clutch close-up timeline (23 s loop, shown at 1/3 speed) ----------
+const CLT=[0,5,7,10.3,16,18,21.3,23];
+const CLN=['Engaged: belt drives the hotel','Row holds at home','Robot press: latch, clutch out, pin in','Parked: pulley spins free','Row holds at home again','Robot press again: unlatch, re-engage','Row restarts in phase'];
+const CLC=['ENGAGED (shaking). The row belt always turns the AT5 pulley, which runs free on its own two MF126 bearings. The Ø2 dowel pressed into the pulley sticks 3.5 mm up into one mounting hole of the THK LF6X ball-spline nut flange. The nut can slide on the ball-spline crank shaft but cannot turn on it, so the shaft, eccentric disc and hotel base orbit (e = 9.5). Orange = torque path: belt → pulley → dowel → nut flange → ball spline → shaft → eccentric → hotel.',
+'Row holds at home (≈2 s). The row motor stops with every crank pointing away from the aisle: the hotel stands at its V6 position and the locating bush in its base is right above the lock pin. The pulley stops at the same angle every time (1:1 drive), so the dowel stays lined up with the same nut hole.',
+'Robot press #1. The robot lowers its carriage and pushes the plunger 6 mm; on release the Sugatsune NS2 push-push latch catches the plunger tab at 4.6 mm. Through the lever (52 / 26 | 30 mm) the fork lifts the nut 4 mm on its 6801 shift bearing, so the flange clears the 3.5 mm dowel, and the Misumi cone pin rises 8 mm into the hotel base bush.',
+'PARKED. The row restarts for the other hotels. The pulley and dowel keep turning under the lifted nut, so no torque reaches the crank. The hotel is held by the cone pin. Yellow = lock path: hotel base → lock pin → lever → shoulder-screw pivot → plinth. The Lee spring pushes back about 3.3 N (2.8 N at the plunger); the latch holds about 9.8 N, so the hold margin is about 3.5×. The reed switch sees the fork magnet and reports PARK.',
+'Row holds at home again for the next robot task. The pulley stops with the dowel exactly under the nut hole it left, because the crank stayed locked at home.',
+'Robot press #2. Pushing the plunger again releases the NS2 latch. The Lee spring on the fork rod pushes the fork and nut down (ball-spline friction is very low), so the dowel goes back into the nut hole, and the cone pin drops out of the bush.',
+'Row restarts: the dowel picks up the nut, and the hotel shakes again in phase with its row.'];
+const C={t:0,tp:Math.PI,th:Math.PI,sp:0,vel:0,d:0,a:0,fl:0,pl:0,latched:false,ph:-1,play:!reduce,dec:null,u:0,padZ:700,padV:false,noDrive:false};
+function clPress(s,first){let d,lat;
+ if(first){d=s<.8?0:s<1.8?6*ease((s-.8)/1):s<2.3?6-1.4*ease((s-1.8)/.5):4.6;lat=s>=2}
+ else{d=s<.8?4.6:s<1.5?4.6+1.4*ease((s-.8)/.7):s<2.3?6*(1-ease((s-1.5)/.8)):0;lat=s<1.4}
+ const top=630-d,pz=s<.8?top+25*(1-ease(s/.8)):s<2.3?top:top+25*ease((s-2.3)/.8);return{d,lat,pz}}
+function clStep(dt){const w=rpmEl.value*TAU/60/3;C.t+=dt;if(C.t>=23)C.t-=23;const t=C.t;let ph=0;for(let i=0;i<7;i++)if(t>=CLT[i])ph=i;
+ const tp0=C.tp;
+ if(ph!==C.ph){C.ph=ph;if(ph==1||ph==4){const m0=Math.max(0,C.vel)*2;let dist=((Math.PI-C.tp)%TAU+TAU)%TAU;while(dist<m0/3-1e-6)dist+=TAU;C.dec={tp0:C.tp,dist,m0}}if(S.view==='cl')refreshUI();clBtns()}
+ const s=t-CLT[ph];
+ if(ph==1||ph==4){const D=C.dec,x=Math.min(1,s/2);C.tp=D.tp0+(-2*x**3+3*x*x)*D.dist+(x**3-2*x*x+x)*D.m0;C.sp=0}
+ else if(ph==2||ph==5)C.sp=0;
+ else{C.sp+=(1-C.sp)*Math.min(1,dt*1.5);C.tp+=w*C.sp*dt}
+ if(dt>0)C.vel=(C.tp-tp0)/dt;
+ if(ph==2||ph==5){const r=clPress(s,ph==2);C.d=r.d;C.latched=r.lat;C.padZ=r.pz;C.padV=true}else{C.padV=false;C.d=(ph==3||ph==4)?4.6:0;C.latched=ph==3||ph==4}
+ C.a=Math.asin(Math.min(C.d,6)/K.arP);C.fl=K.arF*Math.sin(C.a);C.pl=Math.min(8,K.arL*Math.sin(C.a));
+ if(C.fl<2.5)C.th=C.tp}
+function clApply(){
+ cP.rotation.y=C.tp;cBelt.material.map.offset.x=C.tp*15.9/8;
+ cS.rotation.y=C.th;idl.forEach(g=>g.rotation.y=C.th);cN.rotation.y=C.th;cN.position.y=C.fl;fk.position.y=C.fl;
+ lv.rotation.z=-C.a;pinG.position.y=C.pl;pl.position.y=-C.d;
+ rSpr.position.y=607+C.fl;rSpr.scale.y=24-C.fl;
+ hs.position.set(E*Math.cos(C.th),0,-E*Math.sin(C.th));
+ hook.rotation.z=C.latched?0:-.75;padC.visible=C.padV;padC.position.y=C.padZ;
+ const eng=C.fl<2.5,mv=C.vel>.15;C.noDrive=!eng&&mv;C.eng=eng;C.mv=mv;
+ let dp=null;if(mv){dp=[V(-24,-125,625),V(-24,-30,625),V(-15.5,-6,625),angP(C.tp,K.rP,625),angP(C.tp,K.rP,634.5)];
+  if(eng){const hx=E*Math.cos(C.th),hy=E*Math.sin(C.th);dp.push(angP(C.th,K.rP,635.5+C.fl),angP(C.th,4.5,643+C.fl),V(0,0,655),V(0,0,660),V(hx,hy,663),V(hx,hy,671),V(hx,hy,692))}}
+ fpMesh=pathMesh(fpMesh,dp,fpM);
+ lpMesh=pathMesh(lpMesh,C.pl>6.5?[V(6.5,40,668),V(6.5,40,607+C.pl),V(24,0,605+(24-K.piv)*-Math.sin(C.a)),V(K.piv,0,605),V(K.piv,0,596)]:null,lpM);
+ C.u=(C.u+.005)%1;pk.forEach((m,i)=>{m.visible=!!fpMesh;if(fpMesh)m.position.copy(fpMesh.userData.cp.getPoint((C.u+i/pk.length)%1))});
+ const gl=.45+.35*Math.sin(performance.now()/140);dogM.emissiveIntensity=nutM.emissiveIntensity=eng&&mv?gl*.6:0;pinM.emissiveIntensity=C.pl>6.5?gl:0;
+ lX.position.copy(angP(C.tp,K.rP,641));
+ lLift.textContent='nut lift '+C.fl.toFixed(1)+' mm (dowel engages 3.5)';lPin.textContent='lock pin '+C.pl.toFixed(1)+' / 8 mm';
+ const hud=$('#hud');let tx,bg;
+ if(eng&&mv){tx='ENGAGED: dowel drives the nut, crank and hotel orbit';bg='#0b5d63'}
+ else if(C.pl>7.5&&!C.padV){tx=mv?'PARKED: pulley spins free under the lifted nut, cone pin locks the hotel':'PARKED, row held at home';bg='#8a6d00'}
+ else if(C.padV){tx='ROBOT PRESSING THE PLUNGER: plunger '+C.d.toFixed(1)+' mm, latch '+(C.latched?'caught':'free');bg='#7b3294'}
+ else{tx='ROW HELD AT HOME (V6 position)';bg='#7b3294'}
+ if(hud.textContent!==tx)hud.textContent=tx;hud.style.background=bg}
+function clPanel(){const rpmR=Math.max(0,C.vel)*60/TAU*3,hot=C.eng?rpmR:0;$('#r1').textContent=Math.round(rpmR)+' rpm';$('#r2').textContent=Math.round(hot)+' rpm'+(hot<1?' (parked / still)':'');
+ const om=hot*TAU/60;$('#r3').textContent=(.0095*om*om).toFixed(2)+' m/s²';const b=$('#badge');
+ const st=C.eng&&C.mv?['SHAKE','#0b5d63']:C.pl>7.5?['PARK','#b58900']:['SWITCHING','#7b3294'];b.textContent=st[0];b.style.background=st[1]}
+const clStepsEl=$('#clSteps');CLN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+n;b.onclick=()=>{C.t=CLT[i]+.001;C.ph=-1;C.tp=C.th=Math.PI;C.vel=0;C.sp=0;clStep(0)};clStepsEl.appendChild(b)});
+function clBtns(){[...clStepsEl.children].forEach((b,i)=>i==C.ph?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+tgl('#clPlay',(v,b)=>{C.play=!v;b.textContent=v?'▶ Resume':'❚❚ Pause'});
+if(reduce){$('#clPlay').setAttribute('aria-pressed','true');$('#clPlay').textContent='▶ Resume'}
+clStep(0);
+
+// ---------- animation ----------
+let last=performance.now(),phase=0,acc=0;
+function advance(dt){const w=rpmEl.value*TAU/60;phase+=w*dt;
+ if(S.view==='mod'){S.t+=dt;if(S.auto&&S.t>=DUR[S.step]){go((S.step+1)%7);S.auto=true}
+  S.u=Math.min(1,S.t/DUR[S.step]);
+  if((S.step==6&&S.u>.85||S.step==5&&S.u>.6)&&S.mode==='home')setRun(0);
+  if(S.mode==='run'){S.sp+=(1-S.sp)*Math.min(1,dt*2.5);S.tp+=w*S.sp*dt}else{S.ht+=dt;S.tp=S.t0+(S.t1-S.t0)*ease(S.ht/2.4)}
+  const T=targets(S.step,S.u);S.Tt=T.T;S.at=T.a;S.spS=T.spS;S.spL=T.spL;S.plOff=T.plOff}
+}
+function apply(dt){const w=rpmEl.value*TAU/60,sc=S.sc;
+ const k=Math.min(1,dt*3);S.L+=((S.Tt||0)-S.L)*k;S.a+=((S.at||0)-S.a)*Math.min(1,dt*8);S.exK+=(S.exT-S.exK)*Math.min(1,dt*4);
+ const engaged=S.L<.5;if(engaged)S.thc=S.tp;
+ const th=S.thc;orb.position.set(E*sc*Math.cos(th),0,-E*sc*Math.sin(th));
+ shafts.forEach(s=>s.rotation.y=th);discs.forEach(d=>{d.rotation.y=th;d.children[2].position.x=E*sc;d.children[3].position.x=E*sc});
+ rotC.rotation.y=th;rotP.rotation.y=S.tp;belt.material.map.offset.x=S.tp*23.85/8;
+ const Lc=S.L;
+ ex.forEach(g=>g.position.y=g.userData.ex*S.exK);gCol.position.y+=LC*Lc;
+ S.spr.scale.y=1-.6*Lc;
+ pin.position.y=LP*Lc+ex[0].position.y*0;rk.rotation.z=-(LP/60)*Lc;
+ bush.position.x=cone.position.x=40+E*sc; // hotel home is -E from the crank axis = V6 position
+ const pp=Math.max(0,(S.a-.85)/.15);{const d=Math.max(4.6*S.L,6*pp),a=Math.asin(Math.min(d,6)/K.arP),fl=K.arF*Math.sin(a),pL=Math.min(8,K.arL*Math.sin(a));
+  MM.cP.rotation.y=S.tp;MM.cBelt.material.map.offset.x=S.tp*15.9/8;MM.cS.rotation.y=th;MM.idl.forEach(g=>g.rotation.y=th);MM.cN.rotation.y=th;MM.cN.position.y=fl;MM.fk.position.y=fl;MM.lv.rotation.z=-a;MM.pinG.position.y=pL;MM.pl.position.y=-d;
+  MM.rSpr.position.y=607+fl;MM.rSpr.scale.y=24-fl;MM.hs.position.set(E*sc*Math.cos(th),285*S.exK,-E*sc*Math.sin(th));MM.hook.rotation.z=S.L>.5?0:-.75}
+gPost.position.y=-6*pp;pad.visible=S.view==='mod'&&S.step==6&&S.u>.15&&S.u<.72;pad.position.y=630+20*(1-S.a)-6*pp; // carriage bottom: V6 bottom stop = Z 650, +20 mm lower to reach the plunger top Z 630, then 6 mm stroke
+ spat.visible=S.view==='mod'&&(S.step==3||S.step==4);const tipIn=-38-E*sc,tipX=tipIn+TRV()*(1-S.spS);
+ spat.position.set(tipX,S.spL*3+ex[6].position.y,0);
+ ghosts.forEach((g,i)=>{const q=phase;g.position.set(E*sc*Math.cos(q),0,-(g.userData.y+E*sc*Math.sin(q)));g.position.z=-(g.userData.y+E*sc*Math.sin(q))});
+ plates.forEach((p,i)=>{const pk=i==PICK;p.position.x=-44.76+63.88+(pk?S.plOff:0);p.position.y=ZB(i)+7.2+(pk?3*S.spL:0)});
+ const sq=S.spL*(1-sst(60,110,S.plOff));
+ springs.forEach(s=>{s.g.scale.y=(s.i==PICK?1-.5*sq:1)});
+ const hl=S.step==0&&S.u<.6&&S.view==='mod'?.5+.5*Math.sin(performance.now()/120):0;mSpring.emissiveIntensity=hl*.9;
+ mYel.emissiveIntensity=bush.material.emissiveIntensity=(S.step==6&&S.L>.3)?.5+.5*Math.sin(performance.now()/130):0;
+ const parked=S.L>.9,sh2=!parked&&S.L<.1;
+ led.material.emissive.set(parked?0x22cc44:0xcc2222);lSens.textContent='reed sensor – '+(parked?'PARK':'SHAKE');
+ // robot carriage: 90 deg heading (-PI/2) while travelling, faces Row A (0) for access
+ const st=S.step,wk=st==6?(S.u>.08&&S.u<.68):(st>=2&&st<=4),rt=wk?0:-Math.PI/2,ryT=wk?0:150; // idle pose: 90 deg, offset along Y; work pose: facing row at the bay
+ S.rotc=(S.rotc||-Math.PI/2)+(rt-(S.rotc||-Math.PI/2))*Math.min(1,dt*2);S.ry=(S.ry||0)+(ryT-(S.ry||0))*Math.min(1,dt*2);
+ rob.rotation.y=S.rotc;rob.position.z=-S.ry;rob.visible=true;
+ // chamber
+ chStep(dt);
+ [...rowA,...rowB].forEach(h=>h.g.position.set(h.x-h.d*E*Math.cos(chPh),0,-(h.y-h.d*E*Math.sin(chPh))));
+ col.position.set(160.5,0,-chRy);carr.rotation.y=chHd;
+ chBelts.forEach(b=>b.material.map.offset.x=chPh*23.85/8);
+ // panel
+ acc+=dt;if(acc>.1&&S.view==='cl'){acc=0;clPanel()}if(acc>.1){acc=0;const hot=S.view==='mod'&&engaged?(S.mode==='run'?S.sp:S.mode==='home'?1-ease(S.ht/2.4):0):(S.view==='ch'?chSp:0),
+  row=S.view==='mod'?(S.mode==='run'?S.sp:1-ease(S.ht/2.4)):chSp;
+  $('#r1').textContent=Math.round(rpmEl.value*row)+' rpm';$('#r2').textContent=Math.round(rpmEl.value*hot)+' rpm'+(hot<.02?' (parked / still)':'');
+  const om=(rpmEl.value*hot)*TAU/60;$('#r3').textContent=(.0095*om*om).toFixed(2)+' m/s²';
+  const b=$('#badge');b.textContent=S.view==='ch'?(chSp<.05?'ROWS HELD AT HOME':'ALL SHAKING'):parked?'PARK':sh2?'SHAKE':'SWITCHING';b.style.background=S.view==='ch'?'#0b5d63':parked?'#b58900':sh2?'#0b5d63':'#7b3294';b.style.color='#fff'}
+}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S.run)advance(dt);apply(dt);if(S.view==='cl'){if(C.play)clStep(dt);clApply()}
+ if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=ease(tw.k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
+ ctl.update();const dist=cam.position.distanceTo(ctl.target);mL.forEach(o=>o.visible=S.view==='mod'&&dist<620);lbls.forEach((o,i)=>o.visible=S.view==='mod'?(i<nMod&&(HOT.has(i)||dist<760)):S.view==='ch'&&i>=nMod);clL.forEach(o=>o.visible=S.view==='cl');lX.visible=S.view==='cl'&&C.noDrive;renderer.render(scene,cam);lr.render(scene,cam)}
+go(0);setView('mod');loading.style.display='none';
+window.__sim={S,go,setView,cam,ctl,C,clStep};
+requestAnimationFrame(frame);
+}catch(e){fail('3D could not start (WebGL is unavailable in this browser). The mechanism is described in the side panel.',e)}
+}
+</script>

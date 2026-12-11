@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Per-hotel shaking incubator simulation</title>
+<meta name="claude:search" content="Interactive engineering simulation (rev 4) on the real V6 tub geometry from the V6 CAD: hotels orbit on two phase-locked row motors with crank axes shifted 9.5 mm toward the aisle, so HOME = exact V6 hotel positions. Robot rule: for any task both rows ramp down and hold at home, robot runs normal V6 moves (identical teach points, clearances 5.5-8.5 mm carriage, 13.5-16.5 mm column), returns to the idle pose (rotation axis Y -250, 90 deg), rows restart. Stationary mode plunger in the plinth front (robot presses it with Z +20 mm lower stroke) for long-term static park. Shows rail limits Y -536..+66, clearance table, duty sliders (robot time per move, moves per day, shaking about 95 percent) and plate clamping.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6eef0);--muted:light-dark(#56616a,#9aaab0);
+--line:light-dark(#c9d1d6,#2b3a3f);--panel:light-dark(#f4f7f8,#121d20);--teal:light-dark(#0b5d63,#3cb3ba);
+--yellow:#ffd84a;--red:light-dark(#c62828,#ef5350);--grey:light-dark(#cdd3d7,#2f3f44);--plate:light-dark(#7f95a8,#8da3b5)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+h1{font-size:clamp(19px,2.6vw,27px);line-height:1.2;margin:0 0 6px;font-weight:700}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--muted);font-weight:600}
+.sub{margin:0 0 10px;color:var(--muted);max-width:90ch}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--bg);min-width:0}
+.cw{width:100%;overflow:hidden;min-width:0}
+canvas{display:block}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover,select:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+button[aria-disabled=true],button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 150px;text-align:left;line-height:1.25;padding:6px 10px}
+.seg small{display:block;color:inherit;opacity:.8;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}
+.stat{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--panel)}
+.stat b{display:block;font-size:19px;line-height:1.2}.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0}
+.sl label{font-weight:500}.sl output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
+.sl input{grid-column:1/3;width:100%;height:44px;accent-color:var(--teal)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--teal)}
+.chip{display:inline-block;padding:4px 10px;border-radius:12px;font-weight:600;font-size:12px;border:1.5px solid var(--teal);color:var(--teal)}
+.chip[data-s=HOLD]{background:var(--yellow);border-color:var(--yellow);color:#14161a}
+.chip[data-s=RAMP-DOWN],.chip[data-s=RAMP-UP]{border-style:dashed}
+.drive{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ro{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0}
+.ro dt{color:var(--muted)}.ro dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bad{color:var(--red)!important}.warn{background:var(--yellow);color:#14161a;padding:0 5px;border-radius:3px}
+.coll{display:inline-block;font-weight:700;color:#fff;background:var(--red);padding:2px 8px;border-radius:3px;margin-left:6px}
+.coll[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.coll{animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.35}}}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}td:nth-child(2),td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+td.c{background:var(--red);color:#fff;font-weight:700}td.m{background:var(--yellow);color:#14161a;font-weight:700}#rtab td,#rtab th{font-size:11.5px}#rtab td:nth-child(n+2),#rtab th:nth-child(n+2){text-align:right}
+.res{font-weight:700;font-size:11px;padding:1px 6px;border-radius:3px;border:1.5px solid var(--teal);color:var(--teal)}
+.res.m{background:var(--yellow);border-color:var(--yellow);color:#14161a}.res.c{background:var(--red);border-color:var(--red);color:#fff}
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0}
+.hl button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;padding:2px 8px}
+.hl span{font-size:11px;font-weight:500;color:var(--muted)}
+.hl button.sel{box-shadow:inset 0 0 0 2px var(--ink)}.hl button[data-m=SHAKE]{border-color:var(--teal)}.hl button[data-m=PARK]{background:color-mix(in srgb,var(--yellow) 45%,var(--bg))}
+.msg{min-height:22px;font-size:13px;color:var(--ink);margin:6px 0 0}.msg.err{color:var(--red);font-weight:600}
+.meter{position:relative;height:16px;border:1px solid var(--ink);border-radius:3px;background:var(--panel);margin:6px 0}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--teal)}.meter.low i{background:var(--red)}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+ol.log{margin:0;padding:0;list-style:none;font-size:12.5px;font-variant-numeric:tabular-nums;max-height:300px;overflow:auto}
+ol.log li{padding:3px 0;border-bottom:1px solid var(--line)}ol.log b{color:var(--teal);margin-right:6px}
+@media(max-width:699px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<h1>Each hotel shakes on its own – rev 4: rows hold at V6 positions for every robot task, plunger park for long-term static culture</h1>
+<p class="sub">Top view of the real V6 tub from STEP (616 x 696 mm interior) re-arrayed for orbital shaking. Rev 4: crank axes sit 9.5 mm toward the aisle, so with the crank pointing away from the aisle (HOME) every hotel stands exactly at its V6 position. The robot never moves beside a shaking row: for any task both rows ramp down and hold at HOME, the robot runs its normal V6 moves, returns to the idle pose (90 deg, mid-aisle), then the rows restart. Long-term park (static culture) uses a stationary plunger the robot presses.</p>
+<div class="top"><button id="btnRun" type="button">Pause</button><button id="btnTheme" type="button">Theme: auto</button></div>
+</header>
+<div class="grid">
+<div class="col">
+<figure class="card" style="margin:0">
+<div class="cw" id="topWrap"><canvas id="top" role="img" aria-label="Top view of the V6 incubator tub with two rows of hotels, a central aisle, glass door at the front, venturi duct, load-port window and a robot on a rail. Use the hotel buttons for keyboard control."></canvas></div>
+<figcaption class="note">Geometry measured from the V6 CAD (local frame x = X + 146, y = Y + 583, millimetres). Motion exaggeration scales the drawing only; all clearance numbers use true millimetres.</figcaption>
+</figure>
+<section class="card"><h2>Selected hotel – side section</h2>
+<p class="note" id="sideCap" style="margin:0 0 8px"></p>
+<div class="cw" id="sideWrap"><canvas id="side" role="img" aria-label="Side section of the selected hotel showing slots, plates, leaf springs, crank, dog clutch and cone lock pin."></canvas></div></section>
+</div>
+<div class="col">
+<section class="card"><h2>Layout and capacity</h2>
+<div class="seg" id="presets" role="group" aria-label="Layout preset">
+<button type="button" data-p="1" aria-pressed="false">V6 today (static)<small>W 104, no shaking</small></button>
+<button type="button" data-p="2" aria-pressed="false">Proposed – same I/O<small>W 92, 2 caddies kept</small></button>
+<button type="button" data-p="3" aria-pressed="true">Proposed – max capacity<small>W 92, Row B all hotels</small></button></div>
+<div class="stats"><div class="stat"><b id="cH">0</b><span>hotels</span></div><div class="stat"><b id="cS">0</b><span id="cSl">plate slots</span></div><div class="stat"><b id="cK">0</b><span>shaking-capable</span></div><div class="stat"><b id="cP">0%</b><span>vs V6 (144)</span></div></div>
+<p class="note" id="cCap" style="margin:0"></p><p class="note" id="cNote" style="margin:4px 0 0"></p>
+<label class="chk"><input type="checkbox" id="hd"><span>High-density static hotels (25 mm pitch, 96-well EB plates): converts the 2 lowest-index Row B hotels to static, 23 slots each</span></label>
+<div class="sl"><label for="pitch">Hotel pitch</label><output id="pitchO"></output><input type="range" id="pitch" min="100" max="125" step="0.5" value="105"></div>
+</section>
+<section class="card"><h2>Row drives (2 motors, phase-locked)</h2>
+<div class="drive"><canvas id="dial" width="84" height="84" style="width:84px;height:84px" aria-label="Crank angle dial for both rows"></canvas>
+<div><span class="chip" id="chipA" data-s="RUN">A RUN</span> <span class="chip" id="chipB" data-s="RUN">B RUN</span><div class="note" id="thetaT" style="margin-top:6px"></div></div></div>
+<div class="sl"><label for="rpm">Speed</label><output id="rpmO"></output><input type="range" id="rpm" min="30" max="150" step="1" value="70"></div>
+<div class="sl"><label for="exag">Motion exaggeration (drawing only, not clearance math)</label><output id="exO"></output><input type="range" id="exag" min="1" max="5" step="0.5" value="1"></div>
+<div class="row"><label for="ts">Animation time scale</label><select id="ts"><option value="1">real time</option><option value="0.25">slow x0.25</option></select></div>
+<dl class="ro"><dt>Row A / Row B speed now</dt><dd id="rNow"></dd><dt>Centripetal a = r&middot;&omega;&sup2; (set speed)</dt><dd id="rA"></dd><dt>Equivalent rpm at 25 mm orbit</dt><dd id="rEq"></dd></dl>
+</section>
+<section class="card"><h2>Shaking duty (estimate)</h2>
+<p class="note" style="margin:0">Each robot task holds BOTH rows for (robot task time + 4 s ramps).</p>
+<div class="sl"><label for="tpm">Robot time per plate move</label><output id="tpmO"></output><input type="range" id="tpm" min="20" max="60" step="1" value="40"></div>
+<div class="sl"><label for="mpd">Plate moves per day</label><output id="mpdO"></output><input type="range" id="mpd" min="0" max="300" step="5" value="100"></div>
+<dl class="ro"><dt>Rows held per day</dt><dd id="dH"></dd><dt>Shaking % = 1 - moves x (t + 4 s) / 86400</dt><dd id="dA"></dd><dt>This session (measured)</dt><dd id="dM"></dd></dl></section>
+<section class="card"><h2>Hotels and robot</h2>
+<p class="note" style="margin:0 0 4px">Press a hotel to select it and queue a long-term PARK / SHAKE toggle (press again to cancel). PARK = static culture (e.g. EB plates days 0-18), rarely toggled: the robot presses that hotel's plinth plunger (push-push, clutch out, cone pin up). Normal picks and places do not need the clutch.</p>
+<div class="hl" id="hl"></div>
+
+<label class="chk"><input type="checkbox" id="sweep" checked><span>Show robot sweep (r106 carriage circle, r98 column circle, carriage rectangle; overlapped hotels turn red)</span></label>
+<div class="row"><label for="selH">Selected hotel</label><select id="selH"></select></div>
+<div class="row"><button type="button" id="bPick">Pick a plate from this hotel</button><button type="button" id="bRet">Return plate</button></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+</section>
+<section class="card"><h2>Clearance</h2>
+<dl class="ro"><dt>Minimum gap now</dt><dd id="gNow"></dd><dt>Worst-case gap (analytic)</dt><dd id="gWorst"></dd><dt>Robot carriage to nearest plate-front (live)</dt><dd id="gRob"></dd></dl>
+<p class="note" style="margin:6px 0 0">Robot program and teach points unchanged (spatula reach identical to V6). Only change: Z stroke +20 mm down for the plunger (robot adjustment).</p><div id="collB"><span class="coll" id="coll" hidden>COLLISION</span></div>
+<h2 style="margin-top:12px">Orbit clearance math</h2><table id="tab"></table>
+<h2 style="margin-top:12px">Robot clearance (mm, from V6 STEP; orbit r 9.5)</h2><table id="rtab"></table><p class="note" style="margin:6px 0 0">Robot axis X 160.5; plate fronts at home X 49 (A) / X 275 (B); shaking envelopes X 49..68 and X 256..275. Rail limits for the rotation axis Y -536..+66. Red &lt; 0, yellow &lt; 3 mm.</p></section>
+<section class="card"><h2>Plate retention (0.1 kg plate)</h2>
+<dl class="ro"><dt>Inertial force m&middot;a</dt><dd id="fI"></dd><dt>Friction capacity 0.3 x (0.98 N + 3 N spring)</dt><dd id="fC"></dd><dt>Safety factor</dt><dd id="fS"></dd></dl>
+<div class="meter" id="meter" role="img" aria-label="Safety factor bar"><i id="mI"></i><u style="left:20%" title="SF 2"></u></div>
+<p class="note" style="margin:0">Bar scale 0 to 10; marker at safety factor 2.</p></section>
+<section class="card"><h2>Step log</h2><ol class="log" id="log"></ol></section>
+</div>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Real V6 tub geometry from STEP. Local frame: x = X+146, y = Y+583 (mm). */
+const R=9.5,DEP=118,CW=616,LEN=696,PAD=8,PADT=26;
+const AX=122.5,BX=493.5,AIS=306.5;        // V6 hotel centres (home pose); crank axes are shifted 9.5 toward the aisle: A X -14 (local 132), B X 338 (local 484); robot axis X 160.5
+const PFA=195,PFB=421;                    // plate-front lines (X 49 / 275)
+const DOOR=-6;                            // glass door line (Y -589)
+const DUCT={x0:16,x1:49,y0:29,y1:499};    // air venturi duct, -X wall
+const WIN={y0:500,y1:693};                // active door / auto load-port window, -X wall
+const HO={y0:554,y1:696};                 // handoff plate path (plate 85.5 wide centred on window Y 13.5 -> Y -29..113)
+const A_BACK=64,B_BACK=552;               // hotel back faces (X -82 / X 406)
+const RC=106,RCOL=98;                     // rotating carriage (retracted spatula base) / Z column radius at hotel-slot heights
+const CU0=-95.5,CU1=103.5,CV0=-49,CV1=75; // carriage rectangle in robot frame (u forward, v lateral): facing A -> X 57..256, 90 deg -> X 85.5..209.5
+const HOME=Math.PI,DEEP=123;             // home crank angle (crank points away from aisle -> hotel exactly at V6 position); spatula reach identical to V6
+const RAIL0=47,RAIL1=649,RAILA=8,RAILB=688,IDLEY=333; // rotation-axis limits Y -536..+66, rail ends (680 long), idle pose Y -250 (local = Y+583)
+const CIDLE={x0:231.5,x1:355.5},COLIDLE={x0:236.5,x1:303.6}; // idle pose (90 deg): carriage X 85.5..209.5, column X 90.5..157.6 (local = X+146)
+const PLA={x0:206,x1:214},PLB={x0:393,x1:399},PLH=16; // stationary mode plunger X 60..68 (A) / 247..253 (B), top Z 630, 16 mm along Y
+const WIDTH={1:104,2:92,3:92};
+const S={preset:3,pitch:105,width:92,rpm:70,exag:1,scale:1,hd:false,tpm:40,mpd:100,done:0,sweep:true,dropped:0,running:!matchMedia('(prefers-reduced-motion: reduce)').matches,sel:'A3',t:0};
+const mkDrive=()=>({holdT:0,state:'RUN',t:0,theta:0,req:false,th0:0,D:0,k:1,w0:0,spd:1,c:0});
+const drive={A:mkDrive(),B:mkDrive(),M:0};
+const robot={y:IDLEY,head:Math.PI/2,ext:0,press:0,pkey:null,plate:null,src:null,lift:0,ghost:null,cur:null,steps:[],si:0,flash:0,fkey:null};
+let bays=[],queue=[],logs=[],G={recs:[],min:null,worst:0},rclr=1e9,collide=false,rcoll=false;
+const sm=u=>u*u*(3-2*u),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
+const wrapPi=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+const set=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+const cyOf=b=>b.cy;
+const byKey=k=>bays.find(b=>b.key===k);
+const isHotel=b=>b.type==='hotel'||b.type==='hd';
+const canShake=b=>b.type==='hotel'&&S.preset>1;
+const slotsOf=b=>b.type==='hd'?23:16;
+const rowBays=r=>bays.filter(b=>b.row===r&&b.type!=='handoff');
+const postOf=b=>({x:b.row==='A'?(PLA.x0+PLA.x1)/2:(PLB.x0+PLB.x1)/2,y:b.cy,w:b.row==='A'?PLA.x1-PLA.x0:PLB.x1-PLB.x0});
+function colors(){const p=document.createElement('div');p.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(p);const o={};
+ for(const n of['bg','ink','muted','line','panel','teal','yellow','red','grey','plate']){p.style.color='var(--'+n+')';o[n]=getComputedStyle(p).color}p.remove();return o}
+let C=colors();
+const FONT='Inter,system-ui,-apple-system,"Segoe UI",sans-serif';
+
+function addLog(t){logs.unshift({t:S.t,s:t});if(logs.length>12)logs.pop();
+ $('log').innerHTML=logs.map(l=>'<li><b>'+l.t.toFixed(1)+' s</b>'+l.s+'</li>').join('')}
+function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'')}
+
+function build(keep){
+ const prev={};if(keep)bays.forEach(b=>prev[b.key]=b.mode);
+ bays=[];queue=[];S.dropped=0;
+ const W=S.width,mg=S.preset>1?3:0,p=S.pitch;
+ const mk=(row,i,type,Y)=>({row,i,key:row+(i+1),type,mode:'SHAKE',clutch:1,pin:0,cx:row==='A'?AX:BX,cy:Y+583,ox:0,oy:0,st:0,taken:-1});
+ for(let i=0;i<5;i++){const Y=-523+i*p;if(Y+W/2>-51-mg+1e-6){S.dropped++;continue}bays.push(mk('A',i,'hotel',Y))}
+ bays.push({row:'A',i:9,key:'HO',type:'handoff',mode:'STATIC',clutch:0,pin:0,cx:AX,cy:(HO.y0+HO.y1)/2,ox:0,oy:0,st:0,taken:-1});
+ for(let i=0;i<6;i++){const Y=-501+i*p;if(Y+W/2>113-mg+1e-6){S.dropped++;continue}
+  bays.push(mk('B',i,(S.preset<3&&i<2)?'caddy':'hotel',Y))}
+ if(S.hd){bays.filter(b=>b.row==='B'&&b.type==='hotel').slice(0,2).forEach(b=>b.type='hd')}
+ for(const b of bays){if(isHotel(b)&&canShake(b)){b.mode=prev[b.key]||'SHAKE'}else if(isHotel(b))b.mode='STATIC'}
+ const a3=byKey('A3');if(a3&&canShake(a3)&&(!keep||!prev.A3))a3.mode='PARK';
+ bays.forEach(b=>{b.clutch=b.mode==='SHAKE'?1:0;b.pin=b.mode==='PARK'?1:0});
+ Object.assign(robot,{cur:null,steps:[],ext:0,plate:null,ghost:null,lift:0,flash:0,press:0,y:clamp(robot.y,RAIL0,RAIL1)});
+ if(!keep){drive.A.state='RUN';drive.B.state='RUN'}
+ if(!isHotelKey(S.sel))S.sel=bays.find(isHotel).key;
+ buildList();
+}
+const isHotelKey=k=>{const b=byKey(k);return b&&isHotel(b)};
+function buildList(){
+ const hs=bays.filter(isHotel);
+ $('hl').innerHTML=hs.map(b=>'<button type="button" data-k="'+b.key+'"><b>'+b.key+'</b><span></span></button>').join('');
+ $('selH').innerHTML=hs.map(b=>'<option value="'+b.key+'">Hotel '+b.key+'</option>').join('');$('selH').value=S.sel;
+}
+function setLayout(p,keep){
+ S.preset=p;S.width=WIDTH[p];if(!keep){S.pitch=105;$('pitch').value=S.pitch}
+ document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.p===p)));
+ $('pitch').disabled=p===1;build(keep);updateStatic();
+}
+function offs(b,th){
+ if(!isHotel(b)||!canShake(b))return[0,0];
+ const g=b.row==='A'?1:-1;   // offset relative to the V6 hotel position; crank axis sits R toward the aisle
+ if(b.mode==='PARK')return[0,0];      // home pose = exact V6 position
+ return[g*R*(Math.cos(th)+1),g*R*Math.sin(th)]}
+
+function computeGaps(){
+ const recs=[],W=S.width,sh=bays.some(canShake),thr=sh?3:0;
+ for(const b of bays){[b.ox,b.oy]=offs(b,drive[b.row]?drive[b.row].theta:0);b.st=0}
+ const stOf=v=>v<-1e-9?2:v<thr-1e-3?1:0;
+ for(const row of['A','B']){
+  const rb=rowBays(row);if(!rb.length)continue;
+  for(let i=0;i<rb.length-1;i++){const a=rb[i],c=rb[i+1];recs.push({k:'pair',a,c,v:S.pitch-W-Math.abs(a.oy-c.oy),lbl:'neighbour gap'})}
+  const f=rb[0],l=rb[rb.length-1];
+  recs.push({k:'door',a:f,v:(f.cy-W/2+f.oy)-DOOR,lbl:'glass door gap'});
+  recs.push({k:'end1',a:l,v:(row==='A'?HO.y0:LEN)-(l.cy+W/2+l.oy),lbl:row==='A'?'handoff gap':'rear gap'});
+  for(const b of rb)recs.push({k:'wall',a:b,v:row==='A'?(A_BACK+b.ox)-DUCT.x1:(CW-(B_BACK+b.ox)),lbl:row==='A'?'duct gap':'wall gap'});
+ }
+ let min=null;
+ for(const r of recs){r.st=stOf(r.v);if(r.st){r.a.st=Math.max(r.a.st,r.st);if(r.c)r.c.st=Math.max(r.c.st,r.st)}if(!min||r.v<min.v)min=r}
+ const rr=sh?R:0,rbA=rowBays('A'),rbB=rowBays('B');
+ const w=[S.pitch-W-rr,15,64];
+ if(rbA.length){w.push(rbA[0].cy-W/2-DOOR-rr);w.push(HO.y0-(rbA[rbA.length-1].cy+W/2)-rr)}
+ if(rbB.length){w.push(rbB[0].cy-W/2-DOOR-rr);w.push(LEN-(rbB[rbB.length-1].cy+W/2)-rr)}
+ G={recs,min,worst:Math.min(...w),rr};
+ collide=recs.some(r=>r.st===2);
+}
+const near=(a,b)=>Math.abs(wrapPi(a-b))<.03;
+function carriageBox(ext){
+ const h=robot.head,f=CU1+Math.max(0,ext||0),y=robot.y;
+ if(near(h,Math.PI))return{x0:AIS-f,x1:AIS-CU0,y0:y-CV1,y1:y-CV0,rot:false};
+ if(near(h,0))return{x0:AIS+CU0,x1:AIS+f,y0:y+CV0,y1:y+CV1,rot:false};
+ if(near(h,Math.PI/2))return{x0:AIS-CV1,x1:AIS-CV0,y0:y+CU0,y1:y+f,rot:false};
+ return{x0:AIS-RC,x1:AIS+RC,y0:y-RC,y1:y+RC,rot:true}}
+function robotClear(){
+ const q=carriageBox(0);let best=1e9;rcoll=false;   // spatula strip (91 wide) stays inside the target hotel, which is skipped while entering
+ for(const b of bays){b.rc=false;if(!isHotel(b))continue;
+  const xf=(b.row==='A'?PFA:PFB)+b.ox,skip=robot.cur&&robot.cur.key===b.key&&robot.ext>5;
+  const h0=b.cy-S.width/2+b.oy,h1=h0+S.width;let v;
+  if(q.rot){v=Math.hypot(xf-AIS,clamp(robot.y,h0,h1)-robot.y)-RC}
+  else{const dx=b.row==='A'?q.x0-xf:xf-q.x1,dy=Math.max(h0-q.y1,q.y0-h1);v=dy<0?dx:Math.hypot(Math.max(dx,0),dy)}
+  if(skip)continue;if(v<best)best=v;if(v<0){b.rc=true;rcoll=true}}
+ return best}
+
+/* ---------- row drives (2 motors, electronically phase-locked 180 deg; HOME = Row A 180, Row B 0 = away from aisle) ---------- */
+const gP=(u,k)=>k*u+(2-k)*u*u-u*u*u,gV=(u,k)=>k+2*(2-k)*u-3*u*u;
+function rampUp(row,why){const d=drive[row];d.state='RAMP-UP';d.t=0;d.w0=S.rpm*TAU/60;d.c=wrapPi(drive.M+1.5*d.w0-HOME);addLog(why||('Row '+row+' ramps up (3 s) and re-locks phase'))}
+function rowStep(row,dt,w){
+ const d=drive[row];if(d.state!=='RUN')d.holdT+=dt;
+ if(d.state==='RUN'){d.spd=1;d.theta=drive.M;
+  if(d.req){d.req=false;const T=2;d.w0=w;d.th0=d.theta;
+   const tgt=Math.ceil((d.th0+w*T/2-HOME)/TAU)*TAU+HOME;d.D=Math.max(tgt-d.th0,1e-3);d.k=w*T/d.D;d.t=0;d.state='RAMP-DOWN';addLog('Row '+row+' drive ramps down (2 s S-curve) to HOME angle (hotels stop exactly at their V6 positions)')}}
+ else if(d.state==='RAMP-DOWN'){d.t+=dt;const u=Math.min(1,d.t/2);
+  d.theta=(d.th0+d.D*gP(u,d.k))%TAU;d.spd=d.D*gV(u,d.k)/2/d.w0;
+  if(u>=1){d.theta=HOME;d.spd=0;d.state='HOLD';addLog('Row '+row+' held at HOME ('+(row==='A'?'crank 180':'crank 0')+' deg): hotels at V6 positions')}}
+ else if(d.state==='RAMP-UP'){d.t+=dt;const u=Math.min(1,d.t/3);
+  d.theta=((HOME+d.w0*3*(u*u*u-u*u*u*u/2)+d.c*sm(u))%TAU+TAU)%TAU;d.spd=3*u*u-2*u*u*u;
+  if(u>=1){d.state='RUN';addLog('Row '+row+' locked back to phase at '+Math.round(d.w0*60/TAU)+' rpm; long-term parked hotels stay still')}}
+}
+function driveStep(dt){
+ const w=S.rpm*TAU/60;drive.M=(drive.M+w*dt)%TAU;rowStep('A',dt,w);rowStep('B',dt,w)}
+
+/* ---------- robot access sequencing (rev 4) ----------
+   any task: both rows ramp down and hold at HOME (V6 positions) -> robot runs normal V6 moves (rotate, travel facing rows, transfer)
+   -> robot returns to the IDLE POSE (rotation axis Y -250, heading 90 deg) -> rows restart. Robot never moves beside a shaking row. */
+function mv(prop,to,dur,note,done){const s={note,done};let from,tt;
+ s.init=()=>{from=robot[prop];tt=typeof to==='function'?to(from):to;s.d=typeof dur==='function'?dur(from,tt):dur};
+ s.f=u=>{robot[prop]=from+(tt-from)*sm(u)};return s}
+const act=(fn,note)=>({d:0,note,always:true,init(){fn()},f(){}});
+const holdBoth=note=>({d:0,note,always:true,init(){},f(){},wait(){let ok=true;for(const r of['A','B']){const d=drive[r];if(d.state==='RUN')d.req=true;if(d.state!=='HOLD')ok=false}return ok}});
+function stepsFor(a){
+ const b=byKey(a.key),A=b.row==='A',head=A?Math.PI:0;
+ const yT=clamp(a.type==='toggle'?postOf(b).y:b.cy,RAIL0,RAIL1);
+ const rot=(h,t,n)=>mv('head',f=>f+wrapPi(h-f),(f,tt)=>Math.abs(tt-f)<.01?0:t,n);
+ const travT=(f,t)=>Math.max(.25,Math.abs(t-f)/240);
+ const trav=[holdBoth('BOTH row drives ramp down and hold at HOME (~2 s): hotels stand at their V6 positions'),
+  rot(head,1,'Robot rotates to face Row '+b.row+' (as in V6, rows held)'),
+  mv('y',yT,travT,'Robot travels along Y facing Row '+b.row+' to bay '+b.key+' (V6 move, rows held)')];
+ const tail=[mv('y',IDLEY,travT,'Robot returns to idle Y -250'),rot(Math.PI/2,1,'Robot turns to the IDLE POSE (90 deg, spatula along Y)'),
+  act(()=>{S.done++;addLog('Task done (#'+S.done+'): robot at idle pose; '+(queue.length>1?'rows stay held for the next queued task':'both rows restart (3 s ramp)'))},null)];
+ let mid;
+ if(a.type==='toggle'){
+  let did=false;
+  mid=[{d:.9,init(){did=false;robot.pkey=b.key;addLog('Carriage bottom presses plinth plunger of '+b.key+' (Z stroke +20 mm down, plunger stroke 6 mm, push-push)')},f(u){robot.press=Math.sin(Math.PI*u);
+   if(!did&&u>.5){did=true;const sh=b.mode==='PARK';b.mode=sh?'SHAKE':'PARK';robot.flash=.6;robot.fkey=b.key;
+    addLog(b.key+': '+(sh?'clutch engaged, cone pin down, now SHAKE':'clutch out, cone pin up: long-term static culture (PARK)'))}},done(){robot.press=0;robot.pkey=null}}];
+ }else if(a.type==='pick'){
+  const lift={d:.6,init(){addLog('Spatula lifts plate from '+b.key)},f(u){robot.lift=u},done(){robot.plate=b.key;robot.src=b.key;robot.ghost=null;b.taken=5}};
+  const out=mv('ext',0,1.4,'Robot retracts to aisle centre with plate');const oi=out.init;out.init=()=>{oi();robot.ghost=b.key};
+  mid=[mv('ext',DEEP,1.4,'Spatula enters hotel '+b.key+' (reach and teach points identical to V6)'),lift,out];
+ }else{
+  const low={d:.6,init(){addLog('Spatula lowers plate into '+b.key)},f(u){robot.lift=1-u},done(){robot.plate=null;b.taken=-1;robot.lift=0}};
+  mid=[mv('ext',DEEP,1.4,'Robot carries plate into hotel '+b.key+' (same teach point as V6)'),low,mv('ext',0,1.2,'Robot retracts to aisle centre, plate returned')];
+ }
+ return[...trav,...mid,...tail]}
+function validate(a){const b=byKey(a.key);
+ if(!b)return false;
+ if(a.type==='toggle')return true;
+ if(a.type==='pick'&&robot.plate){say('Robot already holds a plate – return it first.',true);return false}
+ if(a.type==='return'&&!robot.plate){say('Robot is not holding a plate.',true);return false}
+ return true}
+function seqStep(dt){
+ if(robot.flash>0)robot.flash-=dt;
+ if(!robot.cur){
+  const a=queue[0];
+  if(!a){for(const row of['A','B'])if(drive[row].state==='HOLD')rampUp(row,'Robot clear; Row '+row+' ramps up (3 s) and re-locks phase');
+   const ih=Math.PI/2,e=wrapPi(ih-robot.head);if(Math.abs(e)>1e-3)robot.head+=e*Math.min(1,dt*4);return}
+  if(!byKey(a.key)||!validate(a)){queue.shift();return}
+  robot.cur=a;robot.steps=stepsFor(a);robot.si=0;begin();return}
+ const s=robot.steps[robot.si];if(s.wait&&!s.wait())return;
+ s.t+=dt;const u=s.d>0?Math.min(1,s.t/s.d):1;s.f(u);
+ if(u>=1){s.done&&s.done();robot.si++;if(robot.si>=robot.steps.length){const i=queue.indexOf(robot.cur);if(i>=0)queue.splice(i,1);robot.cur=null;
+   if(robot.plate===null&&queue.length===0)robot.lift=0}else begin()}}
+function begin(){const s=robot.steps[robot.si];s.init();s.t=0;if(s.note&&(s.d>0||s.always))addLog(s.note)}
+
+/* ---------- interactions ---------- */
+function toggleReq(b){
+ if(!isHotel(b)){say('Grey bays never move – load-port handoff region and caddies are fixed.');return}
+ if(!canShake(b)){say(b.type==='hd'?'Static high-density hotel: no clutch, it cannot shake.':'Static layout: shaking is disabled in "V6 today" (1 mm gap, cannot orbit).');return}
+ const i=queue.findIndex(a=>a.type==='toggle'&&a.key===b.key);
+ if(i>=0&&queue[i]!==robot.cur){queue.splice(i,1);say('Cancelled toggle of '+b.key);addLog('Cancelled queued toggle of '+b.key);return}
+ if(i>=0)return;
+ queue.push({type:'toggle',key:b.key});const to=b.mode==='SHAKE'?'PARK':'SHAKE';
+ say('Queued: long-term '+to+' of '+b.key+' (rows hold at HOME, robot presses the plinth plunger, returns to idle)'+(S.running?'':' (animation paused)'));addLog('Queued long-term '+to+' of '+b.key)}
+function select(k){S.sel=k;$('selH').value=k}
+$('hl').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const b=byKey(x.dataset.k);select(b.key);toggleReq(b)});
+$('selH').addEventListener('change',e=>select(e.target.value));
+$('bPick').addEventListener('click',()=>{const b=byKey(S.sel);
+ if(robot.plate){say('Robot already holds a plate – return it first.',true);return}
+ queue.push({type:'pick',key:b.key});say('Queued: pick a plate from '+b.key+' (both rows hold at home, V6 moves, back to idle)')});
+$('bRet').addEventListener('click',()=>{
+ if(!robot.plate){say('Robot is not holding a plate.',true);return}
+ queue.push({type:'return',key:robot.src});say('Queued: return plate to '+robot.src)});
+$('presets').addEventListener('click',e=>{const x=e.target.closest('button');if(x){setLayout(+x.dataset.p,false);addLog('Layout: '+x.firstChild.textContent)}});
+$('sweep').addEventListener('change',e=>{S.sweep=e.target.checked});
+$('tpm').addEventListener('input',e=>{S.tpm=+e.target.value;updateStatic()});$('mpd').addEventListener('input',e=>{S.mpd=+e.target.value;updateStatic()});
+$('hd').addEventListener('change',e=>{S.hd=e.target.checked;build(true);updateStatic()});
+$('pitch').addEventListener('input',e=>{S.pitch=+e.target.value;build(true);updateStatic()});
+$('rpm').addEventListener('input',e=>{S.rpm=+e.target.value;updateStatic()});
+$('exag').addEventListener('input',e=>{S.exag=+e.target.value;updateStatic()});
+$('ts').addEventListener('change',e=>{S.scale=+e.target.value});
+$('btnRun').addEventListener('click',()=>{S.running=!S.running;$('btnRun').textContent=S.running?'Pause':'Play'});
+let themeI=0;$('btnTheme').addEventListener('click',()=>{themeI=(themeI+1)%3;const t=['auto','light','dark'][themeI];
+ if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+ set($('btnTheme'),'Theme: '+t);C=colors()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{C=colors()});
+
+/* ---------- static HTML ---------- */
+function status(v,thr){return v<-1e-9?['COLLIDES','c']:v<thr-1e-3?['MARGIN LOW','m']:['OK','']}
+const f1=v=>v.toFixed(1)+' mm';
+function updateStatic(){
+ const hot=bays.filter(isHotel),slots=hot.reduce((n,b)=>n+slotsOf(b),0),cad=bays.filter(b=>b.type==='caddy').length*10;
+ set($('cH'),String(hot.length));set($('cS'),slots+(cad?' + '+cad:''));set($('cK'),String(bays.filter(canShake).length));
+ set($('cSl'),cad?'plate slots + caddy':'plate slots');
+ const pc=(slots/144-1)*100;set($('cP'),(pc>=0?'+':'')+Math.round(pc)+'%');
+ const base=['','Hotel width 104 (injection-moulded V6): '+slots+' plates + '+cad+' caddy, no shaking, 1 mm gap – cannot orbit','Hotel width 92 (sheet metal): '+slots+' shaking-slot plates + '+cad+' caddy','Hotel width 92, caddies replaced by hotels: '+slots+' plates ('+(pc>=0?'+':'')+Math.round(pc)+'%)'][S.preset];
+ set($('cCap'),base+(S.dropped?' | '+S.dropped+' bay(s) dropped at this pitch':''));
+ $('cNote').innerHTML=S.preset===3?'<span class="warn">needs manual caddies removed</span> – Row B bays 1 and 2 become hotels, so all loading goes through the auto load port.':'';
+ set($('pitchO'),S.pitch.toFixed(1)+' mm'+(S.preset===1?' (forced)':''));set($('rpmO'),S.rpm+' rpm');set($('exO'),S.exag+'x');
+ const w=S.rpm*TAU/60,a=R/1000*w*w;set($('rA'),a.toFixed(2)+' m/s2 = '+(a/9.81).toFixed(3)+' g');set($('rEq'),(S.rpm*Math.sqrt(19/25)).toFixed(1)+' rpm');
+ const F=.1*a,cap=.3*(.98+3),sf=cap/F;set($('fI'),F.toFixed(3)+' N');set($('fC'),cap.toFixed(2)+' N');set($('fS'),sf.toFixed(1));
+ $('mI').style.width=clamp(sf/10*100,0,100)+'%';$('meter').classList.toggle('low',sf<2);$('fS').className=sf<2?'bad':'';
+ const sh=bays.some(canShake),rr=sh?R:0,thr=sh?3:0,W=S.width,sg=S.pitch-W,rbA=rowBays('A'),rbB=rowBays('B');
+ const fA=rbA[0],lA=rbA[rbA.length-1],fB=rbB[0],lB=rbB[rbB.length-1];
+ const doorA=fA?fA.cy-W/2-DOOR:0,doorB=fB?fB.cy-W/2-DOOR:0,rearA=lA?HO.y0-(lA.cy+W/2):0,rearB=lB?LEN-(lB.cy+W/2):0;
+  const rows=[['Hotel width (Y) / depth (X)',W+' mm / '+DEP+' mm',''],['Hotel pitch (first bay fixed, step = pitch)',S.pitch.toFixed(1)+' mm',''],
+  ['Static neighbour gap = pitch - width',f1(sg),S.preset===1?['CANNOT ORBIT','m']:''],
+  ['Parked vs shaking: relative Y motion',sh?'9.5 mm (= r)':'0 (static)',''],['Shaking vs shaking, same row (in phase)',sh?f1(sg)+' (0 relative)':'-',''],['Required margin',sh?'3 mm':'0 (static)',''],
+  ['Worst neighbour gap = static gap - r',f1(sg-rr),status(sg-rr,thr)],
+  ['Row A back to venturi duct at back extreme (= V6)',f1(15),status(15,thr)],
+  ['Row B back to wall at back extreme (= V6)',f1(64),status(64,thr)],
+  ['Row A front hotel to glass door - r',fA?f1(doorA-rr):'-',fA?status(doorA-rr,thr):''],
+  ['Row B front bay to glass door - r',fB?f1(doorB-rr):'-',fB?status(doorB-rr,thr):''],
+  ['Row A rear hotel to handoff plate path (Y -29) - r',lA?f1(rearA-rr):'-',lA?status(rearA-rr,thr):''],
+  ['Row B rear bay to wall (Y 113) - r',lB?f1(rearB-rr):'-',lB?status(rearB-rr,thr):''],
+  ['Aisle clear width between shaking envelopes (X 68..256)',f1(PFB-2*R-PFA-2*R),''],
+  ['Aisle clear width, rows held at HOME (= V6)',f1(PFB-PFA),'']];
+ $('tab').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+(r[2]?'<span class="res '+r[2][1]+'">'+r[2][0]+'</span>':'')+'</td></tr>').join('');
+ // robot clearance table (rev 4): rows held at home = V6 positions; idle pose vs shaking envelopes
+ const gA=(AIS-RC)-PFA,gB=PFB-(AIS+RC),cA=(AIS-RCOL)-PFA,cB=PFB-(AIS+RCOL);
+ const iA=CIDLE.x0-(PFA+2*R),iB=(PFB-2*R)-CIDLE.x1,kA=COLIDLE.x0-(PFA+2*R),kB=(PFB-2*R)-COLIDLE.x1,pA=PLA.x0-200,pB=(PFB-2*R)-PLB.x1;
+ const tc=(v,t)=>'<td class="'+(v<-1e-9?'c':v<t-1e-3?'m':'')+'">'+(typeof v==='number'?v.toFixed(1):v)+'</td>';
+ const rows2=[['Robot moves (rows held at home = V6 positions): carriage rotate vs A / B',gA.toFixed(1)+' / '+gB.toFixed(1)+' (same as V6)',Math.min(gA,gB)],
+  ['Column rotate vs A / B',cA.toFixed(1)+' / '+cB.toFixed(1),Math.min(cA,cB)],
+  ['Idle pose (90 deg, Y -250) carriage vs shaking A / B',iA.toFixed(1)+' / '+iB.toFixed(1),Math.min(iA,iB)],
+  ['Idle pose column vs shaking A / B',kA.toFixed(1)+' / '+kB.toFixed(1),Math.min(kA,kB)],
+  ['Row A back to venturi at back extreme','15.0',15],['Row B back to wall at back extreme','64.0',64],
+  ['Plunger A vs hotel-base envelope (base front max X 54)',pA.toFixed(1),pA],['Plunger B vs hotel-base envelope (base front min X 256)',pB.toFixed(1),pB],
+  ['Robot spatula reach change vs V6','0',99]];
+ $('rtab').innerHTML='<tr><th>check</th><th>value (mm)</th></tr>'+rows2.map(r=>'<tr><td>'+r[0]+'</td><td class="'+(r[2]<-1e-9?'c':r[2]<3-1e-3?'m':'')+'">'+r[1]+'</td></tr>').join('');
+ // shaking duty (rev 4): every task holds both rows for t + 4 s
+ const held=S.mpd*(S.tpm+4);set($('tpmO'),S.tpm+' s');set($('mpdO'),S.mpd+' / day');set($('dH'),(held/60).toFixed(0)+' min ('+held+' s)');set($('dA'),(100*(1-Math.min(86400,held)/86400)).toFixed(1)+' %');
+}
+function updateLive(){
+ for(const row of['A','B']){const d=drive[row],c=$('chip'+row);
+  set(c,row+' '+(d.state==='RAMP-DOWN'?'RAMP DOWN':d.state==='RAMP-UP'?'RAMP UP':d.state==='HOLD'?'HOLD':'RUN'));c.dataset.s=d.state}
+ set($('rNow'),(drive.A.state==='HOLD'?0:S.rpm*drive.A.spd).toFixed(0)+' / '+(drive.B.state==='HOLD'?0:S.rpm*drive.B.spd).toFixed(0)+' rpm');
+ set($('thetaT'),'A crank = '+Math.round(drive.A.theta*180/Math.PI)%360+' deg, B crank = '+Math.round((drive.B.theta+Math.PI)*180/Math.PI)%360+' deg (anti-phase 180). HOME: A 180, B 0 = crank away from aisle = V6 positions');
+ const m=G.min;set($('gNow'),m?m.v.toFixed(1)+' mm ('+m.lbl+')':'-');$('gNow').className=m&&m.v<0?'bad':m&&m.v<3-1e-3&&bays.some(canShake)?'warn':'';
+ set($('gWorst'),G.worst.toFixed(1)+' mm');$('gWorst').className=G.worst<0?'bad':G.worst<3-1e-3&&bays.some(canShake)?'warn':'';
+ set($('dM'),S.done+' tasks; rows held A '+drive.A.holdT.toFixed(0)+' s, B '+drive.B.holdT.toFixed(0)+' s of '+S.t.toFixed(0)+' s');
+ set($('gRob'),rclr>999?'-':rclr.toFixed(1)+' mm');$('gRob').className=rclr<0?'bad':rclr<3?'warn':'';
+ $('coll').hidden=!collide;
+ const q=queue.filter(a=>a.type==='toggle').map(a=>a.key);
+ $('hl').querySelectorAll('button').forEach(x=>{const b=byKey(x.dataset.k);if(!b)return;const p=q.indexOf(b.key)+1;
+  x.dataset.m=b.mode;x.classList.toggle('sel',b.key===S.sel);
+  set(x.lastChild,b.mode+(p?' - queued '+p:''));x.setAttribute('aria-label','Hotel '+b.key+', '+b.mode+(p?', toggle queued':'')+'. Press to select and toggle.')});
+ const sb=byKey(S.sel),ok=sb&&!robot.plate;$('bPick').setAttribute('aria-disabled',String(!ok));$('bRet').setAttribute('aria-disabled',String(!robot.plate));
+}
+
+/* ---------- canvases ---------- */
+const TG={c:$('top'),s:1,w:0,h:0,dpr:1},SG={c:$('side'),s:1,w:0,h:0,dpr:1},DG=$('dial');
+function fit(){const dpr=window.devicePixelRatio||1;
+ let W=Math.max(200,$('topWrap').clientWidth);TG.s=(W-2*PAD)/CW;TG.w=W;TG.h=Math.round(LEN*TG.s+PADT+PAD);TG.dpr=dpr;
+ W=Math.max(200,$('sideWrap').clientWidth);SG.s=W/640;SG.w=W;SG.h=Math.round(W*420/640);SG.dpr=dpr;
+ for(const g of[TG,SG]){g.c.style.width=g.w+'px';g.c.style.height=g.h+'px';g.c.width=Math.round(g.w*dpr);g.c.height=Math.round(g.h*dpr);g.ctx=g.c.getContext('2d')}
+ DG.width=84*dpr;DG.height=84*dpr;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function fillA(ctx,col,al){ctx.save();ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fill();ctx.restore()}
+function rectOf(b){const e=S.exag;if(b.type==='handoff')return{x:A_BACK,y:HO.y0,w:DEP,h:HO.y1-HO.y0};
+ return{x:b.cx-DEP/2+b.ox*e,y:b.cy-S.width/2+b.oy*e,w:DEP,h:S.width}}
+
+function drawTop(){
+ const g=TG,ctx=g.ctx,s=g.s,px=n=>n/s;
+ ctx.setTransform(g.dpr,0,0,g.dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,g.w,g.h);
+ ctx.save();ctx.translate(PAD,PADT);ctx.scale(s,s);
+ ctx.lineJoin='round';
+ ctx.fillStyle=C.panel;ctx.fillRect(PFA+R,0,PFB-PFA-2*R,LEN);
+ ctx.strokeStyle=C.ink;ctx.lineWidth=px(2);ctx.strokeRect(0,0,CW,LEN);
+ // glass door (front, thick line just outside the interior)
+ ctx.strokeStyle=C.teal;ctx.lineWidth=px(5);ctx.beginPath();ctx.moveTo(0,DOOR);ctx.lineTo(CW,DOOR);ctx.stroke();
+ ctx.font='600 '+px(10.5)+'px '+FONT;ctx.fillStyle=C.teal;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText('glass door (front)',CW/2,DOOR-px(11));
+ // venturi duct, hatched
+ ctx.save();ctx.beginPath();ctx.rect(DUCT.x0,DUCT.y0,DUCT.x1-DUCT.x0,DUCT.y1-DUCT.y0);ctx.clip();
+ ctx.strokeStyle=C.muted;ctx.lineWidth=px(1);ctx.beginPath();for(let d=-(DUCT.y1-DUCT.y0);d<DUCT.x1-DUCT.x0+(DUCT.y1-DUCT.y0);d+=px(6)){ctx.moveTo(DUCT.x0+d,DUCT.y0);ctx.lineTo(DUCT.x0+d+(DUCT.y1-DUCT.y0),DUCT.y1)}ctx.stroke();ctx.restore();
+ ctx.strokeStyle=C.muted;ctx.lineWidth=px(1);ctx.strokeRect(DUCT.x0,DUCT.y0,DUCT.x1-DUCT.x0,DUCT.y1-DUCT.y0);
+ // active door / load-port window gap on -X wall
+ ctx.strokeStyle=C.bg;ctx.lineWidth=px(4);ctx.beginPath();ctx.moveTo(0,WIN.y0);ctx.lineTo(0,WIN.y1);ctx.stroke();
+ ctx.strokeStyle=C.teal;ctx.lineWidth=px(2);ctx.setLineDash([px(5),px(3)]);ctx.beginPath();ctx.moveTo(0,WIN.y0);ctx.lineTo(0,WIN.y1);ctx.stroke();ctx.setLineDash([]);
+ ctx.save();ctx.translate(px(11),(WIN.y0+WIN.y1)/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.teal;ctx.font='600 '+px(9.5)+'px '+FONT;ctx.textAlign='center';ctx.fillText('active door / auto load-port window',0,0);ctx.restore();
+ ctx.save();ctx.translate((DUCT.x0+DUCT.x1)/2,(DUCT.y0+DUCT.y1)/2);ctx.rotate(-Math.PI/2);ctx.font='600 '+px(9.5)+'px '+FONT;ctx.textAlign='center';
+ const tw=ctx.measureText('air venturi duct').width+px(8);ctx.fillStyle=C.bg;ctx.fillRect(-tw/2,-px(7),tw,px(14));ctx.fillStyle=C.muted;ctx.fillText('air venturi duct',0,0);ctx.restore();
+ // aisle centre line
+ ctx.setLineDash([px(8),px(5)]);ctx.strokeStyle=C.muted;ctx.lineWidth=px(1);ctx.beginPath();ctx.moveTo(AIS,0);ctx.lineTo(AIS,LEN);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='600 '+px(10.5)+'px '+FONT;ctx.fillStyle=C.muted;ctx.textBaseline='middle';
+ ctx.textAlign='left';ctx.fillText('ROW A',PFA+R+px(5),px(12));ctx.textAlign='right';ctx.fillText('ROW B',PFB-R-px(5),px(12));
+ ctx.textAlign='center';ctx.fillText('robot rail (Y)',AIS,LEN-px(10));
+ // home / park pose arrows (away from the aisle)
+ ctx.strokeStyle=C.ink;ctx.fillStyle=C.ink;ctx.lineWidth=px(1.6);[-1,1].forEach(d=>{const x0=AIS+d*px(10),x1=AIS+d*px(62);ctx.beginPath();ctx.moveTo(x0,px(30));ctx.lineTo(x1,px(30));ctx.stroke();ctx.beginPath();ctx.moveTo(x1,px(30));ctx.lineTo(x1-d*px(8),px(26));ctx.lineTo(x1-d*px(8),px(34));ctx.closePath();ctx.fill()});
+ ctx.font='600 '+px(9.5)+'px '+FONT;ctx.fillText('HOME = crank away = V6 positions',AIS,px(40));
+ // envelopes, orbits
+ for(const b of bays){if(!canShake(b))continue;const cy=b.cy;
+  ctx.setLineDash([px(4),px(3)]);ctx.strokeStyle=C.muted;ctx.lineWidth=px(1);ctx.globalAlpha=.7;rr(ctx,b.row==='A'?b.cx-DEP/2:b.cx-DEP/2-2*R,cy-S.width/2-R,DEP+2*R,S.width+2*R,px(7));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.strokeStyle=b.mode==='SHAKE'?C.teal:C.muted;ctx.lineWidth=px(1);const kx=b.cx+(b.row==='A'?R:-R);ctx.beginPath();ctx.arc(kx,cy,R,0,TAU);ctx.stroke();
+  ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(kx,cy,px(2),0,TAU);ctx.fill();
+  ctx.fillStyle=C.yellow;ctx.strokeStyle=C.ink;ctx.lineWidth=px(.8);ctx.beginPath();ctx.arc(b.cx+b.ox,cy+b.oy,px(2.6),0,TAU);ctx.fill();ctx.stroke()}
+ // bodies
+ const pendIdx={};queue.filter(a=>a.type==='toggle').forEach((a,i)=>pendIdx[a.key]=i+1);
+ for(const b of bays){const r=rectOf(b),A=b.row==='A';
+  rr(ctx,r.x,r.y,r.w,r.h,px(3));
+  if(!isHotel(b)){fillA(ctx,C.grey,1);ctx.strokeStyle=C.muted;ctx.lineWidth=px(1.2);ctx.stroke();
+   ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='600 '+px(9.5)+'px '+FONT;const l=b.type==='handoff'?['auto load-port','handoff –','keep clear']:['MANUAL','CADDY',''];
+   l.forEach((t,i)=>ctx.fillText(t,r.x+r.w/2,r.y+r.h/2+(i-1)*px(12)));continue}
+  const st=b.mode;
+  if(st==='SHAKE'){fillA(ctx,C.teal,.16);ctx.strokeStyle=C.teal;ctx.lineWidth=px(2)}
+  else if(st==='PARK'){fillA(ctx,C.yellow,.6);ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2)}
+  else{fillA(ctx,C.grey,.6);ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2)}
+  ctx.stroke();
+  if(b.st===1){ctx.strokeStyle=C.yellow;ctx.lineWidth=px(3.5);rr(ctx,r.x,r.y,r.w,r.h,px(3));ctx.stroke();ctx.strokeStyle=C.ink;ctx.lineWidth=px(1);ctx.stroke()}
+  if(b.st===2||b.rc){rr(ctx,r.x,r.y,r.w,r.h,px(3));fillA(ctx,C.red,b.rc?.45:.25);ctx.strokeStyle=C.red;ctx.lineWidth=px(b.rc?4.5:3.5);ctx.stroke()}
+  if(b.key===S.sel){ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2);ctx.setLineDash([px(2),px(2)]);rr(ctx,r.x+px(4),r.y+px(4),r.w-px(8),r.h-px(8),px(2));ctx.stroke();ctx.setLineDash([])}
+  const off=Math.min(px(19),r.h*.28);
+  ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font='700 '+px(12)+'px '+FONT;ctx.fillText(b.key,r.x+r.w/2,r.y+r.h/2-off);
+  ctx.font='500 '+px(9.5)+'px '+FONT;ctx.fillText(b.type==='hd'?'STATIC HD':st,r.x+r.w/2,r.y+r.h/2+off);
+  // plate-front line (moves with the hotel)
+  const pf=(A?PFA:PFB)+b.ox*S.exag;ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.4);ctx.beginPath();ctx.moveTo(pf,r.y);ctx.lineTo(pf,r.y+r.h);ctx.stroke();
+  // stationary mode plunger in the plinth front (X 60..68 / 247..253)
+  if(canShake(b)){const p=postOf(b),fl=(robot.flash>0&&robot.fkey===b.key)||(robot.pkey===b.key&&robot.press>.05);
+   ctx.beginPath();ctx.rect(p.x-p.w/2,p.y-PLH/2,p.w,PLH);ctx.fillStyle=fl?C.teal:C.bg;ctx.fill();ctx.strokeStyle=fl?C.teal:C.ink;ctx.lineWidth=px(fl?3:1.4);ctx.stroke();
+   if(fl){ctx.beginPath();ctx.arc(p.x,p.y,PLH*1.1,0,TAU);ctx.stroke()}}
+  if(pendIdx[b.key]){const cx=A?r.x+px(11):r.x+r.w-px(11),cy=r.y+px(11);ctx.beginPath();ctx.arc(cx,cy,px(8),0,TAU);ctx.fillStyle=C.ink;ctx.fill();
+   ctx.fillStyle=C.bg;ctx.font='700 '+px(10)+'px '+FONT;ctx.fillText(pendIdx[b.key],cx,cy+px(.5))}
+ }
+ // gap bars
+ for(const r of G.recs){if(!r.st)continue;const col=r.st===2?C.red:C.yellow,t=Math.max(px(4),Math.abs(Math.min(r.v,0))*S.exag);ctx.fillStyle=col;
+  if(r.k==='pair'){const a=rectOf(r.a),c=rectOf(r.c),y=(a.y+a.h+c.y)/2;ctx.fillRect(a.x,y-t/2,DEP,t);ctx.strokeStyle=C.ink;ctx.lineWidth=px(.8);ctx.strokeRect(a.x,y-t/2,DEP,t)}
+  else if(r.k==='wall'){const a=rectOf(r.a);ctx.fillRect(r.a.row==='A'?DUCT.x1-px(3):CW-px(4),a.y,px(4),S.width)}
+  else if(r.k==='door'){const a=rectOf(r.a);ctx.fillRect(a.x,DOOR-px(1),DEP,px(5))}
+  else{const a=rectOf(r.a),yy=r.a.row==='A'?HO.y0:LEN;ctx.fillRect(a.x,yy-px(4),DEP,px(4))}}
+ // min gap label
+ const m=G.min;if(m){const A=m.a.row==='A';let y;const a=rectOf(m.a);
+  y=m.k==='pair'?(a.y+a.h+rectOf(m.c).y)/2:a.y+a.h/2;ctx.font='600 '+px(10)+'px '+FONT;ctx.textAlign=A?'left':'right';ctx.fillStyle=m.st===2?C.red:C.ink;
+  ctx.fillText('min '+m.v.toFixed(1)+' mm',A?PFA+R+px(6):PFB-R-px(6),clamp(y,px(24),LEN-px(24)))}
+ drawRobot(ctx,px);
+ {const held=drive.A.state==='HOLD'&&drive.B.state==='HOLD',run=drive.A.state==='RUN'&&drive.B.state==='RUN';ctx.font='700 '+px(10.5)+'px '+FONT;ctx.textAlign='center';ctx.fillStyle=held?C.red:C.teal;ctx.fillText(run?'rows SHAKING - robot at IDLE POSE (90 deg, Y -250)':held?'rows HELD at V6 positions - robot working':'rows ramping ('+(drive.A.state==='RAMP-UP'?'up':'down')+')',AIS,px(104))}
+ if(collide&&(!S.running||Math.floor(S.t*3)%2===0)){ctx.font='700 '+px(15)+'px '+FONT;ctx.textAlign='center';const t=rcoll?'ROBOT COLLISION':'COLLISION',w=ctx.measureText(t).width+px(16);
+  ctx.fillStyle=C.red;ctx.fillRect(AIS-w/2,px(72),w,px(24));ctx.fillStyle='#fff';ctx.fillText(t,AIS,px(84.5))}
+ ctx.restore();
+}
+function drawRobot(ctx,px){
+ const y=robot.y;
+ ctx.strokeStyle=C.ink;ctx.lineWidth=px(1);ctx.beginPath();ctx.moveTo(AIS-3,RAILA);ctx.lineTo(AIS-3,RAILB);ctx.moveTo(AIS+3,RAILA);ctx.lineTo(AIS+3,RAILB);ctx.stroke();
+ ctx.strokeStyle=C.red;ctx.lineWidth=px(2);[RAIL0,RAIL1].forEach(yy=>{ctx.beginPath();ctx.moveTo(AIS-14,yy);ctx.lineTo(AIS+14,yy);ctx.stroke()});
+ ctx.font='600 '+px(9)+'px '+FONT;ctx.fillStyle=C.red;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('rail limit Y -536',AIS+px(17),RAIL0-px(1));ctx.fillText('rail limit Y +66',AIS+px(17),RAIL1+px(1));
+ // idle pose ghost (90 deg, rotation axis Y -250): carriage X 85.5..209.5, column X 90.5..157.6
+ ctx.save();ctx.setLineDash([px(3),px(3)]);ctx.strokeStyle=C.muted;ctx.lineWidth=px(1.2);ctx.strokeRect(CIDLE.x0,IDLEY+CU0,CIDLE.x1-CIDLE.x0,CU1-CU0);ctx.restore();
+
+ // Z column r98 (rotating)
+ ctx.beginPath();ctx.arc(AIS,y,RCOL,0,TAU);fillA(ctx,C.panel,.9);ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2);ctx.stroke();
+ ctx.save();ctx.translate(AIS,y);ctx.rotate(robot.head);
+ const d=CU1+robot.ext;
+ // carriage envelope (u -95.5..103.5, v -49..75) and spatula strip
+ rr(ctx,CU0,CV0,d-CU0,CV1-CV0,px(3));fillA(ctx,C.teal,.1);ctx.strokeStyle=C.muted;ctx.lineWidth=px(1);ctx.stroke();
+ rr(ctx,-60,-45.5,60+d,91,px(2));fillA(ctx,C.teal,.28);ctx.strokeStyle=C.teal;ctx.lineWidth=px(1.6);ctx.stroke();
+ if(robot.plate||robot.ghost){const lift=robot.lift;ctx.save();
+  if(robot.ghost){ctx.setLineDash([px(4),px(3)])}
+  ctx.translate(0,-3*lift);rr(ctx,d-128,-42.74,127.76,85.48,px(3));
+  if(!robot.ghost){fillA(ctx,C.plate,.92)}ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2+lift);ctx.stroke();ctx.restore()}
+ ctx.beginPath();ctx.moveTo(14,-8);ctx.lineTo(24,0);ctx.lineTo(14,8);ctx.closePath();ctx.fillStyle=C.teal;ctx.fill();
+ ctx.restore();
+ if(S.sweep){
+  const bad=rcoll?C.red:C.teal;
+  ctx.save();ctx.setLineDash([px(5),px(3)]);ctx.strokeStyle=bad;ctx.lineWidth=px(1.8);ctx.beginPath();ctx.arc(AIS,y,RC,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=C.ink;ctx.lineWidth=px(1.2);ctx.beginPath();ctx.arc(AIS,y,RCOL,0,TAU);ctx.stroke();
+  ctx.translate(AIS,y);ctx.rotate(robot.head);rr(ctx,CU0,CV0,d-CU0,CV1-CV0,px(3));ctx.strokeStyle=bad;ctx.lineWidth=px(2.4);ctx.stroke();ctx.restore();
+  ctx.font='600 '+px(9.5)+'px '+FONT;ctx.fillStyle=bad;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('r106 carriage',AIS+px(4),y-RC-px(6));
+  ctx.fillStyle=C.ink;ctx.fillText('r98 column',AIS+px(4),y+RCOL+px(7))}
+}
+function drawDial(){
+ const ctx=DG.getContext('2d'),dpr=window.devicePixelRatio||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,84,84);
+ ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(42,42,34,0,TAU);ctx.stroke();
+ ctx.strokeStyle=C.muted;ctx.lineWidth=1;for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(42+30*Math.cos(a),42-30*Math.sin(a));ctx.lineTo(42+34*Math.cos(a),42-34*Math.sin(a));ctx.stroke()}
+ ctx.fillStyle=C.yellow;ctx.beginPath();ctx.arc(8,42,4,0,TAU);ctx.fill();ctx.strokeStyle=C.ink;ctx.stroke();ctx.beginPath();ctx.arc(76,42,3,0,TAU);ctx.fill();ctx.stroke();
+ const th=drive.A.theta;ctx.strokeStyle=C.teal;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(42,42);ctx.lineTo(42+30*Math.cos(th),42-30*Math.sin(th));ctx.stroke();
+ ctx.fillStyle=C.teal;ctx.beginPath();ctx.arc(42+30*Math.cos(th),42-30*Math.sin(th),4,0,TAU);ctx.fill();
+ const tb=drive.B.theta+Math.PI;ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(42,42);ctx.lineTo(42+22*Math.cos(tb),42-22*Math.sin(tb));ctx.stroke();
+ ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(42+22*Math.cos(tb),42-22*Math.sin(tb),3,0,TAU);ctx.fill();
+ ctx.fillStyle=C.ink;ctx.font='600 9px '+FONT;ctx.textAlign='center';ctx.fillText('home A 180 / B 0',42,80);
+}
+
+function drawSide(){
+ const g=SG,ctx=g.ctx,b=byKey(S.sel);if(!b||!isHotel(b))return;
+ ctx.setTransform(g.dpr*g.s,0,0,g.dpr*g.s,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,640,420);
+ const f=b.row==='A'?1:-1,fx=x=>f>0?x:640-x,th=drive[b.row].theta,sh=b.mode==='SHAKE',cap=canShake(b);
+ const wOff=offs(b,th)[0]*f,E=2*S.exag,off=wOff*E,n=slotsOf(b),top=30,bot=284,pitch=(bot-top)/n;
+ const spec=cap?(sh?'SHAKE':'PARK'):'static';
+ set($('sideCap'),'Hotel '+b.key+' ('+spec+', '+n+' slots'+(b.type==='hd'?', 25 mm pitch':' @ 34.5 mm')+'). Floor Z 595, crank stack 595–648, hotel base top 658, first plate ~681, hotel top 1234. Crank axis 9.5 mm toward aisle; home = V6 position. Plinth plunger top Z 630. Aisle side faces '+(f>0?'right':'left')+'; exaggeration '+S.exag+'x on the drawn offset; lower stack drawn enlarged.');
+ ctx.save();if(f<0){ctx.translate(640,0);ctx.scale(-1,1)}
+ ctx.lineJoin='round';const ink=C.ink;
+ // body
+ ctx.save();ctx.translate(off,0);
+ ctx.beginPath();ctx.rect(190,top-6,260,bot-top+12);ctx.fillStyle=C.panel;ctx.fill();
+ fillA(ctx,sh?C.teal:C.yellow,cap?(sh?.12:.4):0);ctx.strokeStyle=cap?(sh?C.teal:ink):ink;ctx.lineWidth=2;ctx.stroke();
+ for(let i=0;i<n;i++){const y=top+(i+1)*pitch-1,pt=n>16?3:4.5,has=((i*7+b.i*3+(f<0?1:0))%6)!==0&&i!==b.taken;
+  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(194,y);ctx.lineTo(446,y);ctx.moveTo(444,y);ctx.lineTo(444,y-5);ctx.stroke();
+  if(has){ctx.fillStyle=C.plate;ctx.fillRect(202,y-pt,230,pt);ctx.strokeRect(202,y-pt,230,pt);
+   ctx.strokeStyle=C.teal;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(392,y-pt-pitch*.62);ctx.quadraticCurveTo(414,y-pt-pitch*.45,424,y-pt);ctx.stroke()}}
+ // socket
+ ctx.beginPath();ctx.moveTo(sockX()-9,bot+6);ctx.lineTo(sockX(),bot-6);ctx.lineTo(sockX()+9,bot+6);ctx.closePath();ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.2;ctx.stroke();
+ ctx.restore();
+ function sockX(){return 392}
+ // plinth
+ ctx.fillStyle=C.panel;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.fillRect(130,300,420,76);ctx.strokeRect(130,300,420,76);
+ // stationary plunger in plinth front (top Z 630); robot carriage bottom presses it 6 mm after its +20 mm lower stroke
+ if(cap){const pr=robot.pkey===b.key?robot.press:0,cb=310+pr*31,dp=Math.max(0,cb-334);
+  ctx.fillStyle=C.panel;ctx.fillRect(550,340,50,36);ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.strokeRect(550,340,50,36);
+  ctx.fillStyle=dp>0?C.teal:C.bg;ctx.fillRect(568,334+dp,14,16);ctx.strokeRect(568,334+dp,14,16);
+  ctx.fillStyle=C.panel;ctx.fillRect(540,Math.min(cb,330)-14+Math.max(0,cb-330),70,14);ctx.strokeRect(540,cb-14,70,14)}
+ const cy=338;
+ if(cap){
+  // belt + pulley
+  ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,cy-20);ctx.lineTo(60,cy-20);ctx.moveTo(0,cy+20);ctx.lineTo(60,cy+20);ctx.stroke();
+  ctx.beginPath();ctx.arc(60,cy,20,0,TAU);ctx.fillStyle=C.bg;ctx.fill();ctx.stroke();
+  ctx.beginPath();for(let k=0;k<2;k++){const a=th+k*Math.PI/2;ctx.moveTo(60-17*Math.cos(a),cy-17*Math.sin(a));ctx.lineTo(60+17*Math.cos(a),cy+17*Math.sin(a))}ctx.stroke();
+  // shaft, dog clutch
+  const gp=16*(1-b.clutch);
+  ctx.beginPath();ctx.moveTo(80,cy);ctx.lineTo(150,cy);ctx.moveTo(198+gp,cy);ctx.lineTo(298,cy);ctx.stroke();
+  ctx.fillStyle=C.bg;ctx.fillRect(150,316,20,44);ctx.strokeRect(150,316,20,44);ctx.fillRect(178+gp,316,20,44);ctx.strokeRect(178+gp,316,20,44);
+  ctx.fillStyle=C.teal;[322,334,346].forEach(y=>ctx.fillRect(170,y,8,6));[328,340,352].forEach(y=>ctx.fillRect(170+gp,y,8,6));
+  // crank
+  const ph=sh?th:Math.PI,ex=320+12*Math.cos(ph),ey=cy+12*Math.sin(ph);
+  ctx.beginPath();ctx.arc(320,cy,24,0,TAU);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(320,cy,2.5,0,TAU);ctx.fillStyle=ink;ctx.fill();
+  ctx.strokeStyle=C.teal;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(308+off,bot+16);ctx.stroke();
+  ctx.beginPath();ctx.arc(ex,ey,4.5,0,TAU);ctx.fillStyle=C.teal;ctx.fill();
+  // cone lock pin (parked pose x)
+  const pxp=392,tip=312-31*b.pin;
+  ctx.beginPath();ctx.moveTo(pxp-9,tip+24);ctx.lineTo(pxp,tip);ctx.lineTo(pxp+9,tip+24);ctx.closePath();ctx.fillStyle=b.pin>.5?C.yellow:C.bg;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.stroke();
+ } else {ctx.fillStyle=C.grey;ctx.fillRect(131,301,418,74);}
+ ctx.restore();
+ // labels (unmirrored text)
+ const lab=(t,ax,ay,tx,ty,ln2)=>{const al=f>0?'left':'right',X=fx(tx),lines=[t].concat(ln2?[ln2]:[]);ctx.font='500 11.5px '+FONT;ctx.textAlign=al;ctx.textBaseline='middle';
+  const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+8,x0=f>0?X-4:X-w+4;
+  ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx(ax),ay);ctx.lineTo(f>0?X-4:X+4,ty);ctx.stroke();
+  ctx.fillStyle=C.bg;ctx.fillRect(x0,ty-8,w,lines.length*15);ctx.fillStyle=C.ink;lines.forEach((l,i)=>ctx.fillText(l,X,ty+i*15))};
+ // Z-height labels on the back side of the hotel
+ const zt=(t,ty,ay)=>{ctx.font='500 11px '+FONT;ctx.textBaseline='middle';const X=fx(8),w=ctx.measureText(t).width;
+  ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(f>0?X+w+4:X-w-4,ty);ctx.lineTo(fx(190),ay);ctx.stroke();
+  ctx.fillStyle=C.ink;ctx.textAlign=f>0?'left':'right';ctx.fillText(t,X,ty)};
+ zt('Z 1234 hotel top',24,top-6);
+ zt('16 slots @ 34.5 mm',150,top+8*pitch);
+ zt('Z ~681 first plate',268,bot-4);
+ zt('Z 658 hotel base top',290,bot+10);
+ zt('Z 595-648 crank stack',306,304);
+ zt('Z 595 floor',380,376);
+ const slotY=top+3*pitch-1-4;
+ lab('pocket + leaf spring',424+off,slotY,468,40,'(always clamped)');
+ if(cap){
+  lab('dog clutch '+(b.clutch>.5?'(meshed)':'(apart)'),174,360,150,398);
+  lab('cone lock pin '+(b.pin>.5?'(up)':'(down)')+' – long-term park',401,308,468,262);
+  lab('crank e = 9.5, axis toward aisle',344,cy,468,338);
+  lab('belt from row motor',20,cy+20,4,408);
+  lab('plunger, top Z 630',582,338,468,222,'(robot presses 6 mm, +20 mm Z)');
+  ctx.fillStyle=C.muted;ctx.font='500 11px '+FONT;ctx.textAlign=f>0?'left':'right';ctx.fillText('hotel slides +/-e',fx(468),188)
+ }else lab('static hotel: no crank, no clutch',340,340,150,398);
+}
+
+/* ---------- pointer ---------- */
+function hit(e){const r=TG.c.getBoundingClientRect(),x=(e.clientX-r.left-PAD)/TG.s,y=(e.clientY-r.top-PADT)/TG.s;
+ return bays.find(b=>{const q=rectOf(b);return x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h})}
+TG.c.addEventListener('pointerdown',e=>{const b=hit(e);if(!b)return;if(isHotel(b))select(b.key);toggleReq(b)});
+TG.c.addEventListener('pointermove',e=>{const b=hit(e);TG.c.style.cursor=b&&isHotel(b)?'pointer':'default'});
+
+/* ---------- main loop ---------- */
+let last=0,fc=0;
+function frame(ts){
+ requestAnimationFrame(frame);
+ const dtr=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(S.running){const dt=dtr*S.scale;S.t+=dt;driveStep(dt);seqStep(dt);
+  const k=Math.min(1,dt*6);for(const b of bays){if(!canShake(b))continue;b.clutch+=((b.mode==='SHAKE'?1:0)-b.clutch)*k;b.pin+=((b.mode==='PARK'?1:0)-b.pin)*k}}
+ computeGaps();rclr=robotClear();collide=collide||rcoll;
+ if(!(fc++%4)||!S.running)updateLive();
+ drawTop();drawSide();drawDial();
+}
+new ResizeObserver(fit).observe($('topWrap'));new ResizeObserver(fit).observe($('sideWrap'));
+$('btnRun').textContent=S.running?'Pause':'Play';
+fit();setLayout(3,false);addLog('Simulation ready (rev 4): robot idles mid-aisle at 90 deg; A3 is in long-term static culture (PARK); any robot task = both rows hold at HOME (V6 positions)');
+window.addEventListener('load',()=>{C=colors()});
+requestAnimationFrame(frame);
+window.__sim={S,drive,robot,get rcoll(){return rcoll},get bays(){return bays},queue,toggleReq,byKey};
+}
+</script>
+</body>
+</html>
