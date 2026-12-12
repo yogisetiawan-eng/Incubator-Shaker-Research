@@ -4,26 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plate clamp: spatula-released corner comb</title>
-<meta name="description" content="Interactive model of one incubator slot with the spatula-released corner comb: side and top view, place, shake and pick, with live inertia and safety factors by shaking speed.">
+<meta name="claude:search" content="Detail design of the spatula-released spring comb that clamps each plate and lid in an incubator shaking hotel: an animated model of one slot, an engineering drawing sheet (plan, section, detail, flat pattern, bought parts) and an interactive simulation of spatula force, finger motion and clamp margin built on the cantilever formulas. Rev B, Alleima 11R51 spring strip.">
+<meta name="description" content="Plate clamp, rev B: animated model of one slot, engineering drawing sheet and interactive simulation of forces, finger motion and safety factor by shaking speed.">
 <style>
-:root{--ink:#1f2d3d;--mut:#5b6b7b;--line:#d5dde5;--head:#e6eef6;--acc:#1f5fa8;--bg:#fbfcfd;--pan:#fff;--alt:#f7f9fb;--h2:#24476b}
+:root{--ink:#1f2d3d;--mut:#5b6b7b;--line:#d5dde5;--head:#e6eef6;--acc:#1f5fa8;--bg:#fbfcfd;--pan:#fff;--alt:#f7f9fb;--h2:#24476b;--bad:#b42318;--ok:#1d6b2a}
 *{box-sizing:border-box;min-width:0}
-body{font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0;line-height:1.55;font-size:16px}
-main{max-width:1040px;margin:0 auto;padding:22px clamp(14px,4vw,40px) 80px;background:var(--pan);min-height:100vh}
+html{scroll-behavior:smooth}
+body{font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0;line-height:1.55;font-size:16px;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:0 clamp(14px,4vw,40px) 80px;background:var(--pan);min-height:100vh}
+.top{padding-top:22px}
+nav.sec{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:var(--pan);border-bottom:2px solid var(--ink);padding:8px 0;margin:0 0 6px}
+nav.sec a{padding:6px 14px;border:1px solid var(--acc);border-radius:5px;text-decoration:none;color:var(--acc);font-weight:bold}
+nav.sec a:hover,nav.sec a:focus-visible{background:var(--acc);color:#fff;outline:none}
+section{scroll-margin-top:60px}
 h1{font-size:1.7em;margin:.2em 0 .4em;padding-bottom:6px;border-bottom:2px solid var(--ink);line-height:1.2}
-h2{font-size:1.22em;margin:1.6em 0 .4em;color:var(--h2)}
+h2{font-size:1.3em;margin:1.6em 0 .4em;color:var(--h2)}
+h3{font-size:1.05em;margin:1.2em 0 .3em;color:var(--h2)}
 p{margin:.4em 0 .7em}
 a{color:var(--acc)}
 table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95em}
 td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
 th{background:var(--head)}
 tr:nth-child(even) td{background:var(--alt)}
+td.n,th.n{text-align:right}
 .anim{margin:12px 0 4px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f4f7fa}
-.anim canvas{display:block;width:100%}
+.anim canvas,.plot canvas{display:block;width:100%}
+.plot{margin:12px 0 4px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 10px;background:var(--alt);border-top:1px solid var(--line)}
-.ctl button{min-height:40px;min-width:76px;font:inherit;border:1px solid var(--acc);color:var(--acc);background:var(--pan);border-radius:5px;cursor:pointer;padding:0 10px}
+.ctl button,.btn{min-height:40px;min-width:76px;font:inherit;border:1px solid var(--acc);color:var(--acc);background:var(--pan);border-radius:5px;cursor:pointer;padding:0 10px}
 .ctl button.on{background:var(--acc);color:#fff}
-.ctl button:focus-visible,.ctl input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctl button:focus-visible,.ctl input:focus-visible,.btn:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ctl input[type=range]{flex:1 1 200px;accent-color:var(--acc)}
 .ctl label{display:flex;gap:8px;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;background:var(--alt);border-top:1px solid var(--line)}
@@ -39,13 +49,36 @@ em{color:var(--mut);font-size:.93em}
 ul.leg{list-style:none;padding:0;margin:.4em 0}
 ul.leg li{margin:3px 0}
 .cap{color:var(--mut);font-size:.93em;font-style:italic;margin:2px 0 14px}
-@media(max-width:600px){table{font-size:13px}}
+.sheetwrap{border:1px solid var(--line);background:#fff;overflow-x:auto;margin:10px 0 4px}
+.sheetwrap svg{display:block;width:100%;max-width:100%;height:auto;background:#fff}
+.sheetwrap.big svg{width:230%;max-width:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tools .msg{color:var(--mut);font-size:.93em}
+textarea.svgout{width:100%;height:6em;font:12px monospace;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--alt)}
+.grid label{display:block;font-size:.93em}
+.grid label span{display:flex;justify-content:space-between;gap:8px}
+.grid input[type=range]{width:100%;accent-color:var(--acc)}
+.grid select{font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:#fff;width:100%;min-height:38px}
+.warn{margin:8px 0;padding:8px 12px;border-left:4px solid var(--bad);background:#fdecea;color:#7a1a12;display:none}
+.warn.show{display:block}
+.warn p{margin:.2em 0}
+.bad{color:var(--bad)!important;font-weight:bold}
+.good{color:var(--ok)}
+table.rd td:nth-child(2){white-space:nowrap}
+table.rd td.f{color:var(--mut);font-size:.9em}
+@media(max-width:600px){table{font-size:13px}.tools .btn{flex:1 1 140px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main>
-<p><a href="../">← Design journal</a></p>
-<h1>Plate clamp: spatula-released corner comb</h1>
+<div class="top"><p><a href="../">← Design journal</a></p>
+<h1>Plate clamp: spatula-released corner comb</h1></div>
+<nav class="sec" aria-label="Sections"><a href="#model">Model</a><a href="#drawing">Drawing</a><a href="#simulation">Simulation</a></nav>
+
+<section id="model">
+<h2>Model</h2>
 <p>One slot of the 92 mm hotel, seen from the side (left) and from above (right). A spring-steel comb holds the plate and its lid in the front-left corner while the hotel shakes; the robot spatula opens only the slot it serves. No motor, no sensor, no electrics.</p>
 
 <div class="anim" id="an"><canvas role="img" aria-label="Side and top view of one slot: the spatula tip opens the clamp fingers and places the plate, the fingers push plate and lid into the front-left corner, the slot shakes on a 19 mm orbit, and the spatula tip opens the fingers again to pick the plate"></canvas>
@@ -53,17 +86,17 @@ ul.leg li{margin:3px 0}
 <div class="row" id="steps" role="group" aria-label="Jump to step"></div>
 <div class="ctl"><label for="rpm">Speed <input type="range" id="rpm" min="30" max="150" step="5" value="150" aria-label="Shaking speed in rpm"> <b id="rpmv">150 rpm</b></label><label><input type="checkbox" id="ex" checked> exaggerate gaps (×3)</label></div>
 <div class="acap" id="cp"></div></div>
-<p class="cap">The rear gap and the finger travel are drawn ×3 when "exaggerate gaps" is on. The orbit in the top view is shown at real size (19 mm); its drawn speed follows the speed slider.</p>
+<p class="cap">The rear gap and the finger travel are drawn ×3 when "exaggerate gaps" is on. The orbit in the top view is shown at real size (19 mm); its drawn speed follows the speed slider. All forces use the settings of the Simulation section.</p>
 
-<h2>Loads at the chosen speed</h2>
+<h3>Loads at the chosen speed</h3>
 <div class="read">
 <div><b id="ra">2.34 m/s²</b><span>orbit acceleration a = (2πn/60)² · 0.0095</span></div>
 <div><b id="ri">0.35 N</b><span>plate inertia m · a, m = 0.15 kg</span></div>
-<div><b id="rx">8.9</b><span>safety factor X and Y = (2.7 + 0.44) / inertia</span></div>
-<div><b id="rl">23.9</b><span>safety factor lid = 1.4 / (0.025 · a)</span></div>
+<div><b id="rx">8.5</b><span>safety factor X and Y = (clamp + friction) / inertia</span></div>
+<div><b id="rl">21.7</b><span>safety factor lid = lid clamp / (0.025 · a)</span></div>
 </div>
 
-<h2>Legend</h2>
+<h3>Legend</h3>
 <ul class="leg">
 <li><span class="sw" style="border-color:#c2410c"></span>Plate tine: 8 mm high, 45° pad on the plate's bottom flange. The dotted line is the release arm under the plate.</li>
 <li><span class="sw" style="border-color:#e0a100"></span>Lid tine: 4 mm high, touches the lid skirt corner.</li>
@@ -72,25 +105,348 @@ ul.leg li{margin:3px 0}
 <li><span class="sw" style="border-color:#aab6c2"></span>Spatula: its tip pushes the end face of the release arm and opens both fingers.</li>
 </ul>
 
-<h2>Parts</h2>
+<h3>Parts</h3>
 <table>
 <thead><tr><th>Part</th><th>Material and size</th><th>Count</th></tr></thead>
-<tr><td>Comb</td><td>Laser-cut and formed SS 301 full-hard strip (ASTM A666, yield ≥ 965 MPa) or 17-7PH CH900, thickness 0.5 mm</td><td>1 per hotel, 9 in all</td></tr>
-<tr><td>Fixing screws</td><td>M3 A4, spine to hotel rear wall</td><td>3 per hotel, 27 in all</td></tr>
-<tr><td>Plate tine</td><td>Cantilever L 45 mm, height 8 mm, 45° pad at the rear-right corner, 0.55 N/mm</td><td>1 per slot</td></tr>
-<tr><td>Lid tine</td><td>Same shape, height 4 mm, touches the lid 8–20 mm above the shelf, 0.28 N/mm</td><td>1 per slot</td></tr>
+<tr><td>Comb</td><td>Alleima 11R51 (EN 1.4310) spring strip, Rm 1700, t 0.50; laser-cut, formed, passivated. Rp0.2 1600 MPa, E 185 GPa, fatigue limit ±580 MPa (<a href="https://alleima.com/en/technical-center/material-datasheets/strip-steel/alleima-11r51">datasheet</a>)</td><td>1 per hotel, 9 in all</td></tr>
+<tr><td>Fixing</td><td>Clamp strip 1.5 × 12 × 552 SS316, 3 × ISO 7380-1 M3×8 A4-70 screws with washers and nuts, through the rear wall</td><td>3 sets per hotel, 27 in all</td></tr>
+<tr><td>Plate tine</td><td>Cantilever L 45 mm, height 8 mm, 45° pad at the rear-right corner, 0.51 N/mm</td><td>1 per slot</td></tr>
+<tr><td>Lid tine</td><td>Same shape, height 4 mm, touches the lid 8–20 mm above the shelf, 0.25 N/mm</td><td>1 per slot</td></tr>
 <tr><td>Release arm</td><td>Formed from the plate-tine tip, runs under the plate in the spatula lane; hook to the lid tine with 0.5 mm lost motion</td><td>1 per slot</td></tr>
-<tr><td>Stop tab</td><td>On the shelf; holds the free fingers 1 mm forward of the plate rear (preloaded 4 mm)</td><td>1 per slot</td></tr>
+<tr><td>Stop tab</td><td>On the right shelf rail; holds the free fingers at X +1.0 (4.0 mm preload)</td><td>1 per slot</td></tr>
 </table>
-<p>All stainless, no elastomer (H₂O₂ OK). Fingers do not slide during shaking. Stress with the fingers fully opened is 481 MPa (yield 965 MPa, SF 2.0).</p>
+<p>All stainless, no elastomer (H₂O₂ OK). Fingers do not slide during shaking. Stress with the fingers fully opened is 445 MPa (yield 1600 MPa, SF 3.6; fatigue limit ±580 MPa, SF 1.3). The spatula needs ≈ 5 N (3.3 N plate tine + 1.65 N lid tine) plus ≈ 0.3 N arm friction in the last 2.5 mm of stroke.</p>
 
-<h2>Open questions</h2>
-<div class="q"><b class="k">Q10. V6 spatula:</b> where is the tip at full depth relative to the plate rear, how wide is it, does it place by lowering, and can its drive push ≈ 4 N in the last 2.5 mm? (Check in the V6 CAD.) <em>If no: concept 3 or a small passive tab on the spatula.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/10">Discuss (#10)</a></div>
+<h3>Open questions</h3>
+<div class="q"><b class="k">Q10. V6 spatula:</b> where is the tip at full depth relative to the plate rear, how wide is it, does it place by lowering, and can its drive push ≈ 5 N in the last 2.5 mm? (Check in the V6 CAD.) <em>If no: concept 3 or a small passive tab on the spatula.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/10">Discuss (#10)</a></div>
 <div class="q"><b class="k">Q11. Which plates and lids must the clamp take</b> (6/24/96-well ULA, lidless, low-evaporation lids)? <em>Lid skirts are not standardized; assumed lid skirt within 8–20 mm above the shelf.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/11">Discuss (#11)</a></div>
-<p>Sources: <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">Thermo Cytomat 2 shaking flyer</a> · <a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">ANSI SLAS 3-2004</a></p>
+</section>
+
+<section id="drawing">
+<h2>Drawing</h2>
+<p>Detail drawing of one slot of the comb, rev B: plan, section A–A, the finger tip and lid hook at 5:1, and the flat pattern of the blank. All numbers come from the detail spec; items marked assumed wait for Q10 and Q11.</p>
+<div class="tools"><button type="button" class="btn" id="copysvg">Copy SVG</button><button type="button" class="btn" id="enl" aria-pressed="false">Enlarge sheet</button><span class="msg" id="copymsg" role="status"></span></div>
+<textarea class="svgout" id="svgout" readonly aria-label="SVG source"></textarea>
+<div class="sheetwrap" id="sheetwrap"><svg id="sheet" class="sh" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" role="img" aria-label="Engineering drawing sheet: plan and section A-A of one clamp slot, detail B of the finger tip and lid hook at scale 5 to 1, flat pattern of the comb, title block">
+<defs><style>.sh text{font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;fill:#000}.sh .o{fill:none;stroke:#000;stroke-width:0.5}.sh .t,.sh .d{fill:none;stroke:#000;stroke-width:0.22}.sh .h{fill:none;stroke:#000;stroke-width:0.22;stroke-dasharray:3 1.65}.sh .c{fill:none;stroke:#000;stroke-width:0.22;stroke-dasharray:4.8 1.05 1.2 1.05}.sh .p{fill:none;stroke:#000;stroke-width:0.22;stroke-dasharray:4.8 1.05 1.2 1.05 1.2 1.05}.sh .g{fill:#e9e9e9;stroke:#000;stroke-width:0.22}.sh .dot{fill:#000;stroke:none}.sh .ln{fill:none;stroke:#000;stroke-linejoin:round}.sh .blk{fill:#000;stroke:#000;stroke-width:0.22}.sh .sh{fill:#fff}</style><marker id="sha" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="2.6" markerHeight="1.56" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3 L0,6 z" fill="#000"/></marker><pattern id="shh" patternUnits="userSpaceOnUse" width="1" height="1" patternTransform="rotate(45)"><rect width="1" height="1" fill="#fff"/><line x1="0" y1="0" x2="0" y2="1" stroke="#000" stroke-width="0.22"/></pattern></defs><rect class="o" x="5" y="5" width="410" height="287"/>
+<rect class="g" x="23" y="108" width="130.76" height="10"/>
+<rect class="g" x="23" y="28.4" width="130.76" height="10"/>
+<rect class="t" x="21.8" y="27.2" width="1.2" height="92" fill="url(#shh)"/>
+<rect class="t" x="23" y="118" width="134" height="1.2" fill="url(#shh)"/>
+<rect class="t" x="23" y="27.2" width="134" height="1.2" fill="url(#shh)"/>
+<rect class="t" x="153.76" y="108" width="1.2" height="10" fill="#888"/>
+<rect class="t" x="153.76" y="28.4" width="1.2" height="10" fill="#888"/>
+<rect class="o" x="26" y="32.52" width="127.76" height="85.48"/>
+<rect class="blk" x="23" y="72" width="0.5" height="16"/>
+<rect class="t" x="23.5" y="78" width="1.5" height="12" fill="url(#shh)"/>
+<rect class="t" x="25" y="80.15" width="1.65" height="5.7" fill="#fff"/>
+<rect class="h" x="17" y="81.5" width="8" height="3"/>
+<rect class="t" x="21.3" y="79.5" width="0.5" height="7" fill="#fff"/>
+<rect class="t" x="18.9" y="80.25" width="2.4" height="5.5" fill="#fff"/>
+<line class="c" x1="15.5" y1="83" x2="28" y2="83"/>
+<polyline class="p" points="23.25,78 23.27,76.12 23.33,74.25 23.42,72.38 23.55,70.5 23.72,68.62 23.92,66.75 24.14,64.88 24.4,63 24.68,61.12 24.99,59.25 25.32,57.38 25.67,55.5 26.04,53.62 26.44,51.75 26.84,49.88 27.27,48 27.71,46.12 28.15,44.25 28.61,42.38 29.08,40.5 29.55,38.62 30.03,36.75 30.52,34.88 31,33" fill="none"/>
+<polyline class="p" points="23.25,78 23.26,76.12 23.29,74.25 23.33,72.38 23.4,70.5 23.48,68.62 23.57,66.75 23.68,64.88 23.81,63 23.94,61.12 24.09,59.25 24.25,57.38 24.42,55.5 24.6,53.62 24.79,51.75 24.99,49.88 25.19,48 25.41,46.12 25.62,44.25 25.85,42.38 26.07,40.5 26.3,38.62 26.53,36.75 26.77,34.88 27,33" fill="none"/>
+<polyline class="ln" points="23.25,78 23.26,76.12 23.28,74.25 23.31,72.38 23.36,70.5 23.42,68.62 23.49,66.75 23.57,64.88 23.66,63 23.76,61.12 23.87,59.25 23.98,57.38 24.11,55.5 24.24,53.62 24.38,51.75 24.53,49.88 24.68,48 24.83,46.12 24.99,44.25 25.15,42.38 25.32,40.5 25.49,38.62 25.66,36.75 25.83,34.88 26,33" fill="none" style="stroke-width:0.5"/>
+<polyline class="ln" points="24.59,33.93 27.41,31.11" fill="none" style="stroke-width:0.5"/>
+<polyline class="p" points="25.59,33.93 28.41,31.11" fill="none"/>
+<polyline class="h" points="25.4,33 25.4,58 37.5,58" fill="none"/>
+<line class="p" x1="38.5" y1="55" x2="38.5" y2="61"/>
+<line class="h" x1="37.5" y1="55" x2="37.5" y2="61"/>
+<line class="p" x1="36" y1="55" x2="36" y2="61"/>
+<rect class="h" x="26.65" y="33.8" width="2.95" height="4.4"/>
+<line class="c" x1="36" y1="38.4" x2="36" y2="108"/>
+<line class="c" x1="18.5" y1="73.2" x2="160" y2="73.2"/>
+<line class="o" x1="18.5" y1="66.6" x2="18.5" y2="79.8"/>
+<line class="o" x1="18.5" y1="79.8" x2="22.4" y2="79.8" marker-end="url(#sha)"/>
+<text x="18.5" y="65.7" font-size="3" text-anchor="middle" font-weight="bold">A</text>
+<line class="o" x1="160" y1="66.6" x2="160" y2="79.8"/>
+<line class="o" x1="160" y1="79.8" x2="156.1" y2="79.8" marker-end="url(#sha)"/>
+<text x="160" y="65.7" font-size="3" text-anchor="middle" font-weight="bold">A</text>
+<circle class="c" cx="26" cy="33" r="7"/>
+<text x="17.8" y="26.1" font-size="3" text-anchor="end" font-weight="bold">B</text>
+<line class="d" x1="23.25" y1="33" x2="12.65" y2="33"/>
+<line class="d" x1="23.25" y1="78" x2="12.65" y2="78"/>
+<line class="d" x1="14" y1="33" x2="14" y2="78" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="13.1" y="55.5" font-size="3" text-anchor="middle" transform="rotate(-90 13.1 55.5)">45 free length</text>
+<line class="d" x1="157" y1="28.4" x2="172.75" y2="28.4"/>
+<line class="d" x1="157" y1="118" x2="172.75" y2="118"/>
+<line class="d" x1="171.4" y1="28.4" x2="171.4" y2="118" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="170.5" y="73.2" font-size="3" text-anchor="middle" transform="rotate(-90 170.5 73.2)">89.6 inner width</text>
+<line class="d" x1="154.96" y1="28.4" x2="164.95" y2="28.4"/>
+<line class="d" x1="154.96" y1="32.52" x2="164.95" y2="32.52"/>
+<line class="d" x1="163.6" y1="24.5" x2="163.6" y2="28.4" marker-end="url(#sha)"/>
+<line class="d" x1="163.6" y1="36.42" x2="163.6" y2="32.52" marker-end="url(#sha)"/>
+<text x="163.6" y="20.88" font-size="3" text-anchor="middle">4.1</text>
+<line class="d" x1="23" y1="119.2" x2="23" y2="127.75"/>
+<line class="d" x1="26" y1="118" x2="26" y2="127.75"/>
+<line class="d" x1="19.1" y1="126.4" x2="23" y2="126.4" marker-end="url(#sha)"/>
+<line class="d" x1="29.9" y1="126.4" x2="26" y2="126.4" marker-end="url(#sha)"/>
+<text x="34.4" y="127.45" font-size="3" text-anchor="start">3.0 rear gap</text>
+<line class="d" x1="26" y1="27.2" x2="26" y2="18.65"/>
+<line class="d" x1="27" y1="27.2" x2="27" y2="18.65"/>
+<line class="d" x1="22.1" y1="20" x2="26" y2="20" marker-end="url(#sha)"/>
+<line class="d" x1="30.9" y1="20" x2="27" y2="20" marker-end="url(#sha)"/>
+<text x="32.1" y="21.05" font-size="3" text-anchor="start">+1.0 stop position</text>
+<line class="d" x1="26" y1="55" x2="26" y2="68.35"/>
+<line class="d" x1="38.5" y1="61" x2="38.5" y2="68.35"/>
+<line class="d" x1="26" y1="67" x2="38.5" y2="67" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="40.9" y="68.05" font-size="3" text-anchor="start">push face X = a + 2.5 = 12.5</text>
+<text x="86" y="50" font-size="3" text-anchor="middle">plate 127.76 × 85.48, clamped in the front-left corner</text>
+<text x="86" y="88" font-size="3" text-anchor="middle">spatula lane Y 10–79.6 (centre open, Q10)</text>
+<text x="86" y="114.6" font-size="3" text-anchor="middle">shelf rail Y 0–10</text>
+<text x="86" y="31.5" font-size="3" text-anchor="middle">shelf rail Y 79.6–89.6</text>
+<text x="86" y="77.2" font-size="3" text-anchor="middle">slot centre line Y 44.8</text>
+<text x="38" y="99" font-size="3" text-anchor="start">spatula tip at full depth, a = 10 assumed (Q10)</text>
+<text x="152.5" y="104.8" font-size="3" text-anchor="end">front lip, 1.8 high →</text>
+<text x="26" y="137" font-size="3.4" text-anchor="start" font-weight="bold">VIEW 1 — PLAN of one slot (cut at Z 4), scale 1:1</text>
+<rect class="g" x="41" y="196" width="130.76" height="1.2"/>
+<rect class="g" x="41" y="161.5" width="130.76" height="1.2"/>
+<rect class="g" x="171.76" y="194.2" width="1.2" height="1.8"/>
+<rect class="t" x="39.8" y="159" width="1.2" height="41" fill="url(#shh)"/>
+<rect class="blk" x="41" y="159" width="0.5" height="41"/>
+<rect class="t" x="41.5" y="159" width="1.5" height="41" fill="url(#shh)"/>
+<rect class="o" x="44" y="181.65" width="127.76" height="14.35"/>
+<line class="h" x1="44" y1="193.59" x2="64" y2="193.59"/>
+<line class="h" x1="44" y1="189.9" x2="64" y2="189.9"/>
+<line class="h" x1="44" y1="188.38" x2="64" y2="188.38"/>
+<rect class="t" x="42.6" y="194" width="1.4" height="1.4" fill="url(#shh)"/>
+<polyline class="h" points="44,186 44,179 171.76,179 171.76,186" fill="none"/>
+<line class="p" x1="43.5" y1="181.65" x2="43.5" y2="196"/>
+<rect class="t" x="41.5" y="187.6" width="2.5" height="8" fill="#fff"/>
+<rect class="t" x="41.5" y="181" width="2.5" height="4" fill="#fff"/>
+<polyline class="ln" points="43.75,195.6 43.75,198.5 55.5,198.5 55.5,196" fill="none" style="stroke-width:0.5"/>
+<rect class="c" x="54" y="196" width="65" height="1.5"/>
+<line class="d" x1="39.8" y1="161.5" x2="22.85" y2="161.5"/>
+<line class="d" x1="39.8" y1="196" x2="22.85" y2="196"/>
+<line class="d" x1="24.2" y1="161.5" x2="24.2" y2="196" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="23.3" y="178.75" font-size="3" text-anchor="middle" transform="rotate(-90 23.3 178.75)">34.5 slot pitch</text>
+<line class="d" x1="39.8" y1="187.6" x2="31.85" y2="187.6"/>
+<line class="d" x1="39.8" y1="195.6" x2="31.85" y2="195.6"/>
+<line class="d" x1="33.2" y1="183.7" x2="33.2" y2="187.6" marker-end="url(#sha)"/>
+<line class="d" x1="33.2" y1="199.5" x2="33.2" y2="195.6" marker-end="url(#sha)"/>
+<text x="33.2" y="183.44" font-size="3" text-anchor="middle">8</text>
+<line class="d" x1="39.8" y1="181" x2="31.85" y2="181"/>
+<line class="d" x1="39.8" y1="185" x2="31.85" y2="185"/>
+<line class="d" x1="33.2" y1="177.1" x2="33.2" y2="181" marker-end="url(#sha)"/>
+<line class="d" x1="33.2" y1="188.9" x2="33.2" y2="185" marker-end="url(#sha)"/>
+<text x="33.2" y="176.84" font-size="3" text-anchor="middle">4</text>
+<line class="d" x1="171.76" y1="181.65" x2="181.51" y2="181.65"/>
+<line class="d" x1="171.76" y1="196" x2="181.51" y2="196"/>
+<line class="d" x1="180.16" y1="181.65" x2="180.16" y2="196" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="179.26" y="188.82" font-size="3" text-anchor="middle" transform="rotate(-90 179.26 188.82)">14.35 plate</text>
+<text x="68" y="176.8" font-size="3" text-anchor="start">lid (outline assumed, skirt bottom Z ≈ 10, top ≈ 17; Q11)</text>
+<text x="68" y="188" font-size="3" text-anchor="start">plate, 14.35 high (SLAS 2)</text>
+<text x="68" y="192" font-size="3" text-anchor="start">dashed: flange tops short 2.41 / medium 6.10 / tall 7.62</text>
+<line class="d" x1="43.3" y1="194.7" x2="65" y2="197.2"/>
+<circle class="dot" cx="43.3" cy="194.7" r="0.51"/>
+<text x="65.9" y="198.25" font-size="3" text-anchor="start"></text>
+<text x="68" y="201.6" font-size="3" text-anchor="start">contact band Z 0.6–2.0 hatched (pad touches here)</text>
+<text x="68" y="205.4" font-size="3" text-anchor="start">spatula under the plate, tip at X = a = 10 (thickness: Q10)</text>
+<text x="68" y="209.2" font-size="3" text-anchor="start">release arm at Z −2.5 (push face at X 11.5 clamped, 12.5 free)</text>
+<text x="68" y="173" font-size="3" text-anchor="start">plate tine Z 0.4–8.4 and lid tine Z 11–15 seen beyond the cut</text>
+<text x="170.5" y="186.6" font-size="3" text-anchor="end">front lip 1.8 high</text>
+<text x="68" y="167" font-size="3" text-anchor="start">next shelf Z 34.5, shelf rails beyond the cut (centre open)</text>
+<text x="68" y="213" font-size="3" text-anchor="start">chain line: place pose, plate rear at X −0.5 (0.5 short of the lip)</text>
+<text x="44" y="224" font-size="3.4" text-anchor="start" font-weight="bold">SECTION A–A through the slot centre line, scale 1:1</text>
+<text x="186" y="14" font-size="3.4" text-anchor="start" font-weight="bold">DETAIL B — finger tip, scale 5:1</text>
+<rect class="t" x="196" y="25" width="6" height="95" fill="#fff"/>
+<text x="200.01" y="110" font-size="2.55" text-anchor="start" transform="rotate(-90 200.01 110)">rear wall</text>
+<rect class="t" x="202" y="25" width="2.5" height="95" fill="#ddd"/>
+<polyline class="o" points="217,120 217,57.6 257,57.6" fill="none"/>
+<rect class="t" x="202" y="25" width="55" height="12" fill="url(#shh)"/>
+<polyline class="ln" points="214.54,87 214.64,85.88 214.74,84.75 214.84,83.63 214.94,82.5 215.05,81.38 215.15,80.25 215.25,79.13 215.35,78 215.46,76.88 215.56,75.75 215.66,74.62 215.76,73.5 215.87,72.38 215.97,71.25 216.07,70.13 216.18,69 216.28,67.88 216.38,66.75 216.48,65.62 216.59,64.5 216.69,63.37 216.79,62.25 216.9,61.12 217,60" fill="none" style="stroke-width:2.5"/>
+<polyline class="ln" points="209.93,64.67 224.07,50.53" fill="none" style="stroke-width:2.5"/>
+<polyline class="p" points="218.64,87 218.78,85.88 218.92,84.75 219.06,83.63 219.2,82.5 219.34,81.38 219.48,80.25 219.62,79.13 219.75,78 219.89,76.88 220.03,75.75 220.17,74.62 220.31,73.5 220.45,72.38 220.59,71.25 220.74,70.13 220.88,69 221.02,67.88 221.16,66.75 221.3,65.62 221.44,64.5 221.58,63.37 221.72,62.25 221.86,61.12 222,60" fill="none"/>
+<polyline class="p" points="214.93,64.67 229.07,50.53" fill="none"/>
+<polyline class="p" points="208.38,87 208.43,85.88 208.47,84.75 208.52,83.63 208.57,82.5 208.61,81.38 208.66,80.25 208.71,79.13 208.75,78 208.8,76.88 208.84,75.75 208.89,74.62 208.94,73.5 208.98,72.38 209.03,71.25 209.08,70.13 209.13,69 209.17,67.88 209.22,66.75 209.27,65.62 209.31,64.5 209.36,63.37 209.41,62.25 209.45,61.12 209.5,60" fill="none"/>
+<polyline class="p" points="202.43,64.67 216.57,50.53" fill="none"/>
+<line class="d" x1="204.5" y1="89" x2="204.5" y2="103.5"/>
+<line class="d" x1="209.5" y1="89" x2="209.5" y2="103.5"/>
+<line class="d" x1="217" y1="89" x2="217" y2="103.5"/>
+<line class="d" x1="222" y1="89" x2="222" y2="103.5"/>
+<line class="d" x1="204.5" y1="102" x2="209.5" y2="102" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="207" y="101.1" font-size="2.55" text-anchor="middle">1.0</text>
+<line class="d" x1="209.5" y1="102" x2="217" y2="102" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="213.25" y="101.1" font-size="2.55" text-anchor="middle">1.5</text>
+<line class="d" x1="217" y1="102" x2="222" y2="102" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="219.5" y="101.1" font-size="2.55" text-anchor="middle">1.0</text>
+<text x="227" y="102.9" font-size="2.55" text-anchor="start">1.0 wall (X −2.5) → open</text>
+<text x="227" y="105.9" font-size="2.55" text-anchor="start">1.5 open → plate</text>
+<text x="227" y="108.9" font-size="2.55" text-anchor="start">1.0 plate → stop</text>
+<line class="d" x1="255" y1="37" x2="253.65" y2="37"/>
+<line class="d" x1="255" y1="57.6" x2="253.65" y2="57.6"/>
+<line class="d" x1="255" y1="37" x2="255" y2="57.6" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="254.1" y="47.3" font-size="3" text-anchor="middle" transform="rotate(-90 254.1 47.3)">4.1 right gap</text>
+<line class="d" x1="219.51" y1="72" x2="232" y2="72"/>
+<text x="232.9" y="72.9" font-size="2.55" text-anchor="start">stop +1.0 (phantom)</text>
+<line class="d" x1="215.17" y1="78" x2="232" y2="78"/>
+<text x="232.9" y="78.9" font-size="2.55" text-anchor="start">on plate 0 (solid)</text>
+<line class="d" x1="208.67" y1="84" x2="232" y2="84"/>
+<text x="232.9" y="84.9" font-size="2.55" text-anchor="start">open −1.5 (phantom)</text>
+<text x="219" y="45.5" font-size="2.55" text-anchor="start">45° pad, 4 long,</text>
+<text x="219" y="47.92" font-size="2.55" text-anchor="start">0.5 thick</text>
+<text x="232" y="60.9" font-size="2.55" text-anchor="start">plate corner X 0, Y 85.48</text>
+<text x="282" y="14" font-size="3.4" text-anchor="start" font-weight="bold">DETAIL B — lid hook, scale 5:1</text>
+<line class="o" x1="329.5" y1="102.5" x2="329.5" y2="17.5"/>
+<rect class="t" x="327" y="60.5" width="2.5" height="40" fill="#d8d8d8"/>
+<polyline class="ln" points="328.25,100.5 328.25,115 344.5,115" fill="none" style="stroke-width:2.5"/>
+<rect class="t" x="327" y="27.5" width="2.5" height="20" fill="#d8d8d8"/>
+<polyline class="ln" points="328.25,27.5 323.25,27.5 323.25,82.5" fill="none" style="stroke-width:2.5"/>
+<line class="d" x1="324.5" y1="92.5" x2="327" y2="92.5" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<line class="d" x1="324.5" y1="91" x2="324.5" y2="82.5"/>
+<line class="d" x1="327" y1="91" x2="327" y2="82.5"/>
+<text x="323" y="93.4" font-size="2.55" text-anchor="end">0.5 lost</text>
+<text x="323" y="96.4" font-size="2.55" text-anchor="end">motion</text>
+<text x="331.5" y="75" font-size="2.55" text-anchor="start">plate tine tip</text>
+<text x="331.5" y="77.55" font-size="2.55" text-anchor="start">Z 0.4–8.4</text>
+<text x="331.5" y="37.5" font-size="2.55" text-anchor="start">lid tine tip</text>
+<text x="331.5" y="40.05" font-size="2.55" text-anchor="start">Z 11–15</text>
+<text x="322" y="55" font-size="2.55" text-anchor="end">hook tab</text>
+<text x="322" y="57.55" font-size="2.55" text-anchor="end">(schematic)</text>
+<text x="331.5" y="107.5" font-size="2.55" text-anchor="start">release arm</text>
+<text x="331.5" y="110.05" font-size="2.55" text-anchor="start">down to Z −2.5</text>
+<text x="331.5" y="19.5" font-size="2.55" text-anchor="start">lid skirt face</text>
+<text x="186" y="137" font-size="3.4" text-anchor="start" font-weight="bold">FLAT PATTERN (comb blank), scale 1:1, 3 of 16 slots</text>
+<rect class="t" x="207" y="156" width="16" height="34.5"/>
+<rect class="t" x="223" y="182.1" width="39" height="8"/>
+<rect class="t" x="223" y="175.5" width="39" height="4"/>
+<line class="h" x1="217" y1="156" x2="217" y2="190.5"/>
+<line class="h" x1="258" y1="156" x2="258" y2="190.5"/>
+<circle class="t" cx="212" cy="173.25" r="1.7"/>
+<line class="c" x1="208.8" y1="173.25" x2="215.2" y2="173.25"/>
+<line class="c" x1="212" y1="170.05" x2="212" y2="176.45"/>
+<polyline class="t" points="207,189.15 209,191.85 211,189.15 213,191.85 215,189.15 217,191.85 219,189.15 221,191.85 223,189.15" fill="none"/>
+<text x="225" y="193.56" font-size="2.55" text-anchor="start">slot 1 (top)</text>
+<rect class="t" x="207" y="202.5" width="16" height="34.5"/>
+<rect class="t" x="223" y="211.35" width="39" height="8"/>
+<rect class="t" x="223" y="204.75" width="39" height="4"/>
+<line class="h" x1="217" y1="202.5" x2="217" y2="237"/>
+<line class="h" x1="258" y1="202.5" x2="258" y2="237"/>
+<circle class="t" cx="212" cy="219.75" r="1.7"/>
+<line class="c" x1="208.8" y1="219.75" x2="215.2" y2="219.75"/>
+<line class="c" x1="212" y1="216.55" x2="212" y2="222.95"/>
+<polyline class="t" points="207,201.15 209,203.85 211,201.15 213,203.85 215,201.15 217,203.85 219,201.15 221,203.85 223,201.15" fill="none"/>
+<polyline class="t" points="207,235.65 209,238.35 211,235.65 213,238.35 215,235.65 217,238.35 219,235.65 221,238.35 223,235.65" fill="none"/>
+<text x="225" y="240.06" font-size="2.55" text-anchor="start">slots 8 / 9 (mid-length)</text>
+<rect class="t" x="207" y="249" width="16" height="34.5"/>
+<rect class="t" x="223" y="275.1" width="39" height="8"/>
+<rect class="t" x="223" y="268.5" width="39" height="4"/>
+<line class="h" x1="217" y1="249" x2="217" y2="283.5"/>
+<line class="h" x1="258" y1="249" x2="258" y2="283.5"/>
+<circle class="t" cx="212" cy="266.25" r="1.7"/>
+<line class="c" x1="208.8" y1="266.25" x2="215.2" y2="266.25"/>
+<line class="c" x1="212" y1="263.05" x2="212" y2="269.45"/>
+<polyline class="t" points="207,247.65 209,250.35 211,247.65 213,250.35 215,247.65 217,250.35 219,247.65 221,250.35 223,247.65" fill="none"/>
+<text x="225" y="286.56" font-size="2.55" text-anchor="start">slot 16 (bottom)</text>
+<line class="d" x1="207" y1="156" x2="198.45" y2="156"/>
+<line class="d" x1="207" y1="190.5" x2="198.45" y2="190.5"/>
+<line class="d" x1="199.8" y1="156" x2="199.8" y2="190.5" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="198.9" y="173.25" font-size="3" text-anchor="middle" transform="rotate(-90 198.9 173.25)">34.5 pitch (16×)</text>
+<line class="d" x1="207" y1="156" x2="207" y2="148.05"/>
+<line class="d" x1="223" y1="156" x2="223" y2="148.05"/>
+<line class="d" x1="207" y1="149.4" x2="223" y2="149.4" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="215" y="148.5" font-size="3" text-anchor="middle">16 spine</text>
+<line class="d" x1="217" y1="159" x2="217" y2="141.45"/>
+<line class="d" x1="262" y1="182.1" x2="262" y2="141.45"/>
+<line class="d" x1="217" y1="142.8" x2="262" y2="142.8" marker-start="url(#sha)" marker-end="url(#sha)"/>
+<text x="239.5" y="141.9" font-size="3" text-anchor="middle">45 free length (from Y 40)</text>
+<line class="d" x1="262" y1="182.1" x2="269.95" y2="182.1"/>
+<line class="d" x1="262" y1="190.1" x2="269.95" y2="190.1"/>
+<line class="d" x1="268.6" y1="178.2" x2="268.6" y2="182.1" marker-end="url(#sha)"/>
+<line class="d" x1="268.6" y1="194" x2="268.6" y2="190.1" marker-end="url(#sha)"/>
+<text x="271.6" y="187" font-size="3" text-anchor="start">8</text>
+<line class="d" x1="262" y1="175.5" x2="269.95" y2="175.5"/>
+<line class="d" x1="262" y1="179.5" x2="269.95" y2="179.5"/>
+<line class="d" x1="268.6" y1="171.6" x2="268.6" y2="175.5" marker-end="url(#sha)"/>
+<line class="d" x1="268.6" y1="183.4" x2="268.6" y2="179.5" marker-end="url(#sha)"/>
+<text x="271.6" y="178.4" font-size="3" text-anchor="start">4</text>
+<text x="218.2" y="157.3" font-size="2.55" text-anchor="start">pre-bend 4.0 at tip (Y 40)</text>
+<text x="259.2" y="157.3" font-size="2.55" text-anchor="start">pad bend 45° (Y 81)</text>
+<text x="212" y="179" font-size="2.55" text-anchor="middle">M3 hole, Y 35</text>
+<text x="312" y="150" font-size="2.9" text-anchor="start" font-weight="bold">NOTES</text>
+<text x="312" y="154.6" font-size="2.9" text-anchor="start">1  Material: Alleima 11R51 (EN 1.4310) strip, Rm 1700, t 0.50.</text>
+<text x="312" y="159.2" font-size="2.9" text-anchor="start">2  Laser cut, deburr, form, passivate.</text>
+<text x="312" y="163.8" font-size="2.9" text-anchor="start">3  Pre-bend 4.0 mm forward at the tip (free shape).</text>
+<text x="312" y="168.4" font-size="2.9" text-anchor="start">4  Plate tine Z 0.4–8.4, lid tine Z 11–15, L 45.</text>
+<text x="312" y="173" font-size="2.9" text-anchor="start">5  Hole centres 17.25 / 276 / 534.75 from the top edge</text>
+<text x="312" y="177.6" font-size="2.9" text-anchor="start">   (assumed, to confirm); M3 clearance, Y 35.</text>
+<text x="312" y="182.2" font-size="2.9" text-anchor="start">6  a = 10 assumed (Q10). Lid band Z 8–20 per</text>
+<text x="312" y="186.8" font-size="2.9" text-anchor="start">   labware (Q11). Lid outline assumed.</text>
+<text x="312" y="191.4" font-size="2.9" text-anchor="start">7  X depth (+ to aisle), Y from left wall,</text>
+<text x="312" y="196" font-size="2.9" text-anchor="start">   Z up from shelf top. Dimensions in mm.</text>
+<text x="312" y="200.6" font-size="2.9" text-anchor="start">8  Release arm flat length not yet detailed.</text>
+<text x="312" y="205.2" font-size="2.9" text-anchor="start">9  Not for manufacture.</text>
+<rect class="o" x="285" y="262" width="127" height="27"/>
+<line class="t" x1="285" y1="273.34" x2="412" y2="273.34"/>
+<text x="287" y="270.1" font-size="4.5" text-anchor="start" font-weight="bold">Clamp comb, one slot</text>
+<text x="287" y="277.99" font-size="2.46" text-anchor="start">rev B — 12 Dec 2026 — scale indicated — dimensions mm — not for manufacture</text>
+<text x="287" y="282.34" font-size="2.46" text-anchor="start">Plate-clamp spatula-released corner comb; Alleima 11R51, t 0.50</text>
+</svg></div>
+<p class="cap">Sheet, scales 1:1 and 5:1 as marked, dimensions in mm. On a phone use "Enlarge sheet" and scroll sideways inside the frame.</p>
+
+<h3>Bought parts</h3>
+<table>
+<thead><tr><th>Part</th><th>Maker / standard</th><th class="n">Qty per hotel</th><th class="n">Qty for 9 hotels</th></tr></thead>
+<tr><td>Spring strip 0.50 mm, EN 1.4310, Rm 1700</td><td>Alleima 11R51</td><td class="n">1 comb</td><td class="n">9 combs</td></tr>
+<tr><td>Button-head screw M3×8 A4-70</td><td>ISO 7380-1 (e.g. Bossard, Würth)</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Washer M3 A4</td><td>ISO 7089</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Hex nut M3 A4</td><td>ISO 4032</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Clamp strip 1.5 × 12 × 552 SS316</td><td>custom</td><td class="n">1</td><td class="n">9</td></tr>
+</table>
+<h3>Notes</h3>
+<ol>
+<li>Material: Alleima 11R51 (EN 1.4310) spring strip, Rm 1700, t 0.50. Laser-cut, deburred, formed, passivated.</li>
+<li>Pre-bend 4.0 mm forward at the tip, so the free finger rests at X +1.0 against the stop tab (4.0 mm preload).</li>
+<li>Plate tine Z 0.4–8.4 (b 8), lid tine Z 11–15 (b 4), free length 45 from the clamp-strip edge at Y 40. The lid band can sit anywhere in Z 8–20 per labware.</li>
+<li>Hole positions, finger bend line positions and the flat length of the release arm are not fixed yet; they are shown as assumed.</li>
+<li>Open: <b>Q10</b> spatula tip position a at full depth (10 assumed), lane width and push ≈ 5.3 N in the last 2.5 mm; <b>Q11</b> which plates and lids (lid outline assumed).</li>
+<li>Not for manufacture.</li>
+</ol>
+</section>
+
+<section id="simulation">
+<h2>Simulation</h2>
+<p>The numbers below follow the spec formulas: cantilever k = 3EI/L³ with I = b·t³/12, L = 45, E = 185 GPa; tip force F = k·δ with δ = pre-bend at the stop, pre-bend + 1.0 on the plate and pre-bend + 2.5 fully open; stress σ = 3Etδ/(2L²); orbit acceleration a = (2πn/60)² · 0.0095. Change a slider and every plot and number updates.</p>
+
+<div class="grid" id="ctls">
+<label>Shaking speed <span><b id="v_rpm">150 rpm</b></span><input type="range" id="s_rpm" min="30" max="150" step="5" value="150"></label>
+<label>Plate mass <span><b id="v_m">0.15 kg</b></span><input type="range" id="s_m" min="0.05" max="0.30" step="0.01" value="0.15"></label>
+<label>Shelf friction μ <span><b id="v_mu">0.30</b></span><input type="range" id="s_mu" min="0.1" max="0.5" step="0.05" value="0.3"></label>
+<label>Finger preload (pre-bend) <span><b id="v_pre">4.0 mm</b></span><input type="range" id="s_pre" min="2" max="6" step="0.5" value="4"></label>
+<label>Spatula tip position a <span><b id="v_a">10 mm</b></span><input type="range" id="s_a" min="5" max="20" step="0.5" value="10"></label>
+<label>Strip thickness <span><b id="v_t">0.50 mm</b></span><select id="s_t"><option value="0.3">0.3 mm</option><option value="0.4">0.4 mm</option><option value="0.5" selected>0.5 mm</option></select></label>
+</div>
+<div class="warn" id="warn" role="alert"></div>
+
+<h3>Spatula force against stroke</h3>
+<div class="plot"><canvas id="p1" role="img" aria-label="Plot of the force the spatula must push against the stroke s for place and pick"></canvas></div>
+<p class="cap">Force the spatula supplies while the arm is pushed back, s = 0 at full depth. With no plate the arm is met at s = 2.5 (place); with a clamped plate at s = 1.5 (pick). Arm friction 0.3 N included; the s axis is expanded below 6 mm. The marker follows the cycle below.</p>
+
+<h3>Finger tip and plate rear over the cycle</h3>
+<div class="plot"><canvas id="p2" role="img" aria-label="Plot of finger tip X and plate rear X against time over place, clamp, shake, pick and return"></canvas>
+<div class="ctl"><button type="button" id="cpp">Pause</button><input type="range" id="ctm" min="0" max="24" step="0.02" value="0" aria-label="Cycle time"><b id="ctv">0.0 s</b></div></div>
+<p class="cap">Place: finger tip X = s − 1.5 while the arm touches the spatula, the carried plate rear at s − 0.5 (1.0 mm clear). The plate lowers at s = 0, the fingers follow the tip, touch the plate at s = 1.0 and push it to X = 0 at s = 1.5. Pick: from s = 1.5 the tip goes to −1.5, the plate lifts (it leaves the plot upward as it is carried out), the fingers return to +1.0. Time is illustrative.</p>
+
+<h3>Clamp margin against shaking speed</h3>
+<div class="plot"><canvas id="p3" role="img" aria-label="Plot of inertia force and holding force against rpm for plate and lid on a log axis"></canvas></div>
+<div class="read" id="sfread">
+<div><b id="o_sfp">–</b><span>plate safety factor X and Y at this speed</span></div>
+<div><b id="o_sfl">–</b><span>lid safety factor at this speed</span></div>
+<div><b id="o_slip">–</b><span>speed at which plate inertia equals clamp + friction</span></div>
+</div>
+
+<h3>Shake mini-simulation</h3>
+<div class="plot"><canvas id="p4" role="img" aria-label="Top view of the plate in its nest under the circular orbit, with the inertia force against the hold limit"></canvas>
+<div class="ctl"><button type="button" id="spp">Pause</button><button type="button" id="srs">Reset</button><b>Slip now <span id="o_slipnow">0.00</span> mm</b><b>max <span id="o_slipmax">0.00</span> mm</b></div></div>
+<p class="cap">Left: the plate in its nest (slip drawn ×20). Right: the inertia force m·a on the plate turns once per orbit; the green area is what the datums, finger and friction can hold. The plate slips only where the circle leaves the green area, and the finger spring pushes it back.</p>
+
+<h3>All numbers</h3>
+<table class="rd" id="rd"><thead><tr><th>Quantity</th><th>Value</th><th>Formula</th></tr></thead><tbody></tbody></table>
+<p>Sources: <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">Thermo Cytomat 2 shaking flyer</a> · <a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">ANSI SLAS 3-2004</a> · <a href="https://alleima.com/en/technical-center/material-datasheets/strip-steel/alleima-11r51">Alleima 11R51 datasheet</a></p>
+</section>
 </main>
 <script>
-(()=>{
+{
 const TAU=Math.PI*2;const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));const ease=u=>{u=cl(u);return u*u*(3-2*u)};const seg=(t,a,b)=>ease((t-a)/(b-a));
 const F='Calibri,"Segoe UI",Helvetica,Arial,sans-serif';
 const C={ink:'#1f2d3d',mut:'#5b6b7b',hot:'#cfe0f3',hotS:'#1f5fa8',park:'#fff1b8',parkS:'#e0a100',crank:'#c2410c',rob:'#5b6b7b',plate:'#8fb8e3',belt:'#e0a100',wall:'#8a98a8'};
@@ -104,7 +460,7 @@ function cap(t,L){for(const [e,s] of L)if(t<e)return s;return L[L.length-1][1]}
 function clampDraw(x,t,o){
  o=o||{};
  const ex=o.ex||3,k=1.55,vs=o.spd||1.5,G='#2e7d32',RED=C.crank,YEL=C.parkS,LIFT=9;
- const corner=.5*ex*k,stop=1*ex*k,clear=1.5*ex*k,gap=3*ex*k,gapY=2*ex*k,armLen=10+clear,tipOut=300,tipFull=10,tipPick=tipFull+corner;
+ const corner=.5*ex*k,stop=1.5*ex*k,clear=1.0*ex*k,gap=2.5*ex*k,gapY=2*ex*k,armLen=10+clear,tipOut=300,tipFull=10,tipPick=tipFull;
  const PL=127.8*k,PW=85.5*k,HW=92*k;
  const bx=(a,b,c,d,f,s,da)=>rect(x,(a+c)/2,(b+d)/2,c-a,d-b,0,f,s,da);
  const arrow=(a,b,c,d,col)=>{line(x,[[a,b],[c,d]],col,2.5);const h=Math.atan2(d-b,c-a);x.fillStyle=col;x.beginPath();x.moveTo(c,d);x.lineTo(c-8*Math.cos(h-.45),d-8*Math.sin(h-.45));x.lineTo(c-8*Math.cos(h+.45),d-8*Math.sin(h+.45));x.fill()};
@@ -117,7 +473,7 @@ function clampDraw(x,t,o){
  else if(t<15.5){tip=tipPick;lift=LIFT*seg(t,14.5,15.5);carry=true}
  else{tip=tipPick+(tipOut-tipPick)*seg(t,15.5,16.8);lift=LIFT;carry=true}
  const padFree=Math.min(stop,tip-armLen);
- const rear=carry?tip-10:(t<13?cl(padFree,0,corner):corner);
+ const rear=carry?(t<14?tip-10:corner+(tip-tipFull)):(t<13?cl(padFree,0,corner):corner);
  const pd=carry?padFree:Math.min(padFree,corner);
  const pr=t<6?0:t<14.5?cl(rear/corner,0,1):1;
  const contact=!carry&&pd>=rear-0.01&&t>6.5;
@@ -150,8 +506,8 @@ function clampDraw(x,t,o){
  /* fixed side labels */
  txt(x,'rear wall',WX-7,YS-120,{z:11,c:C.mut});txt(x,'front lip',LX+3,YS+24,{z:11,c:C.mut,al:'center'});
  txt(x,'to aisle ▸',314,YS-110,{z:11,c:C.mut,al:'right'});
- line(x,[[WX,YS+34],[X0,YS+34]],C.ink,1.5);line(x,[[WX,YS+30],[WX,YS+38]],C.ink,1.5);line(x,[[X0,YS+30],[X0,YS+38]],C.ink,1.5);
- txt(x,'rear gap'+(ex>1?' ×'+ex:''),WX-4,YS+48,{z:11,c:C.mut});
+ line(x,[[WX,YS+34],[X0+corner,YS+34]],C.ink,1.5);line(x,[[WX,YS+30],[WX,YS+38]],C.ink,1.5);line(x,[[X0+corner,YS+30],[X0+corner,YS+38]],C.ink,1.5);
+ txt(x,'rear gap 3.0'+(ex>1?' ×'+ex:''),WX-4,YS+48,{z:11,c:C.mut});
  const lg=(y,col,s,dash)=>{line(x,[[12,y],[34,y]],col,3,dash);txt(x,s,40,y,{z:11,c:C.ink})};
  lg(290,RED,'plate tine, 8 mm high, 45° pad');lg(306,YEL,'lid tine, 4 mm high');lg(322,RED,'release arm: the spatula tip pushes it',[3,2]);lg(338,'#4a5a6a','spine on the rear wall, stop tab');
  /* ---- top view ---- */
@@ -174,7 +530,7 @@ function clampDraw(x,t,o){
  line(x,[[TX0+pd,yp],[TX0+pd+armLen,yp]],RED,2.5,[3,2]);
  bx(TX0+stop+armLen,yp-4,TX0+stop+armLen+4,yp+4,'#4a5a6a');
  if(contact){const px=TX0+pd;arrow(px+4,yp+3,px+34,yp+33,G);arrow(px+4,yp+3,px+34,yp+3,G);arrow(px+4,yp+3,px+4,yp+33,G);
-  txt(x,'X 2.7 N',px+38,yp+3,{z:11,c:G,b:1});txt(x,'Y 2.7 N',px+8,yp+44,{z:11,c:G,b:1})}
+  txt(x,'X '+K.fOnP.toFixed(1)+' N',px+38,yp+3,{z:11,c:G,b:1});txt(x,'Y '+K.fOnP.toFixed(1)+' N',px+8,yp+44,{z:11,c:G,b:1})}
  x.restore();
  /* fixed top labels */
  txt(x,'left wall (datum)',TX0+8,YB+30,{z:11,c:C.mut});txt(x,'front lip (datum)',LT+7,YT-14,{z:11,c:C.mut,al:'right'});
@@ -182,33 +538,206 @@ function clampDraw(x,t,o){
  txt(x,'rear gap'+(ex>1?' ×'+ex:''),TW+8,YB+46,{z:11,c:C.mut});
  const oc=[596,56];dot(x,oc[0],oc[1],r,null,'#b4bfca');dot(x,oc[0]+ox,oc[1]+oy,3.5,C.crank);txt(x,'19 mm orbit',oc[0],oc[1]+r+12,{z:11,c:C.mut,al:'center'});
  arrow(334,322,360,322,G);txt(x,'clamp force on plate: into the front-left corner',366,322,{z:11,c:C.ink});
- return cap(t,[[4,'Place: spatula tip opens the fingers before the plate arrives'],[6,'Plate lowered into the pocket'],[9.5,'Spatula withdraws: fingers push plate and lid into the corner'],[13,'Shaking: 19 mm orbit, plate held, SF ≈ 9 at 150 rpm'],[16.8,'Pick: tip opens the fingers, plate lifts over the lip'],[18,'Spatula out, fingers back on their stop']]);
+ return cap(t,[[4,'Place: spatula tip opens the fingers before the plate arrives'],[6,'Plate lowered into the pocket'],[9.5,'Spatula withdraws: fingers push plate and lid into the corner'],[13,'Shaking: 19 mm orbit, plate held, SF ≈ '+K.sfP.toFixed(0)+' at '+S.rpm+' rpm'],[16.8,'Pick: tip opens the fingers, plate lifts over the lip'],[18,'Spatula out, fingers back on their stop']]);
 }
 
+
+/* ---------- spec model (rev B) ---------- */
+const E=185000,LEN=45,YLD=1600,FAT=580,ORB=0.0095,GR=9.81,LIDM=0.025,ARMF=0.3;
+const S={rpm:150,m:0.15,mu:0.3,pre:4,a:10,t:0.5};
+function calc(){
+ const t=S.t,kp=3*E*(8*t*t*t/12)/Math.pow(LEN,3),kl=3*E*(4*t*t*t/12)/Math.pow(LEN,3);
+ const dS=S.pre,dO=S.pre+1,dX=S.pre+2.5;
+ const w=TAU*S.rpm/60,acc=w*w*ORB,inP=S.m*acc,inL=LIDM*acc,fr=S.mu*S.m*GR;
+ const fOnP=kp*dO,holdP=fOnP+fr,fOnL=kl*dO,sig=3*E*t*dX/(2*LEN*LEN);
+ return {kp,kl,dS,dO,dX,w,acc,inP,inL,fr,fOnP,fOnL,fStopP:kp*dS,fStopL:kl*dS,fOpenP:kp*dX,fOpenL:kl*dX,holdP,holdL:fOnL,sfP:holdP/inP,sfL:fOnL/inL,sig,sfY:YLD/sig,sfF:FAT/sig,push:(kp+kl)*dX+ARMF,face:S.a+2.5,
+  rpmSlip:60/TAU*Math.sqrt(holdP/(S.m*ORB))}
+}
+let K=calc();
+
 const W=640,H=380,DUR=18,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),x=cv.getContext('2d');
+const $=id=>document.getElementById(id),cv=document.querySelector('#an canvas'),x=cv.getContext('2d');
 const pp=$('pp'),tm=$('tm'),rpm=$('rpm'),ex=$('ex'),cp=$('cp');
 let play=!reduce,vis=true,t=reduce?9:0,last=0;
 const steps=[['1 Place',0],['2 Lower',4],['3 Clamp',6],['4 Shake',9.5],['5 Pick',13],['6 Out',16.8]];
 const sb=$('steps');
 steps.forEach(([n,s])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{t=s;play=false;pp.textContent='Play';frame()});sb.appendChild(b)});
-function readout(){const n=+rpm.value,a=Math.pow(2*Math.PI*n/60,2)*0.0095,i=0.15*a;
- $('rpmv').textContent=n+' rpm';$('ra').textContent=a.toFixed(2)+' m/s²';$('ri').textContent=i.toFixed(2)+' N';
- $('rx').textContent=((2.7+0.44)/i).toFixed(1);$('rl').textContent=(1.4/(0.025*a)).toFixed(1)}
+function readout(){
+ $('rpmv').textContent=S.rpm+' rpm';$('ra').textContent=K.acc.toFixed(2)+' m/s²';$('ri').textContent=K.inP.toFixed(2)+' N';
+ $('rx').textContent=K.sfP.toFixed(1);$('rl').textContent=K.sfL.toFixed(1)}
 function frame(){const k=cv.width/W;x.setTransform(k,0,0,k,0,0);x.fillStyle='#f4f7fa';x.fillRect(0,0,W,H);
- const tt=((t%DUR)+DUR)%DUR;const m=clampDraw(x,tt,{ex:ex.checked?3:1,spd:1.5*(+rpm.value)/150});
+ const tt=((t%DUR)+DUR)%DUR;const m=clampDraw(x,tt,{ex:ex.checked?3:1,spd:1.5*S.rpm/150});
  if(cp.textContent!==m)cp.textContent=m;tm.value=tt;
  const ph=tt<4?0:tt<6?1:tt<9.5?2:tt<13?3:tt<16.8?4:5;[...sb.children].forEach((b,i)=>b.classList.toggle('on',i===ph))}
 function size(){const d=devicePixelRatio||1,w=cv.clientWidth||W;cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);cv.style.height=(w*H/W)+'px';frame()}
-function loop(ts){if(play&&vis){if(last)t+=Math.min(0.05,(ts-last)/1000);frame()}last=ts;requestAnimationFrame(loop)}
 pp.textContent=play?'Pause':'Play';
 pp.addEventListener('click',()=>{play=!play;pp.textContent=play?'Pause':'Play'});
 tm.addEventListener('input',()=>{t=+tm.value;play=false;pp.textContent='Play';frame()});
-rpm.addEventListener('input',()=>{readout();frame()});ex.addEventListener('change',frame);
+ex.addEventListener('change',frame);
 new ResizeObserver(size).observe(cv);
-new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(cv);
-readout();requestAnimationFrame(loop);
-})();
+
+/* ---------- plots ---------- */
+const PCOL={ink:'#1f2d3d',mut:'#5b6b7b',grid:'#e3e9ef',blue:'#1f5fa8',org:'#c2410c',grn:'#2e7d32',red:'#b42318',yel:'#e0a100'};
+function fitc(c,ratioWide,ratioNarrow){const d=devicePixelRatio||1,w=c.clientWidth||320,h=Math.round(w*(w<520?ratioNarrow:ratioWide));c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='12px '+F;return [g,w,h]}
+function T(g,s,X,Y,o={}){g.fillStyle=o.c||PCOL.ink;g.font=(o.b?'bold ':'')+(o.z||12)+'px '+F;g.textAlign=o.al||'left';g.textBaseline=o.bl||'middle';if(o.rot){g.save();g.translate(X,Y);g.rotate(o.rot);g.fillText(s,0,0);g.restore()}else g.fillText(s,X,Y)}
+function L(g,pts,col,lw,dash){g.save();g.strokeStyle=col;g.lineWidth=lw||1.5;g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore()}
+
+/* cycle: spatula stroke s(t), finger tip (pad) X, plate rear X */
+const TC=24;
+const sAt=t=>t<4?30*(1-ease(t/4)):t<5?0:t<9?30*ease((t-5)/4):t<13?30:t<17?30*(1-ease((t-13)/4)):t<18?0:t<22?30*ease((t-18)/4):30;
+const CYC=(()=>{const a=[];let rear=-0.5;for(let i=0;i<=TC/0.02;i++){const t=i*0.02,s=sAt(t),d=s<=2.5?s-1.5:1.0;let pad;
+ if(t<5){rear=s-0.5;pad=d}else if(t<17){rear=Math.max(rear,Math.min(d,0));pad=Math.min(d,rear)}else{rear=s;pad=d}
+ a.push([t,s,pad,rear])}return a})();
+let tc=0,cplay=!reduce;const cpp=$('cpp'),ctm=$('ctm'),ctv=$('ctv');
+const cyc=()=>CYC[Math.min(CYC.length-1,Math.round(tc/0.02))];
+
+function forceAt(s,mode){const s0=mode==='place'?2.5:1.5;return s>=s0?0:(K.kp+K.kl)*(S.pre+2.5-s)+ARMF}
+function plot1(){const c=$('p1'),[g,w,h]=fitc(c,0.5,0.8);const l=48,r=w-14,tp=18,b=h-38,pw=r-l;
+ const fx=s=>s<=6?l+s/6*0.55*pw:l+0.55*pw+(s-6)/24*0.45*pw;
+ const fmax=Math.max(6,Math.ceil((forceAt(0,'pick')*1.2)));const fy=f=>b-f/fmax*(b-tp);
+ g.fillStyle='#eaf5ea';g.fillRect(fx(2.5),tp,r-fx(2.5),b-tp);
+ for(let f=0;f<=fmax;f+=1){L(g,[[l,fy(f)],[r,fy(f)]],PCOL.grid,1);T(g,f,l-6,fy(f),{al:'right',c:PCOL.mut})}
+ [0,1,2,3,4,5,6,10,20,30].forEach(s=>{L(g,[[fx(s),b],[fx(s),b+4]],PCOL.mut,1);T(g,s,fx(s),b+14,{al:'center',c:PCOL.mut})});
+ L(g,[[l,tp],[l,b],[r,b]],PCOL.ink,1.5);
+ T(g,'spatula stroke s (mm), 0 = full depth; axis expanded below 6',(l+r)/2,h-8,{al:'center',c:PCOL.mut});T(g,'force N',l-34,tp-2,{al:'left',c:PCOL.mut});
+ T(g,'zero-force zone: spatula free of the arm',(fx(2.5)+r)/2,tp+12,{al:'center',c:PCOL.grn});
+ const curve=(mode,col,dash,lw)=>{const s0=mode==='place'?2.5:1.5,p=[[fx(s0),fy(0)],[fx(s0),fy(forceAt(s0-1e-6,mode))]];for(let s=s0;s>=0;s-=0.05)p.push([fx(s),fy(forceAt(s,mode))]);p.push([fx(0),fy(forceAt(0,mode))]);L(g,p,col,lw,dash)};
+ curve('place',PCOL.blue,null,2.5);curve('pick',PCOL.org,[6,4],2.5);
+ L(g,[[l,fy(0)],[fx(2.5),fy(0)]],PCOL.ink,1);
+ const fp=forceAt(2.5-1e-6,'place'),fk=forceAt(1.5-1e-6,'pick'),f0=forceAt(0,'pick');
+ const above=fy(fk)>tp+40;
+ T(g,'PLACE contact s 2.5: '+fp.toFixed(1)+' N',fx(2.5)+6,fy(fp)-9,{c:PCOL.blue,b:1,z:11});
+ T(g,'PICK contact s 1.5: '+fk.toFixed(1)+' N',fx(1.5)+10,fy(fk)+(fy(fk)<fy(fp)+14?12:-1),{c:PCOL.org,b:1,z:11,al:'left',bl:'middle'});
+ T(g,'full open: '+f0.toFixed(2)+' N',l+6,fy(f0)-10,{c:PCOL.ink,b:1,z:11});
+ T(g,'── place   - - pick',r-4,b-10,{al:'right',c:PCOL.mut,z:11});
+ const cs=cyc()[1];L(g,[[fx(cs),tp],[fx(cs),b]],PCOL.red,1.2,[3,3]);const cf=cs<2.5?forceAt(cs,tc<12?'place':'pick'):0;g.fillStyle=PCOL.red;g.beginPath();g.arc(fx(cs),fy(cf),4,0,TAU);g.fill()}
+function plot2(){const c=$('p2'),[g,w,h]=fitc(c,0.5,0.85);const l=48,r=w-70,tp=24,b=h-30,pw=r-l;
+ const y0=-3,y1=4,fx=t=>l+t/TC*pw,fy=v=>b-(v-y0)/(y1-y0)*(b-tp);
+ g.fillStyle='#fff7da';g.fillRect(fx(9),tp,fx(13)-fx(9),b-tp);
+ [['PLACE',0,9],['SHAKE',9,13],['PICK',13,22],['',22,24]].forEach(([n,a,e])=>T(g,n,(fx(a)+fx(e))/2,tp-10,{al:'center',c:PCOL.mut,b:1,z:11}));
+ [[1.0,'stop +1.0'],[0,'lip / clamped 0'],[-0.5,'place pose −0.5'],[-1.5,'open −1.5']].forEach(([v,n])=>{L(g,[[l,fy(v)],[r,fy(v)]],PCOL.grid,1);T(g,n,r+4,fy(v)+(v===0?-6:v===-0.5?6:0),{c:PCOL.mut,z:10.5})});
+ for(let v=-3;v<=4;v++)T(g,v,l-6,fy(v),{al:'right',c:PCOL.mut,z:11});
+ for(let t=0;t<=TC;t+=4){T(g,t,fx(t),b+12,{al:'center',c:PCOL.mut});L(g,[[fx(t),b],[fx(t),b+4]],PCOL.mut,1)}
+ T(g,'time (s, illustrative)',(l+r)/2,h-6,{al:'center',c:PCOL.mut});T(g,'X mm',l-36,tp-8,{c:PCOL.mut,z:11});
+ g.save();g.beginPath();g.rect(l,tp,pw,b-tp);g.clip();
+ const ser=(i,col,lw,dash)=>L(g,CYC.filter((_,j)=>j%2===0).map(p=>[fx(p[0]),fy(p[i])]),col,lw,dash);
+ ser(3,PCOL.blue,2.5);ser(2,PCOL.org,2.5,[7,4]);
+ const q=cyc();g.fillStyle=PCOL.org;g.beginPath();g.arc(fx(q[0]),fy(q[2]),4,0,TAU);g.fill();g.fillStyle=PCOL.blue;g.beginPath();g.arc(fx(q[0]),fy(Math.max(-3,Math.min(4,q[3]))),4,0,TAU);g.fill();
+ L(g,[[fx(q[0]),tp],[fx(q[0]),b]],PCOL.red,1.2,[3,3]);g.restore();
+ L(g,[[l,tp],[l,b],[r,b]],PCOL.ink,1.5);
+ T(g,'— plate rear X',l+8,tp+9,{c:PCOL.blue,b:1,z:11});T(g,'- - finger tip (pad) X',l+8+100,tp+9,{c:PCOL.org,b:1,z:11});
+ ctv.textContent=tc.toFixed(1)+' s  (s = '+q[1].toFixed(1)+' mm)'}
+function plot3(){const c=$('p3'),[g,w,h]=fitc(c,0.5,0.85);const l=52,r=w-16,tp=16,b=h-34,pw=r-l;
+ const fx=n=>l+(n-30)/120*pw,lo=0.001,hi=10,fy=v=>b-(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(b-tp);
+ [0.001,0.01,0.1,1,10].forEach(v=>{L(g,[[l,fy(v)],[r,fy(v)]],PCOL.grid,1);T(g,v+' N',l-6,fy(v),{al:'right',c:PCOL.mut,z:11})});
+ [30,60,90,120,150].forEach(n=>{T(g,n,fx(n),b+12,{al:'center',c:PCOL.mut});L(g,[[fx(n),b],[fx(n),b+4]],PCOL.mut,1)});
+ T(g,'shaking speed (rpm)',(l+r)/2,h-6,{al:'center',c:PCOL.mut});
+ const inertia=(n,m)=>m*Math.pow(TAU*n/60,2)*ORB;
+ const curve=(fn,col,dash)=>{const p=[];for(let n=30;n<=150;n+=2)p.push([fx(n),fy(Math.max(lo,Math.min(hi,fn(n))))]);L(g,p,col,2.5,dash)};
+ curve(n=>inertia(n,S.m),PCOL.org);curve(()=>K.holdP,PCOL.blue);curve(n=>inertia(n,LIDM),PCOL.org,[6,4]);curve(()=>K.fOnL,PCOL.blue,[6,4]);
+ L(g,[[l,tp],[l,b],[r,b]],PCOL.ink,1.5);
+ T(g,'plate hold = clamp + friction '+K.holdP.toFixed(2)+' N',l+8,fy(K.holdP)-9,{c:PCOL.blue,b:1,z:11});
+ T(g,'lid hold = lid clamp '+K.fOnL.toFixed(2)+' N',l+8,fy(K.fOnL)-9,{c:PCOL.blue,z:11});
+ T(g,'plate inertia m·a',fx(60),fy(inertia(60,S.m))+16,{c:PCOL.org,b:1,z:11});
+ T(g,'lid inertia (dashed)',fx(60),fy(inertia(60,LIDM))+16,{c:PCOL.org,z:11});
+ const n=S.rpm;L(g,[[fx(n),tp],[fx(n),b]],PCOL.red,1.2,[3,3]);
+ [[K.inP,PCOL.org],[K.holdP,PCOL.blue],[K.inL,PCOL.org],[K.fOnL,PCOL.blue]].forEach(([v,col])=>{g.fillStyle=col;g.beginPath();g.arc(fx(n),fy(Math.max(lo,Math.min(hi,v))),4,0,TAU);g.fill()});
+ T(g,'SF plate '+K.sfP.toFixed(1)+'   SF lid '+K.sfL.toFixed(1),r-4,tp+10,{al:'right',b:1,c:K.sfP<1?PCOL.red:PCOL.ink});
+ if(K.rpmSlip<=150){T(g,'plate slips above '+K.rpmSlip.toFixed(0)+' rpm',fx(Math.min(K.rpmSlip,150))-4,b-12,{al:'right',c:PCOL.red,b:1})}}
+
+/* ---------- shake mini-sim ---------- */
+const sim={th:0,qx:0,vx:0,qy:0,vy:0,max:0};let splay=!reduce;const spp=$('spp');
+function axis(q,v,D,dt){const Fs=K.fOnP+K.kp*q,Ff=K.fr;let net=D-Fs,v0=v;
+ if(Math.abs(v)<1e-9){if(Math.abs(net)<=Ff)return [q,0];net-=Math.sign(net)*Ff}else net-=Math.sign(v)*Ff;
+ v+=net/S.m*1000*dt;q+=v*dt;if(v0*v<0&&Math.abs(D-(K.fOnP+K.kp*q))<=Ff)v=0;
+ if(q<=0){q=0;v=0}if(q>2.5){q=2.5;v=0}return [q,v]}
+function simStep(dt){sim.th+=K.w*dt;const A=S.m*K.acc,Dx=-A*Math.cos(sim.th),Dy=A*Math.sin(sim.th);
+ [sim.qx,sim.vx]=axis(sim.qx,sim.vx,Dx,dt);[sim.qy,sim.vy]=axis(sim.qy,sim.vy,Dy,dt);
+ const sl=Math.hypot(sim.qx,sim.qy);if(sl>sim.max)sim.max=sl}
+function plot4(){const c=$('p4'),d=devicePixelRatio||1,w=c.clientWidth||320,wide=w>=600,h=Math.round(wide?w*0.36:w*0.95);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,w,h);
+ const pw=wide?w*0.55:w,ph=wide?h:h*0.5,sc=Math.min((pw-30)/140,(ph-34)/100),X0=18,YB=ph-14;
+ const px=X=>X0+(X+3)*sc,py=Y=>YB-Y*sc;
+ g.fillStyle='#eef4fb';g.fillRect(px(-3),py(89.6),137*sc,89.6*sc);
+ g.fillStyle='#8a98a8';g.fillRect(px(-3)-4,py(89.6)-4,4,89.6*sc+8);g.fillRect(px(-3),py(0),137*sc,4);g.fillRect(px(-3),py(89.6)-4,137*sc,4);g.fillRect(px(127.76),py(89.6),4,89.6*sc);
+ const EX=20,ox=-sim.qx*EX,oy=sim.qy*EX;
+ g.fillStyle='rgba(143,184,227,.8)';g.fillRect(px(0)+ox*sc/1,py(85.48)-oy*sc/1,127.76*sc,85.48*sc);g.strokeStyle=PCOL.blue;g.lineWidth=1.5;g.strokeRect(px(0)+ox*sc,py(85.48)-oy*sc,127.76*sc,85.48*sc);
+ g.setLineDash([4,3]);g.strokeStyle=PCOL.grn;g.strokeRect(px(0),py(85.48),127.76*sc,85.48*sc);g.setLineDash([]);
+ T(g,'plate in nest (dashed = datum position)',px(60),py(42),{al:'center',z:11});
+ T(g,'slip ×20 drawn',px(60),py(34),{al:'center',z:11,c:PCOL.mut});
+ T(g,'lip',px(127.76)-2,py(89.6)-8,{al:'right',z:11,c:PCOL.mut});T(g,'left wall',px(2),py(0)+9,{z:11,c:PCOL.mut});
+ g.fillStyle=PCOL.org;g.fillRect(px(-2.5),py(85),3,45*sc);
+ const cx=wide?pw+(w-pw)/2:w/2,cy=wide?h/2:ph+(h-ph)/2,R=Math.min(wide?(w-pw)/2-20:w/2-20,(wide?h:h-ph)/2-40);
+ const hold=K.holdP,A=S.m*K.acc,fs=R/Math.max(1.25*hold,1.25*A,0.2);
+ g.fillStyle='rgba(46,125,50,.15)';g.fillRect(cx-hold*fs,cy-hold*fs,hold*fs+R+20,hold*fs+R+20-0+hold*fs*0);
+ g.save();g.beginPath();g.rect(cx-R-16,cy-R-12,2*R+32,2*R+24);g.clip();g.fillStyle='#fff';g.fillRect(cx-R-16,cy-R-12,2*R+32,2*R+24);
+ g.fillStyle='rgba(46,125,50,.18)';g.fillRect(cx-hold*fs,cy-hold*fs,R+16+hold*fs,R+12+hold*fs);
+ g.strokeStyle=PCOL.grn;g.lineWidth=1.5;g.strokeRect(cx-hold*fs,cy-hold*fs,R+16+hold*fs,R+12+hold*fs);
+ L(g,[[cx-R-16,cy],[cx+R+16,cy]],PCOL.grid,1);L(g,[[cx,cy-R-12],[cx,cy+R+12]],PCOL.grid,1);
+ g.strokeStyle=PCOL.mut;g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,A*fs,0,TAU);g.stroke();
+ const fx=A*Math.cos(sim.th),fy=A*Math.sin(sim.th),out=(fx<-hold)||(fy>hold);
+ L(g,[[cx,cy],[cx+fx*fs,cy-fy*fs]],out?PCOL.red:PCOL.org,2.5);g.fillStyle=out?PCOL.red:PCOL.org;g.beginPath();g.arc(cx+fx*fs,cy-fy*fs,4.5,0,TAU);g.fill();g.restore();
+ T(g,'inertia force on the plate, m·a = '+A.toFixed(2)+' N',cx,cy-R-22,{al:'center',z:11,b:1});
+ T(g,'green = held, hold '+hold.toFixed(2)+' N',cx,cy+R+22,{al:'center',z:10.5,c:PCOL.grn});
+ $('o_slipnow').textContent=Math.hypot(sim.qx,sim.qy).toFixed(2);$('o_slipmax').textContent=sim.max.toFixed(2)}
+
+/* ---------- readout table, warnings ---------- */
+const ROWS=[
+ ['Plate tine stiffness k',()=>K.kp.toFixed(2)+' N/mm','3EI/L³, b 8, L 45, E 185 GPa'],
+ ['Lid tine stiffness k',()=>K.kl.toFixed(2)+' N/mm','same, b 4'],
+ ['Deflection: stop / on plate / open',()=>K.dS.toFixed(1)+' / '+K.dO.toFixed(1)+' / '+K.dX.toFixed(1)+' mm','pre-bend, +1.0, +2.5'],
+ ['Plate tine force: stop / on plate / open',()=>K.fStopP.toFixed(2)+' / '+K.fOnP.toFixed(2)+' / '+K.fOpenP.toFixed(2)+' N','k · δ'],
+ ['Lid tine force: stop / on lid / open',()=>K.fStopL.toFixed(2)+' / '+K.fOnL.toFixed(2)+' / '+K.fOpenL.toFixed(2)+' N','k · δ'],
+ ['Bending stress, fully open',()=>K.sig.toFixed(0)+' MPa','3Etδ/(2L²)'],
+ ['Safety factor vs yield 1600 / fatigue ±580',()=>K.sfY.toFixed(1)+' / '+K.sfF.toFixed(2),'1600/σ, 580/σ'],
+ ['Orbit acceleration',()=>K.acc.toFixed(2)+' m/s²','(2πn/60)² · 0.0095'],
+ ['Plate inertia / lid inertia',()=>K.inP.toFixed(2)+' / '+K.inL.toFixed(3)+' N','m·a, 0.025 kg lid'],
+ ['Shelf friction',()=>K.fr.toFixed(2)+' N','μ · m · g'],
+ ['Plate hold (clamp + friction)',()=>K.holdP.toFixed(2)+' N','k · (pre + 1) + μmg'],
+ ['Safety factor plate, X and Y',()=>K.sfP.toFixed(1),'hold / inertia'],
+ ['Safety factor lid',()=>K.sfL.toFixed(1),'lid clamp / lid inertia'],
+ ['Spatula push at full open',()=>(K.fOpenP+K.fOpenL).toFixed(2)+' N + 0.3 N friction = '+K.push.toFixed(2)+' N','last 2.5 mm of stroke'],
+ ['Push face X',()=>K.face.toFixed(1)+' mm','a + 2.5'],
+ ['Contact start, empty / with plate',()=>'s 2.5 / s 1.5 mm','spec cycle']];
+const rdb=document.querySelector('#rd tbody');ROWS.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td></td><td class="f">'+r[2]+'</td>';rdb.appendChild(tr)});
+function table(){[...rdb.rows].forEach((tr,i)=>{tr.cells[1].textContent=ROWS[i][1]();tr.cells[1].className=''});
+ rdb.rows[5].cells[1].className=K.sig>FAT?'bad':'';rdb.rows[6].cells[1].className=K.sfF<1?'bad':'';rdb.rows[11].cells[1].className=K.sfP<1?'bad':K.sfP<2?'bad':''}
+function warns(){const m=[];
+ if(S.a<3)m.push('a = '+S.a+' mm is below 3 mm: the push face X = a + 2.5 = '+K.face.toFixed(1)+' mm leaves almost no arm length behind the spatula tip. Confirm the tip position in Q10.');
+ if(K.face>127.76)m.push('The push face (X '+K.face.toFixed(1)+' mm) would be beyond the plate front (127.76 mm).');
+ if(K.sig>FAT)m.push('Bending stress '+K.sig.toFixed(0)+' MPa is above the ±580 MPa fatigue limit'+(K.sig>YLD?' and above the 1600 MPa yield':'')+'. Reduce the pre-bend or the strip thickness.');
+ if(K.sfP<1)m.push('Plate inertia exceeds clamp + friction at this speed: the plate can slip.');
+ const w=$('warn');w.innerHTML=m.map(s=>'<p>'+s+'</p>').join('');w.classList.toggle('show',m.length>0)}
+function labels(){$('v_rpm').textContent=S.rpm+' rpm';$('v_m').textContent=S.m.toFixed(2)+' kg';$('v_mu').textContent=S.mu.toFixed(2);$('v_pre').textContent=S.pre.toFixed(1)+' mm';$('v_a').textContent=S.a+' mm (push face X '+(S.a+2.5)+')';$('v_t').textContent=S.t.toFixed(2)+' mm';
+ $('rpm').value=S.rpm;$('s_rpm').value=S.rpm;
+ const sg=$('o_sfp');sg.textContent=K.sfP.toFixed(1);sg.className=K.sfP<2?'bad':'';$('o_sfl').textContent=K.sfL.toFixed(1);$('o_slip').textContent=K.rpmSlip.toFixed(0)+' rpm'}
+function drawAll(){plot1();plot2();plot3();plot4()}
+function update(){K=calc();labels();readout();table();warns();frame();drawAll()}
+const bind=(id,key,conv)=>$(id).addEventListener('input',e=>{S[key]=conv(e.target.value);update()});
+bind('s_rpm','rpm',Number);bind('rpm','rpm',Number);bind('s_m','m',Number);bind('s_mu','mu',Number);bind('s_pre','pre',Number);bind('s_a','a',Number);bind('s_t','t',Number);
+$('s_t').addEventListener('change',e=>{S.t=+e.target.value;update()});
+[['p1',plot1],['p2',plot2],['p3',plot3],['p4',plot4]].forEach(([id,fn])=>new ResizeObserver(fn).observe($(id)));
+cpp.textContent=cplay?'Pause':'Play';cpp.addEventListener('click',()=>{cplay=!cplay;cpp.textContent=cplay?'Pause':'Play'});
+ctm.addEventListener('input',()=>{tc=+ctm.value;cplay=false;cpp.textContent='Play';plot1();plot2()});
+spp.textContent=splay?'Pause':'Play';spp.addEventListener('click',()=>{splay=!splay;spp.textContent=splay?'Pause':'Play'});
+$('srs').addEventListener('click',()=>{sim.th=0;sim.qx=sim.qy=sim.vx=sim.vy=sim.max=0;plot4()});
+if(reduce){/* static view: step the shake sim through one orbit so the numbers are real */const dt=1/120;for(let i=0;i<Math.round(120*60/Math.max(S.rpm,1));i++)simStep(dt);}
+let vis2=true;new IntersectionObserver(e=>{vis2=e[0].isIntersecting}).observe($('simulation'));
+let visM=true;new IntersectionObserver(e=>{visM=e[0].isIntersecting}).observe(cv);
+let lastT=0;
+function loop(ts){const dt=lastT?Math.min(0.05,(ts-lastT)/1000):0;lastT=ts;
+ if(play&&visM){t+=dt;frame()}
+ if(vis2){let ch=false;if(cplay){tc=(tc+dt)%TC;ctm.value=tc;plot1();plot2();ch=true}
+  if(splay){simStep(Math.min(dt,1/60)||1/60);plot4()}}
+ requestAnimationFrame(loop)}
+update();requestAnimationFrame(loop);
+
+/* ---------- drawing: copy SVG, enlarge ---------- */
+{const msg=$('copymsg'),out=$('svgout');
+ $('copysvg').addEventListener('click',async()=>{const svg=new XMLSerializer().serializeToString($('sheet'));
+  try{await navigator.clipboard.writeText(svg);msg.textContent='SVG copied to the clipboard ('+Math.round(svg.length/1024)+' kB).';out.style.display='none'}
+  catch(e){msg.textContent='Clipboard blocked by the browser: the SVG source is below, select it and copy.';out.value=svg;out.style.display='block'}});
+ $('enl').addEventListener('click',e=>{const on=$('sheetwrap').classList.toggle('big');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Fit sheet':'Enlarge sheet'})}
+}
 </script>
 </body>
 </html>

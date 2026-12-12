@@ -55,6 +55,8 @@ a{color:var(--acc)}
 .ctl button:focus-visible,.ctl input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ctl input{flex:1;accent-color:var(--acc)}
 .acap{padding:8px 12px;background:var(--pan);color:var(--ink);min-height:3.2em;border-top:1px solid var(--line)}
+.drw{background:#fff;border:1px solid var(--line);margin:12px 0;overflow-x:auto}
+.drw svg{display:block;width:100%;max-width:700px;min-width:520px;height:auto;margin:0 auto}
 html{scroll-padding-top:16px}
 @media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;background:none!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:bold;color:var(--mut)}.stack td:empty{display:none}}
@@ -105,7 +107,7 @@ html{scroll-padding-top:16px}
 <li><p><strong>A1 fits the unchanged V6 tub with no capacity loss.</strong> New 92 mm sheet-metal hotels at the V6 105 mm pitch leave 3.5 mm between neighbours at the ±9.5 mm orbit. The crank stack fits under the first plate (Z 676 vs 681), so all 16 slots per hotel stay.</p></li>
 <li><p><strong>Two motors add shaking to all 9 hotels.</strong> Each row has one sealed motor and belt; the rows run 180° apart so their forces mostly cancel. Each hotel can be parked (static) by the robot pressing a plunger; no powered actuator per hotel.</p></li>
 <li><p><strong>The robot program stays V6.</strong> At HOME every hotel stands exactly at its V6 position. Rows hold whenever the robot moves, which gives <b>≈ 95 % shaking</b> at 100 moves a day. The only robot change is +20 mm Z stroke to reach the plunger.</p></li>
-<li><p><strong>Plates are clamped by one spring comb per hotel.</strong> A finger pair per slot pushes plate and lid into a corner (safety factor ≈ 9 at 150 rpm); the robot spatula opens only the slot it serves. No actuator, no electrics (5.7).</p></li>
+<li><p><strong>Plates are clamped by one spring comb per hotel.</strong> A finger pair per slot pushes plate and lid into a corner (safety factor ≈ 8 at 150 rpm); the robot spatula opens only the slot it serves. No actuator, no electrics (5.7).</p></li>
 
 <li><p><strong>Park and unpark are robot tasks</strong> that hold both rows for about 10 s; a reed switch confirms every state change. Park states are mechanical and survive power loss.</p></li>
 <li><p><strong>Main open risks:</strong> robot sweep not yet checked in real CAD, latch behaviour at 37 °C / 95 %RH, motor heat and H₂O₂ inside the chamber, spatula reach and push for the clamp (Q10), and the missing "Broad Organoid" requirement sheet (section 7).</p></li>
@@ -159,7 +161,7 @@ html{scroll-padding-top:16px}
 <div class="q"><b class="k">Q7. Robot moves per day</b> and peak bursts? <em>Assumed ~100 per day.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/7">Discuss (#7)</a></div>
 <div class="q"><b class="k">Q8. Vibration and noise limits, cost target.</b> <em>Not defined.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/8">Discuss (#8)</a></div>
 <div class="q"><b class="k">Q9. Power loss and H₂O₂ cycle:</b> rows stop, park states hold mechanically, controller re-homes rows before the robot (section 5.6). <em>Confirm this is the wanted behaviour.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/9">Discuss (#9)</a></div>
-<div class="q"><b class="k">Q10. V6 spatula:</b> where is the tip at full depth relative to the plate rear, how wide is it, does it place by lowering, and can its drive push ≈ 4 N in the last 2.5 mm? (Check in the V6 CAD.) <em>If no: concept 3 or a small passive tab on the spatula.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/10">Discuss (#10)</a></div>
+<div class="q"><b class="k">Q10. V6 spatula:</b> where is the tip at full depth relative to the plate rear, how wide is it, does it place by lowering, and can its drive push ≈ 5 N in the last 2.5 mm? (Check in the V6 CAD.) <em>If no: concept 3 or a small passive tab on the spatula.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/10">Discuss (#10)</a></div>
 <div class="q"><b class="k">Q11. Which plates and lids must the clamp take</b> (6/24/96-well ULA, lidless, low-evaporation lids)? <em>Lid skirts are not standardized; assumed lid skirt within 8–20 mm above the shelf.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/11">Discuss (#11)</a></div>
 
 <h1 id="v6">4. V6 constraints</h1>
@@ -275,7 +277,7 @@ html{scroll-padding-top:16px}
 <tr><td>Latch lets go while the row runs</td><td>Nut rides the dowel tip and drops in at the HOME angle (in phase). Reed polled continuously: an intermediate reading stops the row at HOME and the robot re-latches</td></tr>
 <tr><td>Belt tooth jump</td><td>Home flag missing at the expected count: stop at HOME, re-home slowly</td></tr>
 <tr><td>Spatula stops short on a place</td><td>The fingers stay at the stop and the plate flange can land on a tine top. Tine tops are chamfered 45°; full depth is confirmed by the spatula reaching its teach point. Tested on the rig</td></tr>
-<tr><td>Finger set or relaxation at 37 °C / 95 %RH</td><td>Stress is 50 % of yield; force is measured after 5,000 cycles hot and humid</td></tr>
+<tr><td>Finger set or relaxation at 37 °C / 95 %RH</td><td>Stress is 28 % of yield and 77 % of the fatigue limit; force is measured after 5,000 cycles hot and humid</td></tr>
 <tr><td>Power loss</td><td>Park states hold mechanically. On power-up, rows home slowly first with no robot motion; then the robot homes. Reed switches rebuild the park map, so nothing needs storing</td></tr>
 </table>
 <p class="cap">Table 8 — Fault handling.</p>
@@ -287,14 +289,14 @@ html{scroll-padding-top:16px}
 <table class="stack">
 <thead><tr><th>Concept</th><th>Parts per 144 slots</th><th>Hold</th><th>Robot</th><th>Verdict</th></tr></thead>
 <tr><td>1. Always-on top leaf (earlier design): 2 leaves press the lid down</td><td class="n">288 leaves</td><td>Friction only, SF 3.8; force varies with plate height 14–22 mm</td><td>Lifts and drags against the leaf; scuffs lids</td><td>Replaced</td></tr>
-<tr><td><b>2. Spatula-released corner comb</b>: one comb per hotel, a finger pair per slot pushes plate and lid into the front-left corner</td><td class="n"><b>9 combs + 27 screws</b></td><td>Positive in-plane, SF ≈ 9 in X and Y; plate and lid held separately</td><td>No change if the spatula tip reaches the release arm and can push ≈ 4 N (Q10)</td><td><b>Recommended</b></td></tr>
+<tr><td><b>2. Spatula-released corner comb</b>: one comb per hotel, a finger pair per slot pushes plate and lid into the front-left corner</td><td class="n"><b>9 combs + 27 screws</b></td><td>Positive in-plane, SF ≈ 8 in X and Y; plate and lid held separately</td><td>No change if the spatula tip reaches the release arm and can push ≈ 5 N (Q10)</td><td><b>Recommended</b></td></tr>
 <tr><td>3. Row-actuated clamp bar (Thermo-like, active): a bar per hotel, released at HOME by one sealed actuator per row</td><td class="n">9 bars, 144 sprung fingers, 2 actuators, 2 rails</td><td>Positive</td><td>Independent of the spatula; all hotels of a row unclamp during any access</td><td>Fallback if Q10 fails</td></tr>
 <tr><td>4. High-friction FKM pads on each shelf</td><td class="n">288 pads</td><td>Friction only, SF ≈ 3.8 at μ 0.9; lid free</td><td>None</td><td>Fails "lid held"</td></tr>
 </table>
 <p class="cap">Table 9 — Clamp concepts compared.</p>
 <ul>
-<li><p><strong>Datums:</strong> the front lip (1.5–2 mm high, aisle side) and the left side wall of the hotel. The plate's place pose is set 0.5 mm short of the lip.</p></li>
-<li><p><strong>Comb:</strong> one part per hotel, laser-cut and formed from SS 301 full-hard strip (ASTM A666, yield ≥ 965 MPa) or 17-7PH CH900, t 0.5 mm. The spine is fixed to the hotel rear wall with 3 × M3 A4 screws. Per slot one finger pair lies in the 3 mm gap between the plate rear and the rear wall (V6: plate rear X −79, wall X −82).</p></li>
+<li><p><strong>Datums:</strong> the front lip (1.5–2 mm high, aisle side) and the left side wall of the hotel. The plate's place pose has its rear at X −0.5, 0.5 mm short of the lip; the fingers push it the last 0.5 mm.</p></li>
+<li><p><strong>Comb:</strong> one part per hotel, laser-cut, formed and passivated from Alleima 11R51 (EN 1.4310) spring strip, Rm 1700, t 0.50 (<a href="https://alleima.com/en/technical-center/material-datasheets/strip-steel/alleima-11r51">datasheet</a>: Rp0.2 1600 MPa, E 185 GPa, fatigue limit ±580 MPa). The spine is held by a 1.5 mm SS316 clamp strip with 3 × ISO 7380-1 M3×8 A4-70 screws through the hotel rear wall. Per slot one finger pair lies in the 3 mm gap between the plate rear and the rear wall (V6: plate rear X −79, wall X −82).</p></li>
 <li><p><strong>Plate tine:</strong> horizontal cantilever, L 45 mm, height 8 mm, root at mid-rear, tip at the rear-right corner with a 45° pad. The pad touches the plate's bottom flange 0.6–2.0 mm above the shelf, a band that exists on every SBS variant (<a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">ANSI SLAS 3-2004</a>: flange height short 2.41 ± 0.38, medium 6.10, tall 7.62 mm; interruptions only on the long sides, the pad touches the rear short side).</p></li>
 <li><p><strong>Lid tine:</strong> same shape, height 4 mm, 8–20 mm above the shelf, touches the lid skirt corner.</p></li>
 <li><p><strong>Release arm:</strong> formed from the plate-tine tip, runs forward under the plate in the spatula lane; its end face is where the spatula tip pushes. A hook links the lid tine to the arm with 0.5 mm lost motion, so one push opens both.</p></li>
@@ -302,18 +304,150 @@ html{scroll-padding-top:16px}
 </ul>
 <table class="stack">
 <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
-<tr><td>Plate tine stiffness</td><td>k = 3EI/L³ = 0.55 N/mm</td><td>Lid tine 0.28 N/mm</td></tr>
-<tr><td>Hold force on a plate</td><td>5 mm deflection → 2.7 N along X; the 45° pad gives ≈ 2.7 N X + 2.7 N Y into the datums</td><td>Lid tine 1.4 N</td></tr>
-<tr><td>Fully opened</td><td>6.5 mm → 3.6 N; bending stress 481 MPa</td><td>Yield 965 MPa, SF 2.0</td></tr>
+<tr><td>Plate tine stiffness</td><td>k = 3EI/L³ = 0.51 N/mm (E 185 GPa)</td><td>Lid tine 0.25 N/mm</td></tr>
+<tr><td>Hold force on a plate</td><td>5 mm deflection → 2.5 N along X; the 45° pad gives ≈ 2.5 N X + 2.5 N Y into the datums</td><td>Lid tine 1.27 N</td></tr>
+<tr><td>Fully opened</td><td>6.5 mm → 3.3 N (lid 1.65 N); bending stress 445 MPa</td><td>Yield 1600 MPa, SF 3.6; fatigue ±580 MPa, SF 1.3</td></tr>
 <tr><td>Inertia at 150 rpm</td><td>Plate 0.35 N, lid 0.06 N</td><td>a = 2.34 m/s²</td></tr>
-<tr><td>Safety factor, plate (X and Y)</td><td>(2.7 + 0.44 friction) / 0.35 ≈ <b>9</b></td><td>≈ 40 at 70 rpm</td></tr>
-<tr><td>Safety factor, lid</td><td>1.4 / 0.06 ≈ 20</td><td>—</td></tr>
-<tr><td>Plate length tolerance ±0.25 mm</td><td>Force changes by ±0.14 N</td><td>—</td></tr>
-<tr><td>Spatula load</td><td>≈ 4 N in the last 2.5 mm of stroke</td><td>Q10</td></tr>
+<tr><td>Safety factor, plate (X and Y)</td><td>(2.5 + 0.44 friction) / 0.35 ≈ <b>8</b></td><td>≈ 38 at 70 rpm</td></tr>
+<tr><td>Safety factor, lid</td><td>1.27 / 0.06 ≈ 21</td><td>—</td></tr>
+<tr><td>Plate length tolerance ±0.25 mm</td><td>Force changes by ±0.13 N</td><td>—</td></tr>
+<tr><td>Spatula load</td><td>3.3 + 1.65 ≈ 5.0 N plus ≈ 0.3 N arm friction, in the last 2.5 mm of stroke</td><td>Q10</td></tr>
 </table>
-<p class="cap">Table 10 — Clamp numbers (plate tine, SS 301 or 17-7PH, t 0.5 mm).</p>
+<p class="cap">Table 10 — Clamp numbers (plate tine, Alleima 11R51, t 0.5 mm).</p>
+<div class="drw"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 566" role="img" aria-label="Plan and section A-A of one clamp slot, dimensioned, rev B">
+<defs><style>.fg text{font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;fill:#000}.fg .o{fill:none;stroke:#000;stroke-width:1.6}.fg .t,.fg .d{fill:none;stroke:#000;stroke-width:0.8}.fg .h{fill:none;stroke:#000;stroke-width:0.8;stroke-dasharray:10 5.5}.fg .c{fill:none;stroke:#000;stroke-width:0.8;stroke-dasharray:16 3.5 4 3.5}.fg .p{fill:none;stroke:#000;stroke-width:0.8;stroke-dasharray:16 3.5 4 3.5 4 3.5}.fg .g{fill:#e9e9e9;stroke:#000;stroke-width:0.8}.fg .dot{fill:#000;stroke:none}.fg .ln{fill:none;stroke:#000;stroke-linejoin:round}.fg .blk{fill:#000;stroke:#000;stroke-width:0.8}.fg .sh{fill:#fff}</style><marker id="fga" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="7" markerHeight="4.2" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,3 L0,6 z" fill="#000"/></marker><pattern id="fgh" patternUnits="userSpaceOnUse" width="3.3" height="3.3" patternTransform="rotate(45)"><rect width="3.3" height="3.3" fill="#fff"/><line x1="0" y1="0" x2="0" y2="3.3" stroke="#000" stroke-width="0.8"/></pattern></defs><rect class="g" x="88.2" y="264" width="339.98" height="26"/>
+<rect class="g" x="88.2" y="57.04" width="339.98" height="26"/>
+<rect class="t" x="85.08" y="53.92" width="3.12" height="239.2" fill="url(#fgh)"/>
+<rect class="t" x="88.2" y="290" width="348.4" height="3.12" fill="url(#fgh)"/>
+<rect class="t" x="88.2" y="53.92" width="348.4" height="3.12" fill="url(#fgh)"/>
+<rect class="t" x="428.18" y="264" width="3.12" height="26" fill="#888"/>
+<rect class="t" x="428.18" y="57.04" width="3.12" height="26" fill="#888"/>
+<rect class="o" x="96" y="67.75" width="332.18" height="222.25"/>
+<rect class="blk" x="88.2" y="170.4" width="1.3" height="41.6"/>
+<rect class="t" x="89.5" y="186" width="3.9" height="31.2" fill="url(#fgh)"/>
+<rect class="t" x="93.4" y="191.59" width="4.29" height="14.82" fill="#fff"/>
+<rect class="h" x="72.6" y="195.1" width="20.8" height="7.8"/>
+<rect class="t" x="83.78" y="189.9" width="1.3" height="18.2" fill="#fff"/>
+<rect class="t" x="77.54" y="191.85" width="6.24" height="14.3" fill="#fff"/>
+<line class="c" x1="68.7" y1="199" x2="101.2" y2="199"/>
+<polyline class="p" points="88.85,186 88.88,181.12 88.95,176.25 89.07,171.38 89.23,166.5 89.44,161.62 89.69,156.75 89.97,151.88 90.29,147 90.65,142.12 91.04,137.25 91.45,132.38 91.9,127.5 92.37,122.62 92.86,117.75 93.37,112.88 93.91,108 94.46,103.12 95.02,98.25 95.6,93.38 96.19,88.5 96.78,83.62 97.38,78.75 97.99,73.88 98.6,69" fill="none"/>
+<polyline class="ln" points="88.85,186 88.87,181.12 88.92,176.25 89.01,171.38 89.13,166.5 89.28,161.62 89.46,156.75 89.67,151.88 89.91,147 90.17,142.12 90.45,137.25 90.76,132.38 91.08,127.5 91.43,122.62 91.79,117.75 92.17,112.88 92.56,108 92.96,103.12 93.37,98.25 93.8,93.38 94.23,88.5 94.67,83.62 95.11,78.75 95.55,73.88 96,69" fill="none" style="stroke-width:1.3"/>
+<polyline class="ln" points="92.32,71.43 99.68,64.08" fill="none" style="stroke-width:1.3"/>
+<polyline class="p" points="94.92,71.43 102.28,64.08" fill="none"/>
+<polyline class="h" points="94.44,69 94.44,134 125.9,134" fill="none"/>
+<line class="p" x1="128.5" y1="126.2" x2="128.5" y2="141.8"/>
+<line class="h" x1="125.9" y1="126.2" x2="125.9" y2="141.8"/>
+<line class="p" x1="122" y1="126.2" x2="122" y2="141.8"/>
+<rect class="h" x="97.69" y="71.08" width="7.67" height="11.44"/>
+<line class="c" x1="122" y1="83.04" x2="122" y2="264"/>
+<line class="c" x1="76.5" y1="173.52" x2="444.4" y2="173.52"/>
+<line class="o" x1="76.5" y1="151.52" x2="76.5" y2="195.52"/>
+<line class="o" x1="76.5" y1="195.52" x2="89.5" y2="195.52" marker-end="url(#fga)"/>
+<text x="76.5" y="148.52" font-size="10" text-anchor="middle" font-weight="bold">A</text>
+<line class="o" x1="444.4" y1="151.52" x2="444.4" y2="195.52"/>
+<line class="o" x1="444.4" y1="195.52" x2="431.4" y2="195.52" marker-end="url(#fga)"/>
+<text x="444.4" y="148.52" font-size="10" text-anchor="middle" font-weight="bold">A</text>
+<circle class="c" cx="96" cy="69" r="14.56"/>
+<text x="77.44" y="50.4" font-size="10" text-anchor="end" font-weight="bold">B</text>
+<line class="d" x1="88.85" y1="69" x2="54.58" y2="69"/>
+<line class="d" x1="88.85" y1="186" x2="54.58" y2="186"/>
+<line class="d" x1="59.08" y1="69" x2="59.08" y2="186" marker-start="url(#fga)" marker-end="url(#fga)"/>
+<text x="56.08" y="127.5" font-size="10" text-anchor="middle" transform="rotate(-90 56.08 127.5)">45 free length</text>
+<line class="d" x1="436.6" y1="57.04" x2="489.1" y2="57.04"/>
+<line class="d" x1="436.6" y1="290" x2="489.1" y2="290"/>
+<line class="d" x1="484.6" y1="57.04" x2="484.6" y2="290" marker-start="url(#fga)" marker-end="url(#fga)"/>
+<text x="481.6" y="173.52" font-size="10" text-anchor="middle" transform="rotate(-90 481.6 173.52)">89.6 inner width</text>
+<line class="d" x1="431.3" y1="57.04" x2="463.1" y2="57.04"/>
+<line class="d" x1="431.3" y1="67.75" x2="463.1" y2="67.75"/>
+<line class="d" x1="458.6" y1="46.54" x2="458.6" y2="57.04" marker-end="url(#fga)"/>
+<line class="d" x1="458.6" y1="78.25" x2="458.6" y2="67.75" marker-end="url(#fga)"/>
+<text x="458.6" y="35.64" font-size="10" text-anchor="middle">4.1</text>
+<line class="d" x1="88.2" y1="293.12" x2="88.2" y2="321.62"/>
+<line class="d" x1="96" y1="290" x2="96" y2="321.62"/>
+<line class="d" x1="77.7" y1="317.12" x2="88.2" y2="317.12" marker-end="url(#fga)"/>
+<line class="d" x1="106.5" y1="317.12" x2="96" y2="317.12" marker-end="url(#fga)"/>
+<text x="119" y="320.62" font-size="10" text-anchor="start">3.0 rear gap</text>
+<line class="d" x1="96" y1="53.92" x2="96" y2="25.42"/>
+<line class="d" x1="98.6" y1="53.92" x2="98.6" y2="25.42"/>
+<line class="d" x1="85.5" y1="29.92" x2="96" y2="29.92" marker-end="url(#fga)"/>
+<line class="d" x1="109.1" y1="29.92" x2="98.6" y2="29.92" marker-end="url(#fga)"/>
+<text x="113.1" y="33.42" font-size="10" text-anchor="start">+1.0 stop position</text>
+<line class="d" x1="96" y1="126.2" x2="96" y2="161.9"/>
+<line class="d" x1="128.5" y1="141.8" x2="128.5" y2="161.9"/>
+<line class="d" x1="96" y1="157.4" x2="128.5" y2="157.4" marker-start="url(#fga)" marker-end="url(#fga)"/>
+<text x="136.5" y="160.9" font-size="10" text-anchor="start">push face X = a + 2.5 = 12.5</text>
+<text x="252" y="113.2" font-size="10" text-anchor="middle">plate 127.76 × 85.48, clamped in the front-left corner</text>
+<text x="252" y="212" font-size="10" text-anchor="middle">spatula lane Y 10–79.6 (centre open, Q10)</text>
+<text x="252" y="281.16" font-size="10" text-anchor="middle">shelf rail Y 0–10</text>
+<text x="252" y="65.1" font-size="10" text-anchor="middle">shelf rail Y 79.6–89.6</text>
+<text x="252" y="183.92" font-size="10" text-anchor="middle">slot centre line Y 44.8</text>
+<text x="127.2" y="240.6" font-size="10" text-anchor="start">spatula tip at full depth, a = 10 assumed (Q10)</text>
+<text x="424.9" y="255.68" font-size="10" text-anchor="end">front lip, 1.8 high →</text>
+<text x="96" y="352" font-size="11.5" text-anchor="start" font-weight="bold">View 1 — plan of one slot (cut at Z 4)</text>
+<rect class="g" x="88.2" y="480" width="339.98" height="3.12"/>
+<rect class="g" x="88.2" y="390.3" width="339.98" height="3.12"/>
+<rect class="g" x="428.18" y="475.32" width="3.12" height="4.68"/>
+<rect class="t" x="85.08" y="383.8" width="3.12" height="106.6" fill="url(#fgh)"/>
+<rect class="blk" x="88.2" y="383.8" width="1.3" height="106.6"/>
+<rect class="t" x="89.5" y="383.8" width="3.9" height="106.6" fill="url(#fgh)"/>
+<rect class="o" x="96" y="442.69" width="332.18" height="37.31"/>
+<line class="h" x1="96" y1="473.73" x2="148" y2="473.73"/>
+<line class="h" x1="96" y1="464.14" x2="148" y2="464.14"/>
+<line class="h" x1="96" y1="460.19" x2="148" y2="460.19"/>
+<rect class="t" x="92.36" y="474.8" width="3.64" height="3.64" fill="url(#fgh)"/>
+<polyline class="h" points="96,454 96,435.8 428.18,435.8 428.18,454" fill="none"/>
+<line class="p" x1="94.7" y1="442.69" x2="94.7" y2="480"/>
+<rect class="t" x="89.5" y="458.16" width="6.5" height="20.8" fill="#fff"/>
+<rect class="t" x="89.5" y="441" width="6.5" height="10.4" fill="#fff"/>
+<polyline class="ln" points="95.35,478.96 95.35,486.5 125.9,486.5 125.9,480" fill="none" style="stroke-width:1.3"/>
+<rect class="c" x="122" y="480" width="169" height="3.9"/>
+<line class="d" x1="85.08" y1="390.3" x2="28.58" y2="390.3"/>
+<line class="d" x1="85.08" y1="480" x2="28.58" y2="480"/>
+<line class="d" x1="33.08" y1="390.3" x2="33.08" y2="480" marker-start="url(#fga)" marker-end="url(#fga)"/>
+<text x="30.08" y="435.15" font-size="10" text-anchor="middle" transform="rotate(-90 30.08 435.15)">34.5 slot pitch</text>
+<line class="d" x1="85.08" y1="458.16" x2="58.58" y2="458.16"/>
+<line class="d" x1="85.08" y1="478.96" x2="58.58" y2="478.96"/>
+<line class="d" x1="63.08" y1="447.66" x2="63.08" y2="458.16" marker-end="url(#fga)"/>
+<line class="d" x1="63.08" y1="489.46" x2="63.08" y2="478.96" marker-end="url(#fga)"/>
+<text x="63.08" y="446.96" font-size="10" text-anchor="middle">8</text>
+<line class="d" x1="85.08" y1="441" x2="58.58" y2="441"/>
+<line class="d" x1="85.08" y1="451.4" x2="58.58" y2="451.4"/>
+<line class="d" x1="63.08" y1="430.5" x2="63.08" y2="441" marker-end="url(#fga)"/>
+<line class="d" x1="63.08" y1="461.9" x2="63.08" y2="451.4" marker-end="url(#fga)"/>
+<text x="63.08" y="429.8" font-size="10" text-anchor="middle">4</text>
+<line class="d" x1="428.18" y1="442.69" x2="459.8" y2="442.69"/>
+<line class="d" x1="428.18" y1="480" x2="459.8" y2="480"/>
+<line class="d" x1="455.3" y1="442.69" x2="455.3" y2="480" marker-start="url(#fga)" marker-end="url(#fga)"/>
+<text x="452.3" y="461.35" font-size="10" text-anchor="middle" transform="rotate(-90 452.3 461.35)">14.35 plate</text>
+<text x="158.4" y="430.08" font-size="10" text-anchor="start">lid (outline assumed, skirt bottom Z ≈ 10, top ≈ 17; Q11)</text>
+<text x="158.4" y="459.2" font-size="10" text-anchor="start">plate, 14.35 high (SLAS 2)</text>
+<text x="158.4" y="469.6" font-size="10" text-anchor="start">dashed: flange tops short 2.41 / medium 6.10 / tall 7.62</text>
+<line class="d" x1="94.18" y1="476.62" x2="148.4" y2="483.12"/>
+<circle class="dot" cx="94.18" cy="476.62" r="1.7"/>
+<text x="151.4" y="486.62" font-size="10" text-anchor="start"></text>
+<text x="158.4" y="494.56" font-size="10" text-anchor="start">contact band Z 0.6–2.0 hatched (pad touches here)</text>
+<text x="158.4" y="506.78" font-size="10" text-anchor="start">spatula under the plate, tip at X = a = 10 (thickness: Q10)</text>
+<text x="158.4" y="519" font-size="10" text-anchor="start">release arm at Z −2.5 (push face at X 11.5 clamped, 12.5 free)</text>
+<text x="158.4" y="420.2" font-size="10" text-anchor="start">plate tine Z 0.4–8.4 and lid tine Z 11–15 seen beyond the cut</text>
+<text x="424.9" y="455.56" font-size="10" text-anchor="end">front lip 1.8 high</text>
+<text x="158.4" y="404.6" font-size="10" text-anchor="start">next shelf Z 34.5, shelf rails beyond the cut (centre open)</text>
+<text x="158.4" y="531.22" font-size="10" text-anchor="start">chain line: place pose, plate rear at X −0.5 (0.5 short of the lip)</text>
+<text x="96" y="556" font-size="11.5" text-anchor="start" font-weight="bold">Section A–A through the slot centre line</text>
+</svg></div>
+<p class="cap">Fig. 4 — Clamp comb, one slot: plan and section A–A (rev B). Plan and section drawn at the same scale; the lid outline and the spatula tip position a = 10 are assumed (Q10, Q11).</p>
+<p><strong>Detail design.</strong> The detail drawing (plan, section, finger tip and lid hook at 5:1, flat pattern of the blank, notes) and a simulation of the spatula force, finger motion and clamp margin follow the same numbers. Bought parts per hotel (9 hotels: 9 combs, 9 clamp strips, 27 screw sets):</p>
+<table class="stack">
+<thead><tr><th>Part</th><th>Maker / standard</th><th>Per hotel</th><th>For 9 hotels</th></tr></thead>
+<tr><td>Spring strip 0.50 mm, EN 1.4310, Rm 1700</td><td>Alleima 11R51</td><td class="n">1 comb</td><td class="n">9</td></tr>
+<tr><td>Button-head screw M3×8 A4-70</td><td>ISO 7380-1 (e.g. Bossard, Würth)</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Washer M3 A4</td><td>ISO 7089</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Hex nut M3 A4</td><td>ISO 4032</td><td class="n">3</td><td class="n">27</td></tr>
+<tr><td>Clamp strip 1.5 × 12 × 552 SS316</td><td>custom</td><td class="n">1</td><td class="n">9</td></tr>
+</table>
+<p class="cap">Table 11 — Bought parts for the clamp comb.</p>
+<p class="links">Detail design: <a href="clamp/#drawing">Detail drawing</a> <a href="clamp/#simulation">Detailed simulation</a></p>
 <ol>
-<li><p><strong>Place:</strong> the spatula carries the plate in. 2.5 mm before full depth its tip meets the release arm and pushes the fingers back with it; the plate rear always stays 1.5 mm clear of the finger. At full depth the plate lowers into the pocket. The spatula withdraws; the fingers follow it forward, touch the plate after 1.5 mm and push it the last 0.5 mm into the front-left corner.</p></li>
+<li><p><strong>Place:</strong> the spatula carries the plate in. 2.5 mm before full depth its tip meets the release arm and pushes the fingers back with it; the carried plate rear always stays 1.0 mm clear of the finger. At full depth the plate lowers into the pocket (rear at X −0.5). The spatula withdraws; the fingers follow its tip, touch the plate after 1.0 mm and push it the last 0.5 mm into the front-left corner; the arm leaves the spatula at s = 1.5.</p></li>
 <li><p><strong>Shake:</strong> all 144 plates are clamped. The served slot re-clamps when the spatula leaves, before the rows restart.</p></li>
 <li><p><strong>Pick:</strong> the spatula enters under the plate and its tip opens the fingers at full depth. The plate lifts clear of the lip, the spatula withdraws and the fingers come back to their stop.</p></li>
 </ol>
@@ -331,7 +465,7 @@ html{scroll-padding-top:16px}
 <tr><td>Motor torque needed</td><td>0.2–0.3 N·m</td><td>0.59 N·m available (≈ 2×)</td></tr>
 <tr><td>Heat into chamber</td><td>5–8 W per row</td><td>Thermal test needed</td></tr>
 </table>
-<p class="cap">Table 11 — Paper checks, worst case.</p>
+<p class="cap">Table 12 — Paper checks, worst case.</p>
 
 <h1 id="why">6. Why A1</h1>
 <table class="stack">
@@ -342,7 +476,7 @@ html{scroll-padding-top:16px}
 <tr><td>A3 zoned rows</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">5</td><td>Fixed shake / static split, no per-hotel choice</td></tr>
 <tr><td>A4 motor per hotel</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">13</td><td>Only needed for per-hotel speed; 9 motors, ~30 W heat</td></tr>
 </table>
-<p class="cap">Table 12 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
+<p class="cap">Table 13 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
 
 
 <h2 id="carousel">6.1 Carousel checked in detail</h2>
@@ -355,7 +489,7 @@ html{scroll-padding-top:16px}
 <tr><td>Stopping one hotel</td><td>Same clutch module as A1. The station presses a plunger on the deck rim: the nut lifts off the dowel, a cone pin locks the hotel, the others keep shaking. One reed sensor on the station reads the hotel in front</td><td>THK LF6X nut, Ø 2 dowel, Sugatsune NS2, Littelfuse 59140</td></tr>
 <tr><td>Transfer station</td><td>Back-left corner: lift, turn ~135° between carousel and load-port window, V6 spatula module</td><td>igus drylin ZLW axis, igus PRT-01-30, 3 motors</td></tr>
 </table>
-<p class="cap">Table 13 — Carousel mechanism. Motors: 5 (index, shake, 3 station) against 6 for A1.</p>
+<p class="cap">Table 14 — Carousel mechanism. Motors: 5 (index, shake, 3 station) against 6 for A1.</p>
 <table class="stack">
 <thead><tr><th>Finding</th><th>Effect</th></tr></thead>
 <tr><td>Only 19 slots per hotel fit under the ceiling motor</td><td>7 × 19 = <b>133 shaking</b> + caddy, against 144 + 20 for A1</td></tr>
@@ -365,7 +499,7 @@ html{scroll-padding-top:16px}
 <tr><td>Belts sit under the hotels</td><td>Hard to inspect or replace; wear items in humid H₂O₂ air (unsolved)</td></tr>
 <tr><td>316 SS slewing ring is made to order; station is new engineering</td><td>Lead time and H₂O₂ checks; A1 reuses the V6 robot</td></tr>
 </table>
-<p class="cap">Table 14 — What the carousel model showed. <b>Verdict: A1 stays.</b> The carousel's only real gain is near-nonstop shaking (≈ 99 % vs ≈ 95 %).</p>
+<p class="cap">Table 15 — What the carousel model showed. <b>Verdict: A1 stays.</b> The carousel's only real gain is near-nonstop shaking (≈ 99 % vs ≈ 95 %).</p>
 
 <h1 id="risks">7. Risks and verification</h1>
 <table class="stack">
@@ -376,9 +510,9 @@ html{scroll-padding-top:16px}
 <tr><td>NS2 force and life at 37 °C / 95 %RH</td><td>Room-temperature catalog value</td><td>Rig: 5,000 toggles hot and humid</td><td>Hold ≥ 2× load after test</td><td class="n">2</td></tr>
 <tr><td>Reed tells PARK / SHAKE / in-between apart</td><td>One switch per hotel</td><td>Rig with forced intermediate states; Hall sensor as fallback</td><td>All states read correctly</td><td class="n">2</td></tr>
 <tr><td>Clutch parts</td><td>LF6X hole diameter unread; Misumi bush not chosen; shoulder screw thread</td><td>Vendor drawings, or switch to LF6</td><td>Drawing confirms fit</td><td class="n">1</td></tr>
-<tr><td>Plate creep, slosh and lid wetting</td><td>Positive corner hold, SF ≈ 9 (5.7)</td><td>Rig: filled 6-well plates at 150 rpm</td><td>No creep, no spill, dry lids</td><td class="n">2</td></tr>
-<tr><td>Spatula reach and push force (Q10)</td><td>Not checked</td><td>V6 spatula in CAD; push test on the rig</td><td>Fingers 1.5 mm clear at ≤ 5 N</td><td class="n">1</td></tr>
-<tr><td>Finger force loss at 37 °C / 95 %RH</td><td>481 MPa vs 965 yield</td><td>5,000 cycles hot and humid</td><td>Force ≥ 80 % of new</td><td class="n">2</td></tr>
+<tr><td>Plate creep, slosh and lid wetting</td><td>Positive corner hold, SF ≈ 8 (5.7)</td><td>Rig: filled 6-well plates at 150 rpm</td><td>No creep, no spill, dry lids</td><td class="n">2</td></tr>
+<tr><td>Spatula reach and push force (Q10)</td><td>Not checked</td><td>V6 spatula in CAD; push test on the rig</td><td>Fingers open 1.5 mm behind the plate with a push of ≈ 5.3 N</td><td class="n">1</td></tr>
+<tr><td>Finger force loss at 37 °C / 95 %RH</td><td>445 MPa vs 1600 yield, ±580 fatigue</td><td>5,000 cycles hot and humid</td><td>Force ≥ 80 % of new</td><td class="n">2</td></tr>
 <tr><td>Lid variety (Q11)</td><td>Lids not standardized</td><td>6/24/96-well ULA plates with lids at 150 rpm</td><td>No lid shift, no plate creep</td><td class="n">2</td></tr>
 <tr><td>Place with fingers closed</td><td>Chamfered tines, analysis only</td><td>Forced short-stroke places</td><td>Plate seats or the fault is detected</td><td class="n">2</td></tr>
 <tr><td>Motor heat and H₂O₂ seals</td><td>5–8 W per row estimate</td><td>Sealed can in a V6 tub; H₂O₂ exposure cycles</td><td>Chamber 37 ±0.2 °C; seals intact</td><td class="n">2–3</td></tr>
@@ -388,19 +522,19 @@ html{scroll-padding-top:16px}
 <tr><td>Requirement sheet</td><td>Published protocols only</td><td>Answer Q1</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
 <tr><td>Organoid outcome</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101)</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
 </table>
-<p class="cap">Table 15 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
+<p class="cap">Table 16 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
 
 <h1 id="plan">8. Build plan</h1>
 <table class="stack">
 <thead><tr><th>Phase</th><th>Work</th><th>Exit criterion</th><th>Weeks</th><th>Status</th></tr></thead>
 <tr><td>0. Freeze</td><td>Concept and capacity chosen; answer Q1–Q11</td><td>Table 1 fully confirmed</td><td class="n">1</td><td>Concept done; questions open</td></tr>
 <tr><td>1. CAD integration</td><td>92 mm hotels, plinth, drives and clutch units in the V6 STEP; robot sweep; tolerance stack; vendor drawings</td><td>All clearances ≥ 3 mm worst case; parts confirmed</td><td class="n">2–3</td><td>Next</td></tr>
-<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp comb and slosh; sealed motor can</td><td>Table 15 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
+<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp comb and slosh; sealed motor can</td><td>Table 16 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
 <tr><td>3. One-row prototype</td><td>One row in a V6 tub with firmware interlocks; 4 weeks at 70 rpm loaded</td><td>Chamber 37 ±0.2 °C; duty ≥ 95 %; vibration measured</td><td class="n">6–8</td><td>—</td></tr>
 <tr><td>4. Biology check</td><td>Organoids in the prototype vs a bench orbital shaker</td><td>Equivalent organoid size and variability</td><td class="n">8–12</td><td>—</td></tr>
 <tr><td>5. Full build</td><td>Both rows, DFM of hotel frames, service and belt-replacement procedure</td><td>Full system passes phase 3 tests</td><td class="n">8–10</td><td>—</td></tr>
 </table>
-<p class="cap">Table 16 — Phases with exit criteria. Durations are estimates.</p>
+<p class="cap">Table 17 — Phases with exit criteria. Durations are estimates.</p>
 
 <h1 id="models">9. Models and sources</h1>
 <ul>
@@ -534,7 +668,7 @@ function setup(id,W,H,dur,draw){
 function clampDraw(x,t,o){
  o=o||{};
  const ex=o.ex||3,k=1.55,vs=o.spd||1.5,G='#2e7d32',RED=C.crank,YEL=C.parkS,LIFT=9;
- const corner=.5*ex*k,stop=1*ex*k,clear=1.5*ex*k,gap=3*ex*k,gapY=2*ex*k,armLen=10+clear,tipOut=300,tipFull=10,tipPick=tipFull+corner;
+ const corner=.5*ex*k,stop=1.5*ex*k,clear=1.0*ex*k,gap=2.5*ex*k,gapY=2*ex*k,armLen=10+clear,tipOut=300,tipFull=10,tipPick=tipFull;
  const PL=127.8*k,PW=85.5*k,HW=92*k;
  const bx=(a,b,c,d,f,s,da)=>rect(x,(a+c)/2,(b+d)/2,c-a,d-b,0,f,s,da);
  const arrow=(a,b,c,d,col)=>{line(x,[[a,b],[c,d]],col,2.5);const h=Math.atan2(d-b,c-a);x.fillStyle=col;x.beginPath();x.moveTo(c,d);x.lineTo(c-8*Math.cos(h-.45),d-8*Math.sin(h-.45));x.lineTo(c-8*Math.cos(h+.45),d-8*Math.sin(h+.45));x.fill()};
@@ -547,7 +681,7 @@ function clampDraw(x,t,o){
  else if(t<15.5){tip=tipPick;lift=LIFT*seg(t,14.5,15.5);carry=true}
  else{tip=tipPick+(tipOut-tipPick)*seg(t,15.5,16.8);lift=LIFT;carry=true}
  const padFree=Math.min(stop,tip-armLen);
- const rear=carry?tip-10:(t<13?cl(padFree,0,corner):corner);
+ const rear=carry?(t<14?tip-10:corner+(tip-tipFull)):(t<13?cl(padFree,0,corner):corner);
  const pd=carry?padFree:Math.min(padFree,corner);
  const pr=t<6?0:t<14.5?cl(rear/corner,0,1):1;
  const contact=!carry&&pd>=rear-0.01&&t>6.5;
@@ -580,8 +714,8 @@ function clampDraw(x,t,o){
  /* fixed side labels */
  txt(x,'rear wall',WX-7,YS-120,{z:11,c:C.mut});txt(x,'front lip',LX+3,YS+24,{z:11,c:C.mut,al:'center'});
  txt(x,'to aisle ▸',314,YS-110,{z:11,c:C.mut,al:'right'});
- line(x,[[WX,YS+34],[X0,YS+34]],C.ink,1.5);line(x,[[WX,YS+30],[WX,YS+38]],C.ink,1.5);line(x,[[X0,YS+30],[X0,YS+38]],C.ink,1.5);
- txt(x,'rear gap'+(ex>1?' ×'+ex:''),WX-4,YS+48,{z:11,c:C.mut});
+ line(x,[[WX,YS+34],[X0+corner,YS+34]],C.ink,1.5);line(x,[[WX,YS+30],[WX,YS+38]],C.ink,1.5);line(x,[[X0+corner,YS+30],[X0+corner,YS+38]],C.ink,1.5);
+ txt(x,'rear gap 3.0'+(ex>1?' ×'+ex:''),WX-4,YS+48,{z:11,c:C.mut});
  const lg=(y,col,s,dash)=>{line(x,[[12,y],[34,y]],col,3,dash);txt(x,s,40,y,{z:11,c:C.ink})};
  lg(290,RED,'plate tine, 8 mm high, 45° pad');lg(306,YEL,'lid tine, 4 mm high');lg(322,RED,'release arm: the spatula tip pushes it',[3,2]);lg(338,'#4a5a6a','spine on the rear wall, stop tab');
  /* ---- top view ---- */
@@ -604,7 +738,7 @@ function clampDraw(x,t,o){
  line(x,[[TX0+pd,yp],[TX0+pd+armLen,yp]],RED,2.5,[3,2]);
  bx(TX0+stop+armLen,yp-4,TX0+stop+armLen+4,yp+4,'#4a5a6a');
  if(contact){const px=TX0+pd;arrow(px+4,yp+3,px+34,yp+33,G);arrow(px+4,yp+3,px+34,yp+3,G);arrow(px+4,yp+3,px+4,yp+33,G);
-  txt(x,'X 2.7 N',px+38,yp+3,{z:11,c:G,b:1});txt(x,'Y 2.7 N',px+8,yp+44,{z:11,c:G,b:1})}
+  txt(x,'X 2.5 N',px+38,yp+3,{z:11,c:G,b:1});txt(x,'Y 2.5 N',px+8,yp+44,{z:11,c:G,b:1})}
  x.restore();
  /* fixed top labels */
  txt(x,'left wall (datum)',TX0+8,YB+30,{z:11,c:C.mut});txt(x,'front lip (datum)',LT+7,YT-14,{z:11,c:C.mut,al:'right'});
@@ -612,7 +746,7 @@ function clampDraw(x,t,o){
  txt(x,'rear gap'+(ex>1?' ×'+ex:''),TW+8,YB+46,{z:11,c:C.mut});
  const oc=[596,56];dot(x,oc[0],oc[1],r,null,'#b4bfca');dot(x,oc[0]+ox,oc[1]+oy,3.5,C.crank);txt(x,'19 mm orbit',oc[0],oc[1]+r+12,{z:11,c:C.mut,al:'center'});
  arrow(334,322,360,322,G);txt(x,'clamp force on plate: into the front-left corner',366,322,{z:11,c:C.ink});
- return cap(t,[[4,'Place: spatula tip opens the fingers before the plate arrives'],[6,'Plate lowered into the pocket'],[9.5,'Spatula withdraws: fingers push plate and lid into the corner'],[13,'Shaking: 19 mm orbit, plate held, SF ≈ 9 at 150 rpm'],[16.8,'Pick: tip opens the fingers, plate lifts over the lip'],[18,'Spatula out, fingers back on their stop']]);
+ return cap(t,[[4,'Place: spatula tip opens the fingers before the plate arrives'],[6,'Plate lowered into the pocket'],[9.5,'Spatula withdraws: fingers push plate and lid into the corner'],[13,'Shaking: 19 mm orbit, plate held, SF ≈ 8 at 150 rpm'],[16.8,'Pick: tip opens the fingers, plate lifts over the lip'],[18,'Spatula out, fingers back on their stop']]);
 }
 
 setup('anClamp',640,380,18,(x,t)=>clampDraw(x,t));
