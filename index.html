@@ -89,14 +89,14 @@ html{scroll-padding-top:16px}
 <main>
 
 <h1 id="top">Shaking incubator for 3D organoid culture</h1>
-<p><em>Design journal · rev 3 · 11 December 2026</em></p>
+<p><em>Design journal · rev 4 · 12 December 2026</em></p>
 <table>
 <tr><th style="width:29%">Item</th><th>Value</th></tr>
 <tr><td>Machine</td><td>INC V6 automated CO₂ incubator; tub, door, footprint and robot program unchanged, storage redesigned</td></tr>
 <tr><td>Goal</td><td>19 mm orbital shaking for organoid plates, on/off per hotel, plates clamped, fewest parts and motors</td></tr>
 <tr><td>Chosen concept</td><td><b>A1</b>: one motor and belt per row, a 3-crank stage under each hotel, a robot-pressed clutch and lock pin per hotel (decided 11 Dec)</td></tr>
 <tr><td>Capacity</td><td><b>144 shaking plates</b> (9 hotels × 16) + <b>20 static caddy slots</b>; auto load port kept</td></tr>
-<tr><td>Status</td><td>Paper design with catalog parts and control sequence. Next: CAD integration and one-hotel bench rig</td></tr>
+<tr><td>Status</td><td>Paper design with catalog parts and control sequence; plates clamped by a spatula-released spring comb, one part per hotel. Next: CAD integration and one-hotel bench rig</td></tr>
 </table>
 <p class="links">Interactive models: <a href="sim/">2D layout simulation</a> <a href="model3d/">3D mechanism model</a> <a href="alternatives/">alternatives comparison</a> <a href="carousel/">carousel explainer</a> <a href="carousel3d/">carousel 3D model</a> · <a href="team/"><b>Team ideas: add yours</b></a></p>
 
@@ -105,8 +105,10 @@ html{scroll-padding-top:16px}
 <li><p><strong>A1 fits the unchanged V6 tub with no capacity loss.</strong> New 92 mm sheet-metal hotels at the V6 105 mm pitch leave 3.5 mm between neighbours at the ±9.5 mm orbit. The crank stack fits under the first plate (Z 676 vs 681), so all 16 slots per hotel stay.</p></li>
 <li><p><strong>Two motors add shaking to all 9 hotels.</strong> Each row has one sealed motor and belt; the rows run 180° apart so their forces mostly cancel. Each hotel can be parked (static) by the robot pressing a plunger; no powered actuator per hotel.</p></li>
 <li><p><strong>The robot program stays V6.</strong> At HOME every hotel stands exactly at its V6 position. Rows hold whenever the robot moves, which gives <b>≈ 95 % shaking</b> at 100 moves a day. The only robot change is +20 mm Z stroke to reach the plunger.</p></li>
+<li><p><strong>Plates are clamped by one spring comb per hotel.</strong> A finger pair per slot pushes plate and lid into a corner (safety factor ≈ 9 at 150 rpm); the robot spatula opens only the slot it serves. No actuator, no electrics (5.7).</p></li>
+
 <li><p><strong>Park and unpark are robot tasks</strong> that hold both rows for about 10 s; a reed switch confirms every state change. Park states are mechanical and survive power loss.</p></li>
-<li><p><strong>Main open risks:</strong> robot sweep not yet checked in real CAD, latch behaviour at 37 °C / 95 %RH, motor heat and H₂O₂ inside the chamber, and the missing "Broad Organoid" requirement sheet (section 7).</p></li>
+<li><p><strong>Main open risks:</strong> robot sweep not yet checked in real CAD, latch behaviour at 37 °C / 95 %RH, motor heat and H₂O₂ inside the chamber, spatula reach and push for the clamp (Q10), and the missing "Broad Organoid" requirement sheet (section 7).</p></li>
 </ul>
 
 <h1 id="requirements">2. Requirements and status</h1>
@@ -119,7 +121,7 @@ html{scroll-padding-top:16px}
 <tr><td>Auto load port</td><td>V6 load port for transfer to other instruments</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Capacity</td><td>144 shaking + 20 caddy (fits the V6 tub)</td><td>Follows from the two above</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Shake / static per hotel</td><td>Each hotel independently on or off</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
-<tr><td>Clamping</td><td>Plate held while shaking, no actuator</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Clamping</td><td>Every plate and its lid held in-plane while shaking, as in Thermo shaking incubators; passive, opened by the robot spatula, no actuator</td><td>You, 12 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Parts and motors</td><td>Fewest possible, compact, reliable</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Environment</td><td>37 °C ±0.2, 5 % CO₂, ≥ 90 %RH</td><td>All three organoid protocols; V6 spec</td><td><span class="t tS">Source</span></td></tr>
 <tr><td>Motion</td><td>Orbital, 19 mm diameter, plate translates without rotating</td><td>Thermo 88881101 shaker; Eigenhuis 2023; Toronto protocol</td><td><span class="t tS">Source</span></td></tr>
@@ -157,6 +159,8 @@ html{scroll-padding-top:16px}
 <div class="q"><b class="k">Q7. Robot moves per day</b> and peak bursts? <em>Assumed ~100 per day.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/7">Discuss (#7)</a></div>
 <div class="q"><b class="k">Q8. Vibration and noise limits, cost target.</b> <em>Not defined.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/8">Discuss (#8)</a></div>
 <div class="q"><b class="k">Q9. Power loss and H₂O₂ cycle:</b> rows stop, park states hold mechanically, controller re-homes rows before the robot (section 5.6). <em>Confirm this is the wanted behaviour.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/9">Discuss (#9)</a></div>
+<div class="q"><b class="k">Q10. V6 spatula:</b> where is the tip at full depth relative to the plate rear, how wide is it, does it place by lowering, and can its drive push ≈ 4 N in the last 2.5 mm? (Check in the V6 CAD.) <em>If no: concept 3 or a small passive tab on the spatula.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/10">Discuss (#10)</a></div>
+<div class="q"><b class="k">Q11. Which plates and lids must the clamp take</b> (6/24/96-well ULA, lidless, low-evaporation lids)? <em>Lid skirts are not standardized; assumed lid skirt within 8–20 mm above the shelf.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/11">Discuss (#11)</a></div>
 
 <h1 id="v6">4. V6 constraints</h1>
 <img src="figures/fig3_real_footprint.png" alt="Real V6 footprint">
@@ -185,7 +189,7 @@ html{scroll-padding-top:16px}
 <tr><td>Row drive</td><td>NEMA17 closed-loop motor (same type as the V6 robot motors) in a sealed SS can; AT5 10 mm belt; 2:1; home flag per row; rows phase-locked 180°</td><td class="n">2</td></tr>
 <tr><td>Crank stage</td><td>3 cranks per hotel (1 driven, 2 idlers), e = 9.5 mm, 626-2RS bearings</td><td class="n">9</td></tr>
 <tr><td>Clutch and park unit</td><td>Ball-spline dog clutch + cone lock pin, toggled by a fixed plunger the robot presses (5.3)</td><td class="n">9</td></tr>
-<tr><td>Plate clamp</td><td>Pocketed nest + 2–3 N spring-steel leaf</td><td class="n">2 per slot</td></tr>
+<tr><td>Plate clamp</td><td>Spatula-released corner comb: one laser-cut spring-steel part per hotel, a finger pair per slot holds plate and lid</td><td class="n">9</td></tr>
 <tr><td>Sensors</td><td>1 reed switch per hotel; encoder + home flag per row</td><td class="n">9 + 2</td></tr>
 <tr><td>Robot</td><td>V6 hardware and program; Z stroke +20 mm down; one new Z teach point; row-hold interlock</td><td class="n">1</td></tr>
 </table>
@@ -270,16 +274,51 @@ html{scroll-padding-top:16px}
 <tr><td>Reed between states after unpark (nut on the dowel tip)</td><td>Keep rows held, jog the row ±2° until the nut drops in, recheck; otherwise alert the operator</td></tr>
 <tr><td>Latch lets go while the row runs</td><td>Nut rides the dowel tip and drops in at the HOME angle (in phase). Reed polled continuously: an intermediate reading stops the row at HOME and the robot re-latches</td></tr>
 <tr><td>Belt tooth jump</td><td>Home flag missing at the expected count: stop at HOME, re-home slowly</td></tr>
+<tr><td>Spatula stops short on a place</td><td>The fingers stay at the stop and the plate flange can land on a tine top. Tine tops are chamfered 45°; full depth is confirmed by the spatula reaching its teach point. Tested on the rig</td></tr>
+<tr><td>Finger set or relaxation at 37 °C / 95 %RH</td><td>Stress is 50 % of yield; force is measured after 5,000 cycles hot and humid</td></tr>
 <tr><td>Power loss</td><td>Park states hold mechanically. On power-up, rows home slowly first with no robot motion; then the robot homes. Reed switches rebuild the park map, so nothing needs storing</td></tr>
 </table>
 <p class="cap">Table 8 — Fault handling.</p>
 
 <h2 id="arch-clamp">5.7 Plate clamping</h2>
+<div class="anim" id="anClamp"><canvas role="img" aria-label="Side and top view of one slot: the spatula tip opens the clamp fingers and places the plate, the fingers push plate and lid into the front-left corner, the slot shakes on a 19 mm orbit, and the spatula tip opens the fingers again to pick the plate"></canvas><div class="ctl"><button type="button">Pause</button><input type="range" min="0" value="0" aria-label="Animation time"></div><div class="acap"></div></div>
+<p class="cap">Animation 4 — One slot, side and top view: place, clamp, shake, pick. The rear gap and the finger travel are drawn ×3.</p>
+<p>Every plate and its lid are held in-plane while shaking, as in the Thermo Cytomat 2 shaking towers, which clamp plate and lid separately (<a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">flyer</a>). The clamp is passive and opens only when the spatula reaches in. At 150 rpm and 19 mm the load is 2.34 m/s²: 0.35 N on a 0.15 kg plate and 0.06 N on a ~25 g lid, all in the plane, none vertical.</p>
+<table class="stack">
+<thead><tr><th>Concept</th><th>Parts per 144 slots</th><th>Hold</th><th>Robot</th><th>Verdict</th></tr></thead>
+<tr><td>1. Always-on top leaf (earlier design): 2 leaves press the lid down</td><td class="n">288 leaves</td><td>Friction only, SF 3.8; force varies with plate height 14–22 mm</td><td>Lifts and drags against the leaf; scuffs lids</td><td>Replaced</td></tr>
+<tr><td><b>2. Spatula-released corner comb</b>: one comb per hotel, a finger pair per slot pushes plate and lid into the front-left corner</td><td class="n"><b>9 combs + 27 screws</b></td><td>Positive in-plane, SF ≈ 9 in X and Y; plate and lid held separately</td><td>No change if the spatula tip reaches the release arm and can push ≈ 4 N (Q10)</td><td><b>Recommended</b></td></tr>
+<tr><td>3. Row-actuated clamp bar (Thermo-like, active): a bar per hotel, released at HOME by one sealed actuator per row</td><td class="n">9 bars, 144 sprung fingers, 2 actuators, 2 rails</td><td>Positive</td><td>Independent of the spatula; all hotels of a row unclamp during any access</td><td>Fallback if Q10 fails</td></tr>
+<tr><td>4. High-friction FKM pads on each shelf</td><td class="n">288 pads</td><td>Friction only, SF ≈ 3.8 at μ 0.9; lid free</td><td>None</td><td>Fails "lid held"</td></tr>
+</table>
+<p class="cap">Table 9 — Clamp concepts compared.</p>
 <ul>
-<li><p><strong>Pocketed nest:</strong> rear stop, side datums, 1.5–2 mm front lip. The spatula lowers the plate into the pocket, so it is captured sideways.</p></li>
-<li><p><strong>Spring hold-down leaf</strong> (SS301 / 17-7PH, 0.2–0.3 mm, 2–3 N): friction 0.3 × (1.47 + 3) = 1.34 N against 0.35 N inertia at 150 rpm, <b>safety factor 3.8</b> (about 17 at 70 rpm).</p></li>
-<li><p><strong>Always clamped, no actuator.</strong> The robot lifts against the spring to pick.</p></li>
+<li><p><strong>Datums:</strong> the front lip (1.5–2 mm high, aisle side) and the left side wall of the hotel. The plate's place pose is set 0.5 mm short of the lip.</p></li>
+<li><p><strong>Comb:</strong> one part per hotel, laser-cut and formed from SS 301 full-hard strip (ASTM A666, yield ≥ 965 MPa) or 17-7PH CH900, t 0.5 mm. The spine is fixed to the hotel rear wall with 3 × M3 A4 screws. Per slot one finger pair lies in the 3 mm gap between the plate rear and the rear wall (V6: plate rear X −79, wall X −82).</p></li>
+<li><p><strong>Plate tine:</strong> horizontal cantilever, L 45 mm, height 8 mm, root at mid-rear, tip at the rear-right corner with a 45° pad. The pad touches the plate's bottom flange 0.6–2.0 mm above the shelf, a band that exists on every SBS variant (<a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">ANSI SLAS 3-2004</a>: flange height short 2.41 ± 0.38, medium 6.10, tall 7.62 mm; interruptions only on the long sides, the pad touches the rear short side).</p></li>
+<li><p><strong>Lid tine:</strong> same shape, height 4 mm, 8–20 mm above the shelf, touches the lid skirt corner.</p></li>
+<li><p><strong>Release arm:</strong> formed from the plate-tine tip, runs forward under the plate in the spatula lane; its end face is where the spatula tip pushes. A hook links the lid tine to the arm with 0.5 mm lost motion, so one push opens both.</p></li>
+<li><p><strong>Stop:</strong> a tab on the shelf holds the free fingers 1 mm forward of the plate rear (preloaded 4 mm), so an empty slot is ready for a place.</p></li>
 </ul>
+<table class="stack">
+<thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+<tr><td>Plate tine stiffness</td><td>k = 3EI/L³ = 0.55 N/mm</td><td>Lid tine 0.28 N/mm</td></tr>
+<tr><td>Hold force on a plate</td><td>5 mm deflection → 2.7 N along X; the 45° pad gives ≈ 2.7 N X + 2.7 N Y into the datums</td><td>Lid tine 1.4 N</td></tr>
+<tr><td>Fully opened</td><td>6.5 mm → 3.6 N; bending stress 481 MPa</td><td>Yield 965 MPa, SF 2.0</td></tr>
+<tr><td>Inertia at 150 rpm</td><td>Plate 0.35 N, lid 0.06 N</td><td>a = 2.34 m/s²</td></tr>
+<tr><td>Safety factor, plate (X and Y)</td><td>(2.7 + 0.44 friction) / 0.35 ≈ <b>9</b></td><td>≈ 40 at 70 rpm</td></tr>
+<tr><td>Safety factor, lid</td><td>1.4 / 0.06 ≈ 20</td><td>—</td></tr>
+<tr><td>Plate length tolerance ±0.25 mm</td><td>Force changes by ±0.14 N</td><td>—</td></tr>
+<tr><td>Spatula load</td><td>≈ 4 N in the last 2.5 mm of stroke</td><td>Q10</td></tr>
+</table>
+<p class="cap">Table 10 — Clamp numbers (plate tine, SS 301 or 17-7PH, t 0.5 mm).</p>
+<ol>
+<li><p><strong>Place:</strong> the spatula carries the plate in. 2.5 mm before full depth its tip meets the release arm and pushes the fingers back with it; the plate rear always stays 1.5 mm clear of the finger. At full depth the plate lowers into the pocket. The spatula withdraws; the fingers follow it forward, touch the plate after 1.5 mm and push it the last 0.5 mm into the front-left corner.</p></li>
+<li><p><strong>Shake:</strong> all 144 plates are clamped. The served slot re-clamps when the spatula leaves, before the rows restart.</p></li>
+<li><p><strong>Pick:</strong> the spatula enters under the plate and its tip opens the fingers at full depth. The plate lifts clear of the lip, the spatula withdraws and the fingers come back to their stop.</p></li>
+</ol>
+<p><strong>Fit.</strong> The comb sits inside the 92 mm hotel in the existing 3 mm rear gap; nothing is outside the hotel envelope. Neighbour gap 3.5 mm, slot pitch 34.5 mm, crank stack and duct clearance are unchanged. No motors, sensors or electrics; it works through power loss and parked hotels stay clamped. All stainless, no elastomer (H₂O₂ OK). The fingers do not slide during shaking, so the plates are not abraded. Faults are in Table 8.</p>
+<p class="links">Interactive clamp model: <a href="clamp/">one slot, place / shake / pick</a></p>
 
 <h2 id="arch-loads">5.8 Loads, torque, life</h2>
 <table class="stack">
@@ -292,7 +331,7 @@ html{scroll-padding-top:16px}
 <tr><td>Motor torque needed</td><td>0.2–0.3 N·m</td><td>0.59 N·m available (≈ 2×)</td></tr>
 <tr><td>Heat into chamber</td><td>5–8 W per row</td><td>Thermal test needed</td></tr>
 </table>
-<p class="cap">Table 9 — Paper checks, worst case.</p>
+<p class="cap">Table 11 — Paper checks, worst case.</p>
 
 <h1 id="why">6. Why A1</h1>
 <table class="stack">
@@ -303,7 +342,7 @@ html{scroll-padding-top:16px}
 <tr><td>A3 zoned rows</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">5</td><td>Fixed shake / static split, no per-hotel choice</td></tr>
 <tr><td>A4 motor per hotel</td><td class="n">144 + 20</td><td class="n">≈ 95 %</td><td class="n">13</td><td>Only needed for per-hotel speed; 9 motors, ~30 W heat</td></tr>
 </table>
-<p class="cap">Table 10 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
+<p class="cap">Table 12 — Concepts compared under the confirmed requirements. Rejected early: one platform for all storage, solenoid clutches, per-slot shakers, rocking motion, ring of hotels with a central robot (does not fit), twin towers.</p>
 
 
 <h2 id="carousel">6.1 Carousel checked in detail</h2>
@@ -316,7 +355,7 @@ html{scroll-padding-top:16px}
 <tr><td>Stopping one hotel</td><td>Same clutch module as A1. The station presses a plunger on the deck rim: the nut lifts off the dowel, a cone pin locks the hotel, the others keep shaking. One reed sensor on the station reads the hotel in front</td><td>THK LF6X nut, Ø 2 dowel, Sugatsune NS2, Littelfuse 59140</td></tr>
 <tr><td>Transfer station</td><td>Back-left corner: lift, turn ~135° between carousel and load-port window, V6 spatula module</td><td>igus drylin ZLW axis, igus PRT-01-30, 3 motors</td></tr>
 </table>
-<p class="cap">Table 11 — Carousel mechanism. Motors: 5 (index, shake, 3 station) against 6 for A1.</p>
+<p class="cap">Table 13 — Carousel mechanism. Motors: 5 (index, shake, 3 station) against 6 for A1.</p>
 <table class="stack">
 <thead><tr><th>Finding</th><th>Effect</th></tr></thead>
 <tr><td>Only 19 slots per hotel fit under the ceiling motor</td><td>7 × 19 = <b>133 shaking</b> + caddy, against 144 + 20 for A1</td></tr>
@@ -326,7 +365,7 @@ html{scroll-padding-top:16px}
 <tr><td>Belts sit under the hotels</td><td>Hard to inspect or replace; wear items in humid H₂O₂ air (unsolved)</td></tr>
 <tr><td>316 SS slewing ring is made to order; station is new engineering</td><td>Lead time and H₂O₂ checks; A1 reuses the V6 robot</td></tr>
 </table>
-<p class="cap">Table 12 — What the carousel model showed. <b>Verdict: A1 stays.</b> The carousel's only real gain is near-nonstop shaking (≈ 99 % vs ≈ 95 %).</p>
+<p class="cap">Table 14 — What the carousel model showed. <b>Verdict: A1 stays.</b> The carousel's only real gain is near-nonstop shaking (≈ 99 % vs ≈ 95 %).</p>
 
 <h1 id="risks">7. Risks and verification</h1>
 <table class="stack">
@@ -337,7 +376,11 @@ html{scroll-padding-top:16px}
 <tr><td>NS2 force and life at 37 °C / 95 %RH</td><td>Room-temperature catalog value</td><td>Rig: 5,000 toggles hot and humid</td><td>Hold ≥ 2× load after test</td><td class="n">2</td></tr>
 <tr><td>Reed tells PARK / SHAKE / in-between apart</td><td>One switch per hotel</td><td>Rig with forced intermediate states; Hall sensor as fallback</td><td>All states read correctly</td><td class="n">2</td></tr>
 <tr><td>Clutch parts</td><td>LF6X hole diameter unread; Misumi bush not chosen; shoulder screw thread</td><td>Vendor drawings, or switch to LF6</td><td>Drawing confirms fit</td><td class="n">1</td></tr>
-<tr><td>Plate creep, slosh and lid wetting</td><td>Friction estimate (SF 3.8)</td><td>Rig: filled 6-well plates at 150 rpm</td><td>No creep, no spill, dry lids</td><td class="n">2</td></tr>
+<tr><td>Plate creep, slosh and lid wetting</td><td>Positive corner hold, SF ≈ 9 (5.7)</td><td>Rig: filled 6-well plates at 150 rpm</td><td>No creep, no spill, dry lids</td><td class="n">2</td></tr>
+<tr><td>Spatula reach and push force (Q10)</td><td>Not checked</td><td>V6 spatula in CAD; push test on the rig</td><td>Fingers 1.5 mm clear at ≤ 5 N</td><td class="n">1</td></tr>
+<tr><td>Finger force loss at 37 °C / 95 %RH</td><td>481 MPa vs 965 yield</td><td>5,000 cycles hot and humid</td><td>Force ≥ 80 % of new</td><td class="n">2</td></tr>
+<tr><td>Lid variety (Q11)</td><td>Lids not standardized</td><td>6/24/96-well ULA plates with lids at 150 rpm</td><td>No lid shift, no plate creep</td><td class="n">2</td></tr>
+<tr><td>Place with fingers closed</td><td>Chamfered tines, analysis only</td><td>Forced short-stroke places</td><td>Plate seats or the fault is detected</td><td class="n">2</td></tr>
 <tr><td>Motor heat and H₂O₂ seals</td><td>5–8 W per row estimate</td><td>Sealed can in a V6 tub; H₂O₂ exposure cycles</td><td>Chamber 37 ±0.2 °C; seals intact</td><td class="n">2–3</td></tr>
 <tr><td>Belt in humid H₂O₂ air; stretch over months</td><td>Material family only</td><td>Vendor confirmation; home flag checked every revolution</td><td>Vendor OK; drift &lt; 1°</td><td class="n">2–3</td></tr>
 <tr><td>Hotel frame datum for the spatula</td><td>Not designed</td><td>Prototype sheet-metal hotel, measure</td><td>±0.3 mm</td><td class="n">2</td></tr>
@@ -345,25 +388,26 @@ html{scroll-padding-top:16px}
 <tr><td>Requirement sheet</td><td>Published protocols only</td><td>Answer Q1</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
 <tr><td>Organoid outcome</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101)</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
 </table>
-<p class="cap">Table 13 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
+<p class="cap">Table 15 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
 
 <h1 id="plan">8. Build plan</h1>
 <table class="stack">
 <thead><tr><th>Phase</th><th>Work</th><th>Exit criterion</th><th>Weeks</th><th>Status</th></tr></thead>
-<tr><td>0. Freeze</td><td>Concept and capacity chosen; answer Q1–Q9</td><td>Table 1 fully confirmed</td><td class="n">1</td><td>Concept done; questions open</td></tr>
+<tr><td>0. Freeze</td><td>Concept and capacity chosen; answer Q1–Q11</td><td>Table 1 fully confirmed</td><td class="n">1</td><td>Concept done; questions open</td></tr>
 <tr><td>1. CAD integration</td><td>92 mm hotels, plinth, drives and clutch units in the V6 STEP; robot sweep; tolerance stack; vendor drawings</td><td>All clearances ≥ 3 mm worst case; parts confirmed</td><td class="n">2–3</td><td>Next</td></tr>
-<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp and slosh; sealed motor can</td><td>Table 13 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
+<tr><td>2. Bench rigs</td><td>One-hotel crank stage + clutch (5,000 toggles hot and humid, latch at speed); clamp comb and slosh; sealed motor can</td><td>Table 15 phase-2 criteria met</td><td class="n">4–6</td><td>—</td></tr>
 <tr><td>3. One-row prototype</td><td>One row in a V6 tub with firmware interlocks; 4 weeks at 70 rpm loaded</td><td>Chamber 37 ±0.2 °C; duty ≥ 95 %; vibration measured</td><td class="n">6–8</td><td>—</td></tr>
 <tr><td>4. Biology check</td><td>Organoids in the prototype vs a bench orbital shaker</td><td>Equivalent organoid size and variability</td><td class="n">8–12</td><td>—</td></tr>
 <tr><td>5. Full build</td><td>Both rows, DFM of hotel frames, service and belt-replacement procedure</td><td>Full system passes phase 3 tests</td><td class="n">8–10</td><td>—</td></tr>
 </table>
-<p class="cap">Table 14 — Phases with exit criteria. Durations are estimates.</p>
+<p class="cap">Table 16 — Phases with exit criteria. Durations are estimates.</p>
 
 <h1 id="models">9. Models and sources</h1>
 <ul>
 <li><a href="sim/">2D layout simulation</a>: top view, orbit clearance, park / shake by robot press, plate pick.</li>
 <li><a href="model3d/">3D mechanism model</a>: one hotel, whole chamber, and the clutch close-up with the real parts.</li>
 <li><a href="alternatives/">Alternatives comparison</a>: every concept considered, A1 marked chosen.</li>
+<li><a href="clamp/">Clamp model</a>: one slot, side and top view, place / shake / pick.</li>
 <li><a href="carousel/">Carousel explainer</a> (step-by-step top view) and <a href="carousel3d/">carousel 3D model</a> (catalog parts, cutaway, exploded and drive-path views, animated park and autoport cycle).</li>
 </ul>
 <ul>
@@ -371,7 +415,8 @@ html{scroll-padding-top:16px}
 <li>Eigenhuis et al. 2023, cortical organoids at 65 rpm, 1.9 cm orbit: <a href="https://www.frontiersin.org/articles/10.3389/fncel.2023.1114420/full">Frontiers</a></li>
 <li>Cerebral organoid protocol, 90 rpm, 9.5 mm radius: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7167289">PMC7167289</a></li>
 <li>Thermo CO₂-resistant shaker (19 mm orbit): <a href="https://documents.thermofisher.com/TFS-Assets/LED/brochures/CO2-Resistant-Shaker-Brochure.pdf">brochure</a></li>
-<li>Thermo Cytomat 2 shaking towers (per-tower shaking precedent): <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">flyer</a></li>
+<li>Thermo Cytomat 2 shaking towers (per-tower shaking precedent; plate and lid clamped separately): <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">flyer</a></li>
+<li>ANSI SLAS 3-2004, microplate bottom outside flange dimensions (flange height by plate type): <a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">standard</a></li>
 <li>US 8,393,781 B2, belt-driven 3-crank orbital shaker: <a href="https://patents.google.com/patent/US8393781B2/en">Google Patents</a></li>
 </ul>
 </main>
@@ -485,6 +530,92 @@ function setup(id,W,H,dur,draw){
   txt(x,eng?'Reed switch: SHAKE':'Reed switch: PARK',628,22,{al:'right',b:1,c:eng?'#2e7d32':'#b45309'});
   txt(x,'Schematic side section; orbit ×2, strokes ×3.',628,40,{al:'right',c:C.mut,z:11});
   return cap(t,[[4,'SHAKE: the row pulley drives the ball-spline nut through the dowel; the crank orbits the hotel.'],[6,'The row ramps down and holds at HOME.'],[8,'Robot presses the fixed plunger 6 mm (Z 624); the latch holds it at 4.6 mm. The lever lifts the nut (dowel out) and raises the cone pin into the hotel base. Reed switch confirms PARK.'],[12,'PARK: the pulley keeps turning with the row; the hotel stands still, locked by the pin.'],[14,'The row holds at HOME again.'],[16,'Second press releases the latch: the spring drops the nut into the single open hole (in phase), the pin drops, reed confirms SHAKE, and the hotel rejoins its row.']])})}
+/* ---------- plate clamp: one slot, side and top view ---------- */
+function clampDraw(x,t,o){
+ o=o||{};
+ const ex=o.ex||3,k=1.55,vs=o.spd||1.5,G='#2e7d32',RED=C.crank,YEL=C.parkS,LIFT=9;
+ const corner=.5*ex*k,stop=1*ex*k,clear=1.5*ex*k,gap=3*ex*k,gapY=2*ex*k,armLen=10+clear,tipOut=300,tipFull=10,tipPick=tipFull+corner;
+ const PL=127.8*k,PW=85.5*k,HW=92*k;
+ const bx=(a,b,c,d,f,s,da)=>rect(x,(a+c)/2,(b+d)/2,c-a,d-b,0,f,s,da);
+ const arrow=(a,b,c,d,col)=>{line(x,[[a,b],[c,d]],col,2.5);const h=Math.atan2(d-b,c-a);x.fillStyle=col;x.beginPath();x.moveTo(c,d);x.lineTo(c-8*Math.cos(h-.45),d-8*Math.sin(h-.45));x.lineTo(c-8*Math.cos(h+.45),d-8*Math.sin(h+.45));x.fill()};
+ /* state */
+ let tip,lift=0,carry=false;
+ if(t<4){tip=tipOut+(tipFull-tipOut)*seg(t,0,4);lift=LIFT;carry=true}
+ else if(t<6){tip=tipFull;lift=LIFT*(1-seg(t,4,6));carry=true}
+ else if(t<13){tip=tipFull+(tipOut-tipFull)*seg(t,6.3,9)}
+ else if(t<14.5){tip=tipOut+(tipPick-tipOut)*seg(t,13.2,14.5)}
+ else if(t<15.5){tip=tipPick;lift=LIFT*seg(t,14.5,15.5);carry=true}
+ else{tip=tipPick+(tipOut-tipPick)*seg(t,15.5,16.8);lift=LIFT;carry=true}
+ const padFree=Math.min(stop,tip-armLen);
+ const rear=carry?tip-10:(t<13?cl(padFree,0,corner):corner);
+ const pd=carry?padFree:Math.min(padFree,corner);
+ const pr=t<6?0:t<14.5?cl(rear/corner,0,1):1;
+ const contact=!carry&&pd>=rear-0.01&&t>6.5;
+ const amp=seg(t,9.5,10.3)*(1-seg(t,12.4,13)),th=(t-9.5)*TAU*vs,r=9.5*k,ox=amp*r*Math.cos(th),oy=amp*r*Math.sin(th);
+ txt(x,'Side section of one slot',12,18,{b:1,c:C.hotS});txt(x,'Top view of the same slot',334,18,{b:1,c:C.hotS});
+ line(x,[[320,8],[320,372]],'#c9d3dd',1);
+ /* ---- side view ---- */
+ const WX=26,X0=WX+gap,YS=215,LX=X0+PL+corner;
+ x.save();x.beginPath();x.rect(0,28,319,344);x.clip();x.translate(ox,0);
+ bx(WX-7,YS-110,WX,YS+26,C.wall);
+ x.save();x.globalAlpha=.55;bx(WX,YS+1,LX,YS+9,'#e3e9ef','#c9d3dd');x.restore();
+ bx(LX,YS-7,LX+7,YS+9,C.wall);
+ const PX=X0+pd;
+ /* comb: spine, spring, tines, arm, stop */
+ bx(WX,YS-46,WX+4,YS+9,'#4a5a6a');dot(x,WX+2,YS-38,1.6,'#fff');dot(x,WX+2,YS-18,1.6,'#fff');
+ const spr=(y,xe,col)=>{const p=[[WX+4,y]];for(let i=1;i<=5;i++)p.push([WX+4+(xe-WX-4)*i/6,y+(i%2?-3:3)]);p.push([xe,y]);line(x,p,col,1.3)};
+ spr(YS-9,PX-3,RED);spr(YS-28,PX-5,YEL);
+ bx(PX-3,YS-17,PX,YS+5,RED);bx(PX-5,YS-32,PX-2,YS-25,YEL);
+ bx(PX,YS+1.5,PX+armLen,YS+4.5,RED);bx(PX+armLen-3,YS+4.5,PX+armLen,YS+8,RED);
+ bx(X0+stop+armLen,YS+4.5,X0+stop+armLen+4,YS+9,'#4a5a6a');
+ /* plate and lid */
+ const ax=X0+rear,py=YS-lift;
+ x.save();bx(ax,py-30,ax+PL,py,C.plate,C.hotS);
+ bx(ax-2,py-42,ax+PL+2,py-21,'rgba(255,255,255,.55)','#5b6b7b',[4,3]);x.restore();
+ txt(x,'plate + lid',ax+PL/2,py-20,{z:11,al:'center',c:C.ink});
+ /* spatula */
+ const sx=X0+tip;
+ bx(sx,py,sx+330,py+5,'#aab6c2',C.rob);bx(sx,py+5,sx+4,Math.max(py+5,YS+4.5),'#aab6c2',C.rob);
+ x.restore();
+ /* fixed side labels */
+ txt(x,'rear wall',WX-7,YS-120,{z:11,c:C.mut});txt(x,'front lip',LX+3,YS+24,{z:11,c:C.mut,al:'center'});
+ txt(x,'to aisle ▸',314,YS-110,{z:11,c:C.mut,al:'right'});
+ line(x,[[WX,YS+34],[X0,YS+34]],C.ink,1.5);line(x,[[WX,YS+30],[WX,YS+38]],C.ink,1.5);line(x,[[X0,YS+30],[X0,YS+38]],C.ink,1.5);
+ txt(x,'rear gap'+(ex>1?' ×'+ex:''),WX-4,YS+48,{z:11,c:C.mut});
+ const lg=(y,col,s,dash)=>{line(x,[[12,y],[34,y]],col,3,dash);txt(x,s,40,y,{z:11,c:C.ink})};
+ lg(290,RED,'plate tine, 8 mm high, 45° pad');lg(306,YEL,'lid tine, 4 mm high');lg(322,RED,'release arm: the spatula tip pushes it',[3,2]);lg(338,'#4a5a6a','spine on the rear wall, stop tab');
+ /* ---- top view ---- */
+ const TW=342,TX0=TW+gap,YB=258,YT=YB-HW,LT=TX0+PL+corner,yc=(YT+YB)/2,yp=YT+30,yl=YT+17;
+ x.save();x.beginPath();x.rect(322,28,318,344);x.clip();
+ if(amp>.02){bx(TW-6,YT-6,LT+7,YB+6,null,'#b4bfca',[4,3])}
+ x.translate(ox,oy);
+ bx(TW,YT,LT,YB,'#eef4fb');
+ bx(TW-6,YT-6,TW,YB+6,C.wall);bx(TW,YT-6,LT+7,YT,C.wall);bx(TW,YB,LT+7,YB+6,'#5b6b7b');bx(LT,YT,LT+7,YB,'#6b7a8a');
+ bx(TW,YT+10,TW+4,YB-10,'#4a5a6a');for(const yy of[YT+22,yc,YB-22])dot(x,TW+2,yy,1.6,'#fff');
+ const pb=YB-(1-pr)*gapY,pa=TX0+rear;
+ if(sx<640){const s0=Math.max(TX0+tip+(sx-sx),0);bx(TX0+tip,yc-60,TX0+tip+330,yc+60,'rgba(150,165,180,.5)',C.rob)}
+ x.save();if(lift>0)x.globalAlpha=.82;
+ bx(pa,pb-PW,pa+PL,pb,C.plate,C.hotS);
+ bx(pa-2,pb-PW-2,pa+PL+2,pb+2,null,'#5b6b7b',[4,3]);x.restore();
+ txt(x,'plate + lid',pa+PL/2,pb-PW/2,{al:'center',z:12});
+ const tine=(yt,tx,col)=>{x.save();x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(TW+4,yc);x.bezierCurveTo(TW+4,yc+(yt-yc)*.45,tx,yt-(yt-yc)*.35,tx,yt);x.stroke();x.restore()};
+ tine(yl,TX0+pd-5,YEL);tine(yp,TX0+pd-3,RED);
+ rect(x,TX0+pd,yp,7,7,Math.PI/4,'#7a2e0e');
+ line(x,[[TX0+pd,yp],[TX0+pd+armLen,yp]],RED,2.5,[3,2]);
+ bx(TX0+stop+armLen,yp-4,TX0+stop+armLen+4,yp+4,'#4a5a6a');
+ if(contact){const px=TX0+pd;arrow(px+4,yp+3,px+34,yp+33,G);arrow(px+4,yp+3,px+34,yp+3,G);arrow(px+4,yp+3,px+4,yp+33,G);
+  txt(x,'X 2.7 N',px+38,yp+3,{z:11,c:G,b:1});txt(x,'Y 2.7 N',px+8,yp+44,{z:11,c:G,b:1})}
+ x.restore();
+ /* fixed top labels */
+ txt(x,'left wall (datum)',TX0+8,YB+30,{z:11,c:C.mut});txt(x,'front lip (datum)',LT+7,YT-14,{z:11,c:C.mut,al:'right'});
+ txt(x,'to aisle ▸',634,YB+30,{z:11,c:C.mut,al:'right'});txt(x,'rear wall',TW-6,YT-14,{z:11,c:C.mut});
+ txt(x,'rear gap'+(ex>1?' ×'+ex:''),TW+8,YB+46,{z:11,c:C.mut});
+ const oc=[596,56];dot(x,oc[0],oc[1],r,null,'#b4bfca');dot(x,oc[0]+ox,oc[1]+oy,3.5,C.crank);txt(x,'19 mm orbit',oc[0],oc[1]+r+12,{z:11,c:C.mut,al:'center'});
+ arrow(334,322,360,322,G);txt(x,'clamp force on plate: into the front-left corner',366,322,{z:11,c:C.ink});
+ return cap(t,[[4,'Place: spatula tip opens the fingers before the plate arrives'],[6,'Plate lowered into the pocket'],[9.5,'Spatula withdraws: fingers push plate and lid into the corner'],[13,'Shaking: 19 mm orbit, plate held, SF ≈ 9 at 150 rpm'],[16.8,'Pick: tip opens the fingers, plate lifts over the lip'],[18,'Spatula out, fingers back on their stop']]);
+}
+
+setup('anClamp',640,380,18,(x,t)=>clampDraw(x,t));
 }
 </script>
 

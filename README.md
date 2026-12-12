@@ -8,6 +8,7 @@ Design journal and interactive models for adding per-hotel orbital shaking to an
 - `alternatives/`: concept comparison
 - `carousel/`: carousel step-by-step explainer
 - `carousel3d/`: carousel 3D mechanism model
+- `clamp/`: plate clamp model (one slot: place, shake, pick)
 - `team/`: team ideas page (open questions, how to add ideas)
 
 Want to contribute? See [CONTRIBUTING.md](CONTRIBUTING.md). Context for AI assistants: [AGENTS.md](AGENTS.md).
