@@ -69,6 +69,8 @@ html{scroll-padding-top:16px}
 <b>Contents</b>
 <a href="#summary">1. Summary</a>
 <a href="#requirements">2. Requirements and status</a>
+<a class="l2" href="#app-req">2.1 Application requirements</a>
+<a class="l2" href="#app-check">2.2 Evidence check</a>
 <a href="#questions">3. Questions and answers</a>
 <a class="l2" href="#q-answered">3.1 Answered</a>
 <a class="l2" href="#q-open">3.2 Still open</a>
@@ -91,7 +93,7 @@ html{scroll-padding-top:16px}
 <main>
 
 <h1 id="top">Shaking incubator for 3D organoid culture</h1>
-<p><em>Design journal · rev 4 · 12 December 2026</em></p>
+<p><em>Design journal · rev 5 · 16 December 2026</em></p>
 <table>
 <tr><th style="width:29%">Item</th><th>Value</th></tr>
 <tr><td>Machine</td><td>INC V6 automated CO₂ incubator; tub, door, footprint and robot program unchanged, storage redesigned</td></tr>
@@ -110,11 +112,12 @@ html{scroll-padding-top:16px}
 <li><p><strong>Plates are clamped by one spring comb per hotel.</strong> A finger pair per slot pushes plate and lid into a corner (safety factor ≈ 8 at 150 rpm); the robot spatula opens only the slot it serves. No actuator, no electrics (5.7).</p></li>
 
 <li><p><strong>Park and unpark are robot tasks</strong> that hold both rows for about 10 s; a reed switch confirms every state change. Park states are mechanical and survive power loss.</p></li>
+<li><p><strong>Application requirements received (29 Sep 2026, 8 items, section 2.1).</strong> Six fit A1 as designed. Two need answers: the orbit is left open (fixed, factory-set or adjustable, Q3), and "handoffs must not stop all vessels shaking" is a <b>questionable requirement</b> to confirm with its owner: is stopping all hotels during a handoff allowable? A1, which holds both rows during robot moves, stays the baseline until answered (Q2). The Broad sheet gives 30–120 rpm, typically 55. Of the cited evidence, 2 claims check out fully, 3 partly, 1 has the wrong author name (2.2).</p></li>
 <li><p><strong>Main open risks:</strong> robot sweep not yet checked in real CAD, latch behaviour at 37 °C / 95 %RH, motor heat and H₂O₂ inside the chamber, spatula reach and push for the clamp (Q10), and the missing "Broad Organoid" requirement sheet (section 7).</p></li>
 </ul>
 
 <h1 id="requirements">2. Requirements and status</h1>
-<p>Status: <span class="t tU">Confirmed</span> stated or accepted by you · <span class="t tS">Source</span> from published protocols or datasheets · <span class="t tA">Assumed</span> needs your confirmation · <span class="t tD">Open</span> not defined yet.</p>
+<p>Status: <span class="t tU">Confirmed</span> stated or accepted by you · <span class="t tS">Source</span> from published protocols, datasheets or the application requirements (2.1) · <span class="t tA">Assumed</span> needs your confirmation · <span class="t tD">Open</span> not defined yet.</p>
 <table class="stack">
 <thead><tr><th>Requirement</th><th>Design value</th><th>Basis</th><th>Status</th></tr></thead>
 <tr><td>Tub and footprint</td><td>V6 exactly (618 × 700 × 818 mm outside); storage and robot may change</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
@@ -122,15 +125,18 @@ html{scroll-padding-top:16px}
 <tr><td>Manual caddies</td><td>2 static caddies (2 × 10 slots) for manual load / unload</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Auto load port</td><td>V6 load port for transfer to other instruments</td><td>You, 11 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Capacity</td><td>144 shaking + 20 caddy (fits the V6 tub)</td><td>Follows from the two above</td><td><span class="t tU">Confirmed</span></td></tr>
-<tr><td>Shake / static per hotel</td><td>Each hotel independently on or off</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
-<tr><td>Clamping</td><td>Every plate and its lid held in-plane while shaking, as in Thermo shaking incubators; passive, opened by the robot spatula, no actuator</td><td>You, 12 Dec</td><td><span class="t tU">Confirmed</span></td></tr>
+<tr><td>Shake / static per hotel</td><td>Each hotel independently on or off</td><td>Initial brief; Broad sheet REQ-007 asks it, not yet answered</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Clamping</td><td>Every plate and its lid held in-plane while shaking, as in Thermo shaking incubators; passive, opened by the robot spatula, no actuator; hotel returns to a park position for the handoff</td><td>You, 12 Dec; app. req. R5</td><td><span class="t tU">Confirmed</span></td></tr>
 <tr><td>Parts and motors</td><td>Fewest possible, compact, reliable</td><td>You</td><td><span class="t tU">Confirmed</span></td></tr>
-<tr><td>Environment</td><td>37 °C ±0.2, 5 % CO₂, ≥ 90 %RH</td><td>All three organoid protocols; V6 spec</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Motion</td><td>Orbital, 19 mm diameter, plate translates without rotating</td><td>Thermo 88881101 shaker; Eigenhuis 2023; Toronto protocol</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Environment</td><td>37 °C ±0.2, 5 % CO₂, ≥ 90 %RH, held while shaking; stability and recovery tolerance during shaking not yet set</td><td>Organoid protocols; V6 spec; app. req. R4</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Motion</td><td>Orbital, 19 mm diameter, plate translates without rotating; orbit always recorded with the rpm</td><td>Thermo 88881101 shaker; Eigenhuis 2023 and Sivitilli 2020 both use 19 mm; app. req. R2 (value still open, Q3)</td><td><span class="t tS">Source</span></td></tr>
 <tr><td>Culture length</td><td>70–180+ days continuous, &gt; 10,000 h life</td><td>Protocols</td><td><span class="t tS">Source</span></td></tr>
-<tr><td>Speed</td><td>30–150 rpm, ±1 rpm, 3–5 s soft ramp</td><td>Protocols use 65–90 rpm; range and ramp are margins</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Speed</td><td>User-adjustable, 30–150 rpm, ±1 rpm, 3–5 s soft ramp</td><td>App. req. R1; Broad sheet 30–120 (typ. 55); protocols 56–90; ramp is a margin</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Speed set and report</td><td>Set rpm by software; report measured rpm per row and log it with orbit and vessel</td><td>App. req. R6; LiCONiC STX shaker precedent</td><td><span class="t tS">Source</span></td></tr>
+<tr><td>Shaking during handoffs</td><td>A robot handoff must not stop all vessels shaking. Questionable: is a short stop of all hotels allowable? A1 baseline stops both rows for a few seconds per move</td><td>App. req. R8; to confirm with the requirement owner (Q2)</td><td><span class="t tD">Questionable</span></td></tr>
+<tr><td>Vibration to other labware</td><td>Parked hotels and caddies near shaking rows should not pick up vibration that patterns growth</td><td>App. req. R7; no limit given</td><td><span class="t tD">Open</span></td></tr>
 <tr><td>Speed per hotel</td><td>Not needed; one speed per row</td><td>A1 gives per-row speed</td><td><span class="t tA">Assumed</span></td></tr>
-<tr><td>Shaking duty</td><td>≈ 95 %, in pauses of seconds; ~10 s per park / unpark</td><td>Manual protocols also stop for feeding</td><td><span class="t tA">Assumed</span></td></tr>
+<tr><td>Shaking duty</td><td>≈ 95 %, in pauses of seconds; ~10 s per park / unpark</td><td>Manual protocols also stop for feeding; see R8</td><td><span class="t tA">Assumed</span></td></tr>
 <tr><td>Labware</td><td>SBS plates 6/12/24/96-well ULA, ≤ 22 mm tall, ≤ 3 mL per well; spinner flasks out</td><td>Protocol labware; V6 34.5 mm slot pitch</td><td><span class="t tA">Assumed</span></td></tr>
 <tr><td>Plate mass</td><td>≤ 0.15 kg</td><td>6-well ≈ 50 g + 18 mL medium</td><td><span class="t tA">Assumed</span></td></tr>
 <tr><td>Robot moves</td><td>~100 per day</td><td>Feeding every 2–3 days, then weekly</td><td><span class="t tA">Assumed</span></td></tr>
@@ -138,6 +144,33 @@ html{scroll-padding-top:16px}
 <tr><td>Vibration, noise, cost target</td><td>—</td><td>Not stated</td><td><span class="t tD">Open</span></td></tr>
 </table>
 <p class="cap">Table 1 — Requirements. At 150 rpm and 19 mm the plate sees 2.3 m/s² (0.24 g); at 70 rpm, 0.5 m/s². For another orbit at equal acceleration: rpm₂ = rpm₁·√(d₁/d₂).</p>
+
+<h2 id="app-req">2.1 Application requirements</h2>
+<p>The application requirements (29 Sep 2026) set two purposes: add controlled agitation for oxygenation of organoid vessels while keeping the incubation environment, and support development of agitation conditions from published brain / cortical organoid protocols without assuming one rpm or orbit fits all. The Broad requirement sheet that comes with it is mostly open questions; its only numbers are an orbital shaker at <b>55 rpm typical, 30–120 rpm</b>.</p>
+<table class="stack">
+<thead><tr><th>Req.</th><th>Requirement</th><th>A1 response</th><th>Fit</th></tr></thead>
+<tr><td>R1</td><td>User-adjustable orbital agitation, not a fixed 70 or 90 rpm</td><td>Row motor speed set in software, 30–150 rpm</td><td><span class="t tS">Meets</span></td></tr>
+<tr><td>R2</td><td>Orbit diameter specified and recorded with the rpm; value open (automatic variable, factory setting or manual user setting)</td><td>Fixed 19 mm crank. A factory-set orbit is a crank-pin swap; automatic variable orbit would need a new crank stage</td><td><span class="t tD">Q3</span></td></tr>
+<tr><td>R3</td><td>Validate with the real vessel, fill volume, organoid count and payload, not rpm alone</td><td>Added to verification (section 7) and the biology check (phase 4)</td><td><span class="t tS">Meets</span></td></tr>
+<tr><td>R4</td><td>Hold temperature and CO₂ while shaking; numeric stability and recovery tolerances not known</td><td>Motor heat in sealed cans already a risk item; tolerance needed from the Broad sheet (REQ-011)</td><td><span class="t tD">Open</span></td></tr>
+<tr><td>R5</td><td>Vessels must not translate, lift or escape; must return to a park position for robotic handoff</td><td>Corner spring comb per slot (5.7); at HOME each hotel stands at its V6 position</td><td><span class="t tS">Meets</span></td></tr>
+<tr><td>R6</td><td>Set and report speed so the condition can be reproduced with its orbit and vessel</td><td>Row encoder / home flag gives measured rpm; log rpm, orbit and plate type per hotel</td><td><span class="t tS">Meets</span></td></tr>
+<tr><td>R7</td><td>Beware vibration crosstalk to other labware (may cause unintended growth patterns)</td><td>Rows run 180° apart; parked hotels and caddies still sit on the same floor. Vibration at a parked slot to be measured</td><td><span class="t tA">Check</span></td></tr>
+<tr><td>R8</td><td>Handoffs must not stop all vessels shaking</td><td>Questionable requirement: is stopping all hotels during a handoff allowable? A1 holds both rows while the robot moves (clearance 5.5–8.5 mm), a few seconds per move; A1 stays the baseline until answered</td><td><span class="t tD">To confirm</span></td></tr>
+</table>
+<p class="cap">Table 1a — Application requirements against the A1 design.</p>
+<h2 id="app-check">2.2 Evidence check</h2>
+<p>The evidence cited in the application requirements was checked against the original papers and datasheets (16 Dec).</p>
+<table class="stack">
+<thead><tr><th>Claim</th><th>What the source says</th><th>Verdict</th></tr></thead>
+<tr><td>Velasco / Arlotta: 70 rpm in 100 mm ULA dishes, then 56 rpm spinner flasks, 37 °C / 5 % CO₂</td><td>70 rpm on an orbital shaker in ULA dishes from day 18; spinner flasks at 56 rpm from day 35. Dish size and orbit not given in the paper; 37 °C / 5 % CO₂ stated for stem-cell culture only</td><td><span class="t tA">Partly</span></td></tr>
+<tr><td>Sivitilli 2020: 90 rpm, 9.5 mm radius, six-well plates</td><td>"Orbital shaker at 90 rpm (9.5 mm radius) in a CO₂ incubator", six-well plates. 9.5 mm radius = 19 mm orbit</td><td><span class="t tS">Verified</span></td></tr>
+<tr><td>Eigenhuis 2023: 65 rpm, 19 mm orbit, 6 cm dishes, 5 mL; Box 1 converts rpm between orbits</td><td>65 rpm, 1.9 cm orbit diameter (throw), 6 cm dishes with 5 mL, Box 1 converts to another shaker's orbit. The cited file name "Abreu_2023" is wrong: first author is K. N. Eigenhuis (Front. Cell. Neurosci. 2023)</td><td><span class="t tA">Partly</span></td></tr>
+<tr><td>Cytomat 2 Tower Shaker clamps containers while shaking</td><td>Thermo application note: active plate clamping holds plates and lids; 3 mm amplitude, up to 1,000 rpm. Operating-manual §6.2 not seen</td><td><span class="t tA">Partly</span></td></tr>
+<tr><td>LiCONiC STX44/56 shaker: software / remote speed control</td><td>Speed set by software or remote parameter; 1–6 mm amplitude, 1,200 rpm at 1 mm down to 400 rpm at 6 mm. No clamping mentioned</td><td><span class="t tS">Verified</span></td></tr>
+<tr><td>Orbit-to-rpm conversion (Table 1 note)</td><td>rpm₂ = rpm₁·√(d₁/d₂) follows from equal centripetal acceleration; no manufacturer states it; Box 1's exact equation not read</td><td><span class="t tD">Derived</span></td></tr>
+</table>
+<p class="cap">Table 1b — Credibility of the cited evidence. Both published conditions with a stated orbit use 19 mm, which supports A1's fixed 19 mm crank; they differ in speed (65 vs 90 rpm) and vessel.</p>
 
 <h1 id="questions">3. Questions and answers</h1>
 <h2 id="q-answered">3.1 Answered</h2>
@@ -152,10 +185,10 @@ html{scroll-padding-top:16px}
 <p class="cap">Table 2 — Decisions so far.</p>
 <h2 id="q-open">3.2 Still open</h2>
 <p>Each question has an issue where the team can answer; see the <a href="team/">Team ideas</a> page.</p>
-<div class="q"><b class="k">Q1. "Broad Organoid" requirement sheet.</b> Do you have it, and which organoid types must it cover? <em>Assumed: brain-organoid protocols (Arlotta / Broad). Changes speed range, labware and duty if different.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/1">Discuss (#1)</a></div>
-<div class="q"><b class="k">Q2. Is a ~10 s pause of both rows per park / unpark, and a few seconds per robot move, acceptable?</b> <em>Assumed yes (≈ 95 % duty). No pauses would need one motor per hotel.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/2">Discuss (#2)</a></div>
-<div class="q"><b class="k">Q3. Orbit fixed at 19 mm?</b> <em>Assumed yes. Adjustable orbit would change the crank stage.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/3">Discuss (#3)</a></div>
-<div class="q"><b class="k">Q4. Speed range 30–150 rpm ±1, one speed per row?</b> <em>Assumed yes. A narrower range (60–100) lowers loads and heat.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/4">Discuss (#4)</a></div>
+<div class="q"><b class="k">Q1. "Broad Organoid" requirement sheet.</b> Received with the application requirements, but mostly unanswered questions (motion, orbit, vessels, capacity, allowed interruption, cleaning, spinner flasks, environment). Only numbers: 55 rpm typical, 30–120 rpm, orbital. <em>Still assumed: brain / cortical organoids. Its open items are Q2–Q8 here.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/1">Discuss (#1)</a></div>
+<div class="q"><b class="k">Q2. Questionable requirement R8: is stopping all hotels during a robot handoff allowable or not?</b> A1 stops both rows for a few seconds per robot move and ~10 s per park / unpark (≈ 95 % duty). <em>To confirm with the requirement owner (Broad sheet REQ-006, maximum acceptable interruption). A1 stays the baseline. Only if the answer is no: hold just the row the robot serves (needs a CAD check of robot rotation clearance), or one motor per hotel.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/2">Discuss (#2)</a></div>
+<div class="q"><b class="k">Q3. Orbit fixed at 19 mm?</b> <em>Application requirement R2 leaves it open: automatic variable, factory setting or manual. Both published protocols with a stated orbit use 19 mm. Proposed: 19 mm standard, other orbits as a factory crank-pin swap; automatic variable orbit would change the crank stage.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/3">Discuss (#3)</a></div>
+<div class="q"><b class="k">Q4. Speed range 30–150 rpm ±1, one speed per row?</b> <em>Broad sheet asks 30–120 rpm (typ. 55), inside the assumed range. A narrower range lowers loads and heat.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/4">Discuss (#4)</a></div>
 <div class="q"><b class="k">Q5. Labware:</b> 6-well ULA plates in, spinner flasks out? Deep-well or lidless plates? Maximum fill? <em>Assumed SBS ≤ 22 mm, ≤ 3 mL per well.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/5">Discuss (#5)</a></div>
 <div class="q"><b class="k">Q6. Motors inside the chamber</b> in sealed cans (service item) acceptable? <em>Assumed yes; there is no space under the floor.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/6">Discuss (#6)</a></div>
 <div class="q"><b class="k">Q7. Robot moves per day</b> and peak bursts? <em>Assumed ~100 per day.</em> <a href="https://github.com/yogisetiawan-eng/Incubator-Shaker-Research/issues/7">Discuss (#7)</a></div>
@@ -519,8 +552,10 @@ html{scroll-padding-top:16px}
 <tr><td>Belt in humid H₂O₂ air; stretch over months</td><td>Material family only</td><td>Vendor confirmation; home flag checked every revolution</td><td>Vendor OK; drift &lt; 1°</td><td class="n">2–3</td></tr>
 <tr><td>Hotel frame datum for the spatula</td><td>Not designed</td><td>Prototype sheet-metal hotel, measure</td><td>±0.3 mm</td><td class="n">2</td></tr>
 <tr><td>Vibration at the bench</td><td>≤ 10 N residual estimate</td><td>Measure on one-row prototype; limit from you (Q8)</td><td>Below agreed limit</td><td class="n">3</td></tr>
-<tr><td>Requirement sheet</td><td>Published protocols only</td><td>Answer Q1</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
-<tr><td>Organoid outcome</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101)</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
+<tr><td>Vibration crosstalk to parked hotels and caddies (R7)</td><td>Rows 180° apart, analysis only</td><td>Accelerometer on a parked slot and a caddy next to a shaking row</td><td>Below agreed limit (Q8)</td><td class="n">3</td></tr>
+<tr><td>Temperature and CO₂ hold while shaking (R4)</td><td>Tolerance not set</td><td>Log chamber T and CO₂ with both rows at 150 rpm, incl. door-open recovery</td><td>Tolerance from the Broad sheet</td><td class="n">3</td></tr>
+<tr><td>Requirement sheet</td><td>Application requirements R1–R8 and Broad sheet (mostly open)</td><td>Answer Q1–Q4; confirm questionable requirement R8 (Q2)</td><td>Table 1 all confirmed</td><td class="n">0</td></tr>
+<tr><td>Organoid outcome (R3)</td><td>None</td><td>Culture vs bench orbital shaker (Thermo 88881101) with the real vessel, fill, organoid count and rpm + orbit logged</td><td>Equivalent size and variability</td><td class="n">4</td></tr>
 </table>
 <p class="cap">Table 16 — Each risk with its test. Close all phase 1–2 items before ordering prototype parts in bulk.</p>
 
@@ -546,10 +581,13 @@ html{scroll-padding-top:16px}
 </ul>
 <ul>
 <li>Velasco et al. / Arlotta lab (Broad Institute), brain organoid protocol: <a href="https://assets-eu.researchsquare.com/files/pex-258/v1/f2aa4dc6-f3f6-441c-bdf3-ab5e8b7b4f8d.pdf">protocol PDF</a></li>
+<li>Velasco et al. 2019, Nature, 70 rpm then 56 rpm spinner flasks: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6906116">PMC6906116</a></li>
 <li>Eigenhuis et al. 2023, cortical organoids at 65 rpm, 1.9 cm orbit: <a href="https://www.frontiersin.org/articles/10.3389/fncel.2023.1114420/full">Frontiers</a></li>
 <li>Cerebral organoid protocol, 90 rpm, 9.5 mm radius: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7167289">PMC7167289</a></li>
 <li>Thermo CO₂-resistant shaker (19 mm orbit): <a href="https://documents.thermofisher.com/TFS-Assets/LED/brochures/CO2-Resistant-Shaker-Brochure.pdf">brochure</a></li>
 <li>Thermo Cytomat 2 shaking towers (per-tower shaking precedent; plate and lid clamped separately): <a href="https://documents.thermofisher.com/TFS-Assets/CMD/Flyers/fl-90601-cytomat-2-shaking-fl90601-en.pdf">flyer</a></li>
+<li>Thermo Cytomat 2 C450-LiN shaker tower (active plate and lid clamping, 3 mm amplitude): <a href="https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Application-Notes/an-10204-cytomat-2-c450-lin-shaker-tower-an10204-en.pdf">application note</a></li>
+<li>LiCONiC STX44/56 shaker (software speed control, amplitude vs rpm): <a href="https://www2.liconic.com/files_flyer/STX44_56_Shaker_2024.pdf">flyer</a></li>
 <li>ANSI SLAS 3-2004, microplate bottom outside flange dimensions (flange height by plate type): <a href="https://www.slas.org/SLAS/assets/File/public/standards/ANSI_SLAS_3-2004_BottomOutsideFlangeDimensions.pdf">standard</a></li>
 <li>US 8,393,781 B2, belt-driven 3-crank orbital shaker: <a href="https://patents.google.com/patent/US8393781B2/en">Google Patents</a></li>
 </ul>
